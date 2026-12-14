@@ -82,7 +82,7 @@
       "page": "Community",
       "title": "Help shape the public beta",
       "body": "Prepare a bug report or a feature suggestion here. The diagnostic summary contains only selected technical values, not raw logs, passwords, player names or network addresses.",
-      "detail": "Review and edit the text, then copy it manually. Nothing is submitted automatically. The project repository and optional donation links will be added when the maintainer publishes them."
+      "detail": "Review and edit the text, then copy it manually. Nothing is submitted automatically. Use GitHub project, Issues or Community discussions to open the relevant page in your browser. The repository must be public or you must have access. Donations are optional and not configured."
     },
     {
       "page": "Backups / Help",
@@ -180,6 +180,9 @@
     "Community|Prepare feature suggestion": "Create a simple editable feature suggestion template.",
     "Community|Copy reviewed text": "Copy the displayed report to your clipboard; nothing is uploaded.",
     "Community|Official ICARUS wiki": "Open official developer documentation in your browser.",
+    "Community|GitHub project": "Open the official Companion source repository in your browser.",
+    "Community|Report bugs / suggest features": "Open GitHub Issues; review and redact your feedback before posting. Nothing is uploaded automatically.",
+    "Community|Community discussions": "Open GitHub Discussions for community questions and ideas.",
     "Performance|Recheck hardware": "Read CPU core counts and installed memory from Windows. Does not change settings, run a benchmark or launch a server.",
     "Performance|Official ICARUS game requirements": "Open the official Steam store page in your browser. Its requirements are for the game, not combined hosting and playing."
   },

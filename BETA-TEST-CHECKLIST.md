@@ -12,7 +12,7 @@ Keep v0.8.6 as a fallback. Close Companion and make an independent backup of val
 - [ ] CPU: supported Intel hybrid shows physical/logical and P/E counts; Default selected, startup opt-in off. Compare actual server process affinity before/after each opt-in profile, verify original restored and game affinity untouched. Test player experience under load; no FPS guarantees.
 - [ ] Install/update on a disposable installation; verify backup, offline guard, correct version labels and failure recovery. Test stale/unavailable Steam metadata.
 - [ ] Settings: passwords masked, saved accurately, policy import preview-only, advanced settings preserved.
-- [ ] World and mods: compare, sync both world directions, backup and rollback; test conflict/cancel and mismatched files. Verify exact mirror remains opt-in.
+- [ ] World and mods: compare, sync both world directions, backup and rollback; test conflict/cancel and mismatched files. Verify exact mirror remains opt-in. Check that case-only duplicate Steam paths appear once and that truly distinct installations remain selectable.
 - [ ] Network: LAN and Playit discovery, real remote player joins. Verify unknown status is not shown as online; no automatic router changes.
 - [ ] Automation: off on startup, query failures shown as unknown, offline-only backup, limits do not delete files, no automatic restart or update. Test conflicting actions and restart reminders.
 - [ ] Guardian: test verified non-zero exit on disposable world; normal stop not restarted, retry cap honored.
@@ -20,7 +20,7 @@ Keep v0.8.6 as a fallback. Close Companion and make an independent backup of val
 
 ## Before publishing v0.9.0 Beta
 
-- [ ] Confirm actual repository and voluntary donation URLs, review licensing and third-party notices, and verify README links.
+- [ ] Confirm repository URLs, review licensing and third-party notices, and verify README links. Donations deferred; not a release blocker.
 - [ ] Publish only source/release files; never include private configuration, profiles, logs, backups, saves, credentials, server binaries or third-party mod packs.
 - [ ] Use real screenshots, clear known limitations, supported Windows versions and test coverage; mark release as Beta / pre-release.
 - [ ] Configure Issues, optional Discussions, contribution guidelines, security contact and funding settings; verify current payout eligibility separately.

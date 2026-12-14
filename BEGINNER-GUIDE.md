@@ -84,4 +84,4 @@ Read saved policy before editing timers or launch permissions. Apply offline onl
 
 ## Community and feedback
 
-Use Community to prepare and edit a local bug report or feature suggestion. Nothing is uploaded automatically. Review before copying. Public repository and support links will be added for the v0.9.0 Public Beta when available.
+Use Community to prepare and edit a local bug report or feature suggestion. Nothing is uploaded automatically. Review before copying. Use [GitHub Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) for reproducible bugs or suggestions and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions. The Community buttons open these pages in your browser. No funding link is configured yet.

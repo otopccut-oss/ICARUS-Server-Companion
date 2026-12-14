@@ -148,19 +148,34 @@ function Export-ModPack([string]$Folder,[string]$Zip) {
         return $Zip
     }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}}
 }
+# Steam paths on ordinary Windows installations are case-insensitive. Preserve the first spelling.
+function Select-UniqueSteamPath([string[]]$Paths) {
+    $seen=[System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach($path in $Paths){
+        if([string]::IsNullOrWhiteSpace($path)){continue}
+        try{
+            $full=[IO.Path]::GetFullPath($path.Replace('/','\'))
+            $root=[IO.Path]::GetPathRoot($full)
+            if($full.Length -gt $root.Length){$full=$full.TrimEnd([char[]]@('\','/'))}
+        }catch{continue}
+        if($seen.Add($full)){$full}
+    }
+}
 function Find-ClientInstall {
     $roots=@()
     foreach($key in @('HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam','HKLM:\SOFTWARE\Valve\Steam')){try{$v=Get-ItemProperty -LiteralPath $key -ErrorAction Stop;foreach($p in @($v.SteamPath,$v.InstallPath)){if($p){$roots+=([string]$p).Replace('/','\')}}}catch{}}
     if(${env:ProgramFiles(x86)}){$roots+=Join-Path ${env:ProgramFiles(x86)} 'Steam'}
     $libraries=@($roots)
-    foreach($r in ($roots|Select-Object -Unique)){
+    foreach($r in (Select-UniqueSteamPath $roots)){
         $vdf=Join-Path $r 'steamapps\libraryfolders.vdf'
         if(Test-Path -LiteralPath $vdf){try{foreach($line in (Get-Content -LiteralPath $vdf)){if($line -match '^\s*"path"\s+"([^"]+)"'){$libraries+=$Matches[1].Replace('\\','\').Replace('/','\')}}}catch{}}
     }
-    foreach($r in ($libraries|Select-Object -Unique)){
+        $candidates=@()
+    foreach($r in (Select-UniqueSteamPath $libraries)){
         $apps=Join-Path $r 'steamapps';$manifest=Join-Path $apps 'appmanifest_1149460.acf';$name='Icarus'
         if(Test-Path -LiteralPath $manifest){try{foreach($line in (Get-Content -LiteralPath $manifest)){if($line -match '^\s*"installdir"\s+"([^"\\/:]+)"'){$name=$Matches[1];break}}}catch{}}
         $candidate=Join-Path $apps ('common\'+$name)
-        if(Test-Path -LiteralPath (Join-Path $candidate 'Icarus\Content\Paks') -PathType Container){$candidate}
+        if(Test-Path -LiteralPath (Join-Path $candidate 'Icarus\Content\Paks') -PathType Container){$candidates+=$candidate}
     }
+    Select-UniqueSteamPath $candidates
 }

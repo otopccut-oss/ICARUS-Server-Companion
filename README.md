@@ -25,7 +25,7 @@ Actual screenshots of v0.9.0 Public Beta on Windows. Private world names and a b
 
 ## Getting started
 
-1. Download the portable ZIP from the repository's Releases page once published. Extract **all** files into a normal folder. Do not run the launcher from inside the ZIP.
+1. Download the portable ZIP from the [Releases page](https://github.com/otopccut-oss/ICARUS-Server-Companion/releases) once published. Extract **all** files into a normal folder. Do not run the launcher from inside the ZIP.
 2. Double-click `Start-Companion.bat` (or `Start-Companion-v0.9.0.bat`). No separate .NET installation should be needed on supported Windows installations with Windows PowerShell 5.1 and .NET Framework WPF. The launcher uses process-local execution policy bypass, not a permanent system change. Review the scripts first if desired; do not circumvent organizational policies. It is not a signed executable or installer.
 3. Use the optional tutorial or skip it; reopen with **? Tutorial**. Hover over controls for explanations, including disabled options.
 4. In **Install**, confirm separate server program, server data and SteamCMD folders and Apply paths. Use Install / Update to download the official server via Valve SteamCMD (app 2089300). Existing installations can be selected without reinstalling. Keep client save folders separate from server data.
@@ -66,9 +66,9 @@ The most serious warning wins; unknown readings are labelled incomplete. CPU age
 
 ## Beta testing and feedback
 
-Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. The ten included suites exercise disposable fixtures and Windows-specific behavior. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md). Windows 10/11 cross-machine testing and real AMD/non-hybrid tests remain release validation targets; the developer's successful desktop use is not a compatibility guarantee. All ten included regression suites passed on the maintainer's Windows test PC on 14 December 2026 (Intel Core i7-14700K, 32 GiB RAM). This includes native WPF checks and simulated CPU compatibility cases; independent hardware, networking and multiplayer validation remain important.
+Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. The ten included suites exercise disposable fixtures and Windows-specific behavior. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md). Windows 10/11 cross-machine testing and real AMD/non-hybrid tests remain release validation targets; the developer's successful desktop use is not a compatibility guarantee. All ten included regression suites for the earlier v0.9.0 candidate passed on the maintainer's Windows test PC on 14 December 2026 (Intel Core i7-14700K, 32 GiB RAM). This includes native WPF checks and simulated CPU compatibility cases; independent hardware, networking and multiplayer validation remain important. The final candidate adds a Steam path deduplication fix and GitHub links; rerun the suites before publication.
 
-Once the repository is public, use Issues to report problems or suggest improvements; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. Funding links will only be added once the maintainer's actual account is configured.
+Once the repository is public, use [Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) to report problems or suggest improvements and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. Donations are optional and not configured for this release.
 
 ## Documentation
 

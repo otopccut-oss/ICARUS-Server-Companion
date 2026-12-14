@@ -69,7 +69,7 @@ function Get-ServerMods {
     Get-SafeTransferPath (Join-Path $p 'mods')
 }
 function Detect-ClientMods {
-    $matches=@(Find-ClientInstall|Select-Object -Unique)
+    $matches=@(Find-ClientInstall)
     if($matches.Count -eq 1){$clientInstallField.Text=$matches[0];$modReport.Text='Game detected. Click Compare mods.'}
     elseif($matches.Count -gt 1){$modReport.Text="Multiple installations detected. Browse to the correct game root:`r`n"+($matches -join "`r`n")}
     else{$modReport.Text='Game not automatically detected. Steam > ICARUS > Properties > Installed Files > Browse. Select that folder here.'}

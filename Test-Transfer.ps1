@@ -13,6 +13,12 @@ try {
     $local=Join-Path $root 'local';$server=Join-Path $root 'server';$backups=Join-Path $root 'backups'
     $cm=Join-Path $root 'clientmods';$sm=Join-Path $root 'servermods'
     New-Item -ItemType Directory -Path $local,$server,$cm,$sm -Force|Out-Null
+    # Case, slash and trailing separator variants are one Windows installation.
+    $variants=@($local,$local.ToUpperInvariant(),$local.Replace('\','/'),($local+'\'),(Join-Path $local '.'))
+    $unique=@(Select-UniqueSteamPath $variants)
+    Expect $unique.Count 1;Expect $unique[0] ([IO.Path]::GetFullPath($local))
+    Expect (@(Select-UniqueSteamPath ($variants+@($server,$server.ToUpperInvariant()))).Count) 2
+    Expect (@(Select-UniqueSteamPath @('', '   ', $local)).Count) 1
     $l=Join-Path $local 'A World.json';$s=Join-Path $server 'A World.json'
     Put $l '{"version":"local"}';Put $s '{"version":"server"}'
     $lh=Hash $l;$sh=Hash $s

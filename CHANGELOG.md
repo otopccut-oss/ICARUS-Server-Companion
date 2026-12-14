@@ -1,3 +1,9 @@
+# v0.9.0 Public Beta — final candidate
+
+- Normalize Steam library paths and deduplicate with ordinal case-insensitive comparison; retain distinct libraries.
+- Add explicit GitHub repository, Issues and Discussions buttons and tooltips. Funding remains deferred.
+- Earlier v0.9.0 candidate passed all ten Windows suites on 14 December 2026. Rerun after these changes; final-candidate tests are pending.
+
 # v0.9.0 Public Beta — launch candidate
 
 - Public Beta version labels and updated local community guidance.

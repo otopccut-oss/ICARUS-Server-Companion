@@ -22,8 +22,9 @@ $communityTab=Tab 'Community'
 [void](Button $communityTab 'Prepare bug report' 18 124 250 {Make-CommunityReport});[void](Button $communityTab 'Prepare feature suggestion' 282 124 250 {$communityReport.Text="Feature suggestion`r`nWhat would you like to do?`r`nWhat is difficult today?`r`nWhat would improve it?"})
 $communityReport=Field $communityTab 'Prepare a report or suggestion, then edit and review it before sharing.' 18 174 810;$communityReport.Multiline=$true;$communityReport.Height=260;$communityReport.ScrollBars='Vertical'
 [void](Button $communityTab 'Copy reviewed text' 18 450 250 {if($communityReport.Text){[Windows.Forms.Clipboard]::SetText($communityReport.Text);Msg 'Copied to clipboard. Nothing submitted.'}});[void](Button $communityTab 'Official ICARUS wiki' 282 450 250 {Start-Process 'https://github.com/RocketWerkz/IcarusDedicatedServer/wiki'})
-[void](Label $communityTab 'Use the repository Issues page to share reviewed feedback once published. Optional support links will be provided there. No donations required, no advertisements, no subscriptions.' 18 515 810 100 11 $muted)
-$communityTab.AutoScrollMinSize=New-Object Drawing.Size(842,630)
+[void](Button $communityTab 'GitHub project' 18 506 250 {Start-Process 'https://github.com/otopccut-oss/ICARUS-Server-Companion'});[void](Button $communityTab 'Report bugs / suggest features' 282 506 250 {Start-Process 'https://github.com/otopccut-oss/ICARUS-Server-Companion/issues'});[void](Button $communityTab 'Community discussions' 546 506 250 {Start-Process 'https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions'})
+[void](Label $communityTab 'Review your report before sharing it. Links open GitHub in your browser; nothing is submitted automatically. No donations required, no advertisements, no subscriptions.' 18 560 810 80 11 $muted)
+$communityTab.AutoScrollMinSize=New-Object Drawing.Size(842,660)
 function Read-AdminUI {
     $cfg=Get-Settings $script:config
     $adminJoin.Text=if($cfg.ContainsKey('ShutdownIfNotJoinedFor')){[string]$cfg.ShutdownIfNotJoinedFor}else{'300'}
