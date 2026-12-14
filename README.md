@@ -2,7 +2,7 @@
 
 **v0.9.0 Public Beta · Windows 10/11 · Free and open source**
 
-An independent, unofficial desktop companion for hosting the ICARUS dedicated server on your own Windows PC. Built by a player with AI-assisted development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
+An independent, unofficial desktop companion for hosting the ICARUS dedicated server on your own Windows PC. Built by a player with AI-assisted (Translations and GUI design) development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
 
 This is a beta, not a stable 1.0 release. Community feedback, usability suggestions and bug reports are welcome. It is not affiliated with RocketWerkz, Valve or Playit. All features are free; donations are entirely voluntary. No Companion ads, subscription or telemetry.
 
