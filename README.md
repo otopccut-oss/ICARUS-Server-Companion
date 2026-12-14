@@ -6,6 +6,23 @@ An independent, unofficial desktop companion for hosting the ICARUS dedicated se
 
 This is a beta, not a stable 1.0 release. Community feedback, usability suggestions and bug reports are welcome. It is not affiliated with RocketWerkz, Valve or Playit. All features are free; donations are entirely voluntary. No Companion ads, subscription or telemetry.
 
+## Screenshots
+
+Actual screenshots of v0.9.0 Public Beta on Windows. Private world names and a backup path have been redacted; performance readings are from the test PC, not benchmark guarantees.
+
+### Dashboard
+
+![Dark dashboard showing a running dedicated server and live CPU and RAM history](screenshot-dashboard.png)
+
+### More of Companion
+
+| Feature | Screenshot |
+|---|---|
+| Hardware readiness and CPU scheduling | [Performance](screenshot-performance.png) |
+| Player monitoring, offline backups and reminders | [Automation](screenshot-automation.png) |
+| Optional step-by-step beginner guide | [Tutorial](screenshot-tutorial.png) |
+| Alternate appearance | [Light theme](screenshot-light-theme.png) |
+
 ## Getting started
 
 1. Download the portable ZIP from the repository's Releases page once published. Extract **all** files into a normal folder. Do not run the launcher from inside the ZIP.
@@ -49,7 +66,7 @@ The most serious warning wins; unknown readings are labelled incomplete. CPU age
 
 ## Beta testing and feedback
 
-Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. The ten included suites exercise disposable fixtures and Windows-specific behavior. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md). Windows 10/11 cross-machine testing and real AMD/non-hybrid tests remain release validation targets; the developer's successful desktop use is not a compatibility guarantee. No new Windows test execution was performed during this packaging pass.
+Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. The ten included suites exercise disposable fixtures and Windows-specific behavior. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md). Windows 10/11 cross-machine testing and real AMD/non-hybrid tests remain release validation targets; the developer's successful desktop use is not a compatibility guarantee. All ten included regression suites passed on the maintainer's Windows test PC on 14 December 2026 (Intel Core i7-14700K, 32 GiB RAM). This includes native WPF checks and simulated CPU compatibility cases; independent hardware, networking and multiplayer validation remain important.
 
 Once the repository is public, use Issues to report problems or suggest improvements; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. Funding links will only be added once the maintainer's actual account is configured.
 
