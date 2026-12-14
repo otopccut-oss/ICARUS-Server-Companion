@@ -1,0 +1,87 @@
+# ICARUS Server Companion — optional beginner guide
+
+This is the offline copy of the in-app tutorial. Nothing here performs actions automatically.
+
+## Welcome to Companion
+
+A dedicated server is a separate program that hosts your ICARUS world. You can play on the same PC or invite friends. It may improve your game performance, but results depend on your hardware.
+
+This optional guide explains the steps. Nothing is installed, started, copied or changed by reading it. Use Next or Back, or Open this section to explore the real controls. You can skip and reopen the tutorial at any time.
+
+## Check your PC before hosting
+
+Open Performance or the Dashboard Hardware Readiness shortcut. Choose whether you will host and play on this PC or run only the server. For combined use, four or fewer physical cores or less than 16 GiB RAM are high-risk; five to seven cores or 16 to under 32 GiB RAM warrant caution. Eight capable cores and 32 GiB RAM are a provisional starting point, not a guarantee. Server-only guidance is less restrictive: fewer than four cores or under 8 GiB is high-risk; four to five cores or 8 to under 16 GiB warrants caution. Test actual world and player load. Unknown readings are labelled unknown. Old or slower CPUs, GPU/VRAM, graphics settings, mods and world size matter. If CPU-bound, try an FPS cap; if GPU-bound, lower graphics settings or try upscaling. An SSD is recommended. No settings are changed and no hardware can prevent launching through this advisory. Official game requirements: https://store.steampowered.com/app/1149460/.
+
+## 1. Prepare your server
+
+The server binaries are the game server program; server data contains worlds and settings; SteamCMD downloads and updates the official server. Keep these folders separate from your normal game saves.
+
+If you already have a server, point Companion at its existing folders and Apply paths. For a new server, accept or choose the folders, Apply paths, then Install / Update. Keep the server stopped during updates. Verify / Repair checks official files; it does not fix every mod issue.
+
+## 2. Bring your world across
+
+A prospect is an ICARUS world save. Close the normal game and the dedicated server before copying. Choose your local world and use Import selected (safe) if it is new to the server.
+
+If a save already exists, Compare local > server before Sync local > server. Sync replaces the entire destination world; it never merges progress. Backups / Help can undo a transfer. Select the server world for the next start, then save Settings. For a fresh world, leave the prospect blank and launch from the in-game server lobby as admin.
+
+## 3. Name and protect your session
+
+Give the server a recognizable name. The join password is for friends; the admin password is for managing the server. Generate distinct passwords and never share the admin password or the server INI file.
+
+Choose the player limit, the prospect to load if applicable, and whether to keep the world loaded when empty. Click Save settings while the server is stopped. Port changes in Network are also saved through Settings.
+
+## 4. Understand local and internet access
+
+Local access means connecting on the same PC or home network. In Steam > View > Game Servers > Favorites, use 127.0.0.1 with the query port on the hosting PC, or the host LAN IPv4 from another PC on your network.
+
+Default UDP ports: 17777 (game) and 27015 (discovery). For direct internet access, your router must forward the relevant UDP ports to the host and the firewall must allow them. Do not disable your firewall or use DMZ. The Firewall setup button requests admin approval for Private-network rules only.
+
+## 5. Troubleshoot connections
+
+Run diagnostics after starting the server to check local sockets, network information and Steam discovery. Public IP lookup is optional and contacts ipify.org. The router WAN IPv4 field lets you compare your router with the public IP.
+
+A successful local query does not prove internet access. A failed external query could have several causes. Ask a friend on a different network to test. Reports may contain IP addresses and local paths; review before sharing.
+
+## 6. Optional: connect through Playit
+
+If direct port forwarding is unavailable, Playit is an optional third-party service. Download and link its agent, then follow the official ICARUS guide to create a UDP discovery tunnel to the server query port (normally 27015).
+
+Keep the agent and dedicated server running. Save the Playit public host:port and test discovery, then copy the invitation address. Friends add that address to Steam Favorites and join in ICARUS. A tunnel discovery ping is not necessarily the gameplay ping. External joining still needs a real test.
+
+## 7. Optional: use your existing mods
+
+If you use mods, Auto detect or Browse to the normal ICARUS game folder. Close both the game and server, and compare the installed .pak files.
+
+Sync to server copies differences with backup safeguards. Exact mirror also removes server-only .pak files; leave it off unless you intend that. Share matching mods with friends only if redistribution is permitted. Mod compatibility is not guaranteed after updates. If unmodded, skip this step.
+
+## 8. Optional: tune performance
+
+Start with Default CPU scheduling. The live readings show server CPU and RAM, not your game FPS. On supported Intel hybrid processors, Balanced permits E-cores and some P-cores; Gaming Priority permits E-cores only. Older Intel, conventional AMD and unknown or unvalidated hardware show Default with the optimization controls greyed out. No change to Windows scheduling is required.
+
+Changing affinity is optional and may reduce server performance. Compare under real play and restore original affinity if necessary. Guardian is opt-in, monitors verified launches and allows at most two recovery attempts. It cannot detect or fix every kind of crash or hang.
+
+## 9. Start, join and stop safely
+
+Start server launches the installed server using saved settings and makes an offline backup when worlds exist. Wait for the world to load; a running process alone does not prove readiness. Join through Steam Favorites or the ICARUS server list.
+
+To stop, log in as admin in-game using /AdminLogin, use /ReturnToLobbyWhenEmpty, have everyone leave and confirm the lobby. Then use Safe stop. It requests a normal window close, not a guaranteed graceful shutdown. Closing Companion leaves the server running.
+
+## 10. Protect your progress
+
+Create verified backup while the server is stopped. Companion verifies world file hashes; keep another copy on a different drive. World backups do not include passwords or all game files.
+
+Restore a world or undo a world transfer only after closing the relevant game/server and checking the correct destination. Restoring replaces progress. Live log and Events can help diagnose errors. This tutorial is always available from the header. You are ready to explore!
+
+## Optional automation (v0.7.0)
+
+Open Automation to enable local player monitoring. Reported names and counts can be missing or stale. To schedule an offline backup, choose an interval, copy and storage limits, enable the switch and click Apply schedule. The app must stay open; it waits until the server is stopped. Reaching a limit pauses copies without deleting anything. A restart reminder only records a notification; use the normal safe-stop procedure. These options are off by default at every launch.
+
+## Advanced administration (optional)
+
+Stop the server before checking Steam builds or updating. A public build difference is not proof of a broken server. Use the normal offline update action after reviewing the result.
+
+Read saved policy before editing timers or launch permissions. Apply offline only after checking the values. Private configuration backups contain passwords. Exported policy profiles do not. Health warnings are advisory only.
+
+## Community and feedback
+
+Use Community to prepare and edit a local bug report or feature suggestion. Nothing is uploaded automatically. Review before copying. Public repository and support links will be added for the v0.9.0 Public Beta when available.

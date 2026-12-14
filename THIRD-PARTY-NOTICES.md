@@ -1,0 +1,3 @@
+# Third-party software and names
+
+Companion is independent and unofficial. ICARUS and RocketWerkz, Steam and Valve, Microsoft Windows / PowerShell / .NET, and Playit are third-party products or names. Their respective rights and terms apply. Companion's MIT license covers its own source, not third-party software, services or game content. No ICARUS, SteamCMD or Playit binaries or third-party mods are included in this archive. SteamCMD and optional Playit are obtained separately from their providers. Review third-party licenses and any additional assets before distribution. This file is a disclosure, not a legal clearance or an endorsement.

@@ -1,0 +1,121 @@
+# v0.9.0 Public Beta — launch candidate
+
+- Public Beta version labels and updated local community guidance.
+- Consolidated current README, technical notes, privacy and release checklist.
+- Existing v0.8.6 feature engines retained; no new automation or optimization behavior.
+- Windows regression tests and actual repository/support URLs still require maintainer sign-off before publishing.
+
+# v0.8.6 Beta — Hardware Readiness & Adaptive Guidance
+
+- Add local CPU/RAM advisory assessment with separate combined-use and server-only modes; non-blocking, unknown readings explicit, default affinity unchanged.
+- Add Dashboard summary/shortcut, Performance readiness card, first-run tutorial step, contextual tooltips, and official game requirements link.
+- Reuse existing system RAM and administration telemetry for conditional performance guidance. No GPU/FPS/drive-media measurements or automatic changes.
+- Add pure readiness tests, extend CPU UI and WPF tests, update beginner and beta checklists. Windows runtime testing pending. Public launch remains v0.9.0 Beta.
+
+# v0.8.5 Beta — Final Polish & Stability
+
+- CPU affinity controls start disabled and become available only for a validated-by-policy Intel two-class hybrid topology with sufficient core masks.
+- Conventional CPUs and uncertain/unsupported hardware stay on Default with no Companion affinity changes; explicit backend guard and disabled WPF inputs.
+- All CPU profiles remain session-only and opt-in; telemetry and Guardian remain independent.
+- Updated beginner help and disabled-control explanations; added CPU eligibility and WPF disabled-selection fixture assertions.
+- Add Windows test runner, public-beta regression checklist and contribution/security guidance. Public release still planned as v0.9.0 Beta; no donation or repository URLs invented.
+- Windows execution and real hardware compatibility checks pending.
+
+# v0.8.0 Beta — Advanced Server Administration
+
+- New native WPF Administration and Community pages, vector icons, themed cards and help.
+- Explicit offline anonymous SteamCMD build metadata check; compare installed and public server builds; show local client build separately when known.
+- Reuse existing offline backup/update flow, lock offline operations during metadata check.
+- Advanced independent lobby timers, non-admin launch permission, private verified configuration backup, preview/import/export non-secret policy profiles and validation.
+- Preserve advanced timers on normal Settings saves unless the keep-world switch changes; deletion remains admin-only.
+- Read-only CPU, working-set, storage and bounded log error advisories.
+- Editable local privacy-conscious issue report and suggestion template; actual repository and support URLs deferred to public beta.
+- Expanded tutorial/tooltips; Windows fixture tests included, not run here. Public release remains v0.9.0 Beta.
+
+# v0.7.0 — Automation & Player Monitoring
+
+- Add native WPF Automation page, contextual tooltips and tutorial step.
+- Opt-in local A2S player polling, reported count/name change history, unknown/stale states.
+- Optional offline-only background backups, verified manifests, copy and storage caps; no automatic deletion.
+- Pause or queue an offline copy, guard server startup/offline maintenance while backup job runs.
+- Optional maintenance reminders only, no automatic shutdown or scheduled restart.
+- Session-only controls and history. Existing manual transfers and backup operations remain synchronous.
+- Add fixture test suite; Windows runtime testing pending.
+
+# v0.6.5 — Beginner Experience
+
+- Optional first-run, eleven-step WPF tutorial, with Back, Next, Finish, Skip and navigation to real sections.
+- Persistent header Tutorial button; separate local seen marker, no server configuration changes.
+- Contextual themed tooltips for all management buttons and switches, editable inputs, list selectors, sidebar and dashboard, including disabled actions; accessible help text.
+- Offline beginner guide. Existing engine files preserved; classic fallback retained.
+- Extended Windows smoke test; Windows runtime remains unverified.
+
+## 0.6.4 — Complete WPF Interface
+
+- Replace visible embedded WinForms pages with native WPF controls and grouped, proportional layouts on all eleven management pages. Hidden original engine controls retain state and action bindings.
+- Add rounded text/password inputs, switch controls, list and dropdown templates, wrapped action buttons, and themed notices and default-cancel confirmations.
+- Preserve the working 0.6.3 dashboard, typed theme brush helper and classic fallback. Existing server, networking, transfer, backup and performance engines unchanged.
+- Expand isolated Windows smoke tests for native page state, password masking, list selection, action gating, themes and dialog defaults. Windows compilation, rendering and runtime tests pending.
+- System pickers/tray menu retain native Windows styling; file transfer responsiveness and animation polish remain future work.
+
+## 0.6.3 — WPF Theme Hotfix
+
+- Fix native brush assignment at theme initialization and switching using typed CLR code.
+- Add regression checks for resolved chart and navigation brush properties.
+- Retain all server engines and the classic fallback. Windows runtime testing pending.
+
+## 0.6.1 — Sidebar & Visual Refresh beta
+
+## 0.6.2 — Modern UI Reconstruction
+
+- Native WPF XAML dashboard, grouped icon navigation, rounded cards and controls, responsive layout, CPU and RAM history, and activity log.
+- Light/dark resource palettes and best-effort native title-bar theming.
+- Existing advanced WinForms pages hosted as a staged migration; classic fallback launcher.
+- Added isolated Windows WPF smoke test. ZIP and XML structure checked on Linux; PowerShell parsing and WPF rendering/runtime not executed here.
+- No server, networking, transfer, backup or performance engine changes.
+
+- Replace horizontal tabs with left-side custom-drawn navigation and active selection accent.
+- Enlarge the dashboard and chart; adjust contrast, action colours and activity footer.
+- Distinct versioned launcher and title; clearer existing-instance warning.
+- Keep existing engines and settings unchanged. Windows UI execution remains unverified.
+
+## 0.6.0 — UI Polish & Stability beta
+
+- Dashboard with CPU/RAM cards, rolling CPU history, session and protection status, and setup checklist.
+- Dark/light content themes, local appearance preference, original icon, resizable shell and scrollable tabs.
+- Bounded read-only log preview, filtered session events, explicit tray hide/restore and normal safe exit.
+- Preserved original network, transfer, performance and backup engines byte-for-byte.
+- Added Test-Dashboard.ps1; Windows GUI, PowerShell runtime and display scaling testing pending.
+- Scheduled automation, update notifications, player counts and background transfer operations deferred.
+
+## 0.5.0 — Performance Intelligence beta
+
+- Read-only hardware and Windows CPU efficiency-class topology detection.
+- Optional Balanced and Gaming Priority affinity profiles, original-mask restore and launch opt-in.
+- Live uptime, affinity and bounded local performance CSV logging; cached RAM sampling.
+- Session-only Guardian for verified abnormal exits, 30-second countdown, maximum two recovery attempts; no force kill.
+- Added Test-Performance.ps1 (synthetic policy and mask assertions, script parse checks, native read-only probe).
+- Retains network and transfer modules unchanged. Windows runtime validation pending.
+
+# 0.4.0 — Mod & World Management Beta
+
+- Added bidirectional selected-prospect comparison and synchronization, with explicit destination account selection for reverse transfers.
+- Added Steam client install auto-detection and manual browse, SHA-256 mod comparison, safe additive sync and opt-in exact mirror of top-level .pak files.
+- Added verified mod-only ZIP export and manifest-based undo for world and mod transfers, with backups of current destination files before restoring.
+- Added offline checks, reparse-point checks, staged copies, stale-plan checks and best-effort rollback on transfer failures.
+- Added temporary fixture tests for world sync/restore, mod sync/mirror/restore/export, tampered backups, stale previews and injected rollback failure.
+- Retained v0.3.0 networking, Playit, server management and existing profile storage. No new dependencies.
+- Limitations: no save merge, mod merge or compatibility detection; file operations are synchronous; Windows runtime and game validation pending.
+
+# 0.3.0 — Network Intelligence Beta
+
+- Added opt-in public IPv4 lookup and manual WAN comparison with upstream NAT hints.
+- Added local adapter, gateway, firewall category and UDP socket-owner diagnostics.
+- Added Steam A2S_INFO discovery probe with challenge handling and timeout.
+- Added optional Playit setup links, local process detection, executable launch, saved public endpoint, invitation copying and tunnel query test.
+- Corrected Steam Favorites instructions to use the query port, not the game port.
+- Network scans run in a separate PowerShell process. No server, firewall or router changes during scanning.
+- Kept original install/update, world import, verified backups, password controls and performance monitoring.
+- Added Windows parser and pure network function smoke tests. Actual Windows GUI, UDP query, agent launch and multiplayer tests remain pending.
+
+No personal server addresses or keys included. Mod and world management improvements remain planned for v0.4.0.

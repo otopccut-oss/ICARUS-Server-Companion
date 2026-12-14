@@ -1,0 +1,170 @@
+﻿# Windows-only, isolated WPF smoke test. No real server paths, saves or profiles are read/written.
+# Run: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\Test-ModernShell.ps1
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$script:passed=0
+function Expect($condition,[string]$message){if(!$condition){throw "FAIL: $message"};$script:passed++;Write-Host "PASS: $message"}
+foreach($file in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File){
+    $tokens=$null;$errors=$null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName,[ref]$tokens,[ref]$errors)
+    Expect ($errors.Count -eq 0) ('Parse '+$file.Name+': '+($errors.Message -join '; '))
+}
+$form=New-Object Windows.Forms.Form
+$tabs=New-Object Windows.Forms.TabControl;$form.Controls.Add($tabs)
+$pages=@{}
+foreach($name in @('Dashboard','Install','Worlds','Settings','Network','Diagnostics','Playit','Mods','Performance','Backups / Help','Live log','Events','Automation','Administration','Community')){
+    $page=New-Object Windows.Forms.TabPage;$page.Text=$name;$page.AutoScroll=$true;$page.AutoScrollMinSize=New-Object Drawing.Size(842,446);$tabs.TabPages.Add($page);$pages[$name]=$page
+}
+$dash=$pages.Dashboard;$setup=$pages.Install;$logTab=$pages['Live log'];$eventsTab=$pages.Events
+$fixture=New-Object Windows.Forms.TextBox;$fixture.SetBounds(18,18,180,30);$fixture.Text='fixture';$setup.Controls.Add($fixture)
+$installField=$fixture
+$testButton=New-Object Windows.Forms.Button;$testButton.SetBounds(20,65,150,38);$testButton.Text='Apply paths';$testButton.Tag={$script:fixtureAction++};$setup.Controls.Add($testButton)
+$password=New-Object Windows.Forms.TextBox;$password.SetBounds(18,112,180,30);$password.UseSystemPasswordChar=$true;$password.Text='fixture secret';$setup.Controls.Add($password)
+$joinField=$password
+$revealFixture=New-Object Windows.Forms.CheckBox;$revealFixture.SetBounds(18,150,200,28);$revealFixture.Text='Reveal';$setup.Controls.Add($revealFixture);$revealFixture.Add_CheckedChanged({$password.UseSystemPasswordChar=!$revealFixture.Checked})
+$listFixture=New-Object Windows.Forms.ListBox;$listFixture.SetBounds(18,190,350,100);[void]$listFixture.Items.Add('first');[void]$listFixture.Items.Add('second');$setup.Controls.Add($listFixture)
+$comboFixture=New-Object Windows.Forms.ComboBox;$comboFixture.DropDownStyle='DropDownList';$comboFixture.SetBounds(18,305,180,29);[void]$comboFixture.Items.Add('Default');[void]$comboFixture.Items.Add('Balanced');$comboFixture.SelectedIndex=0;$setup.Controls.Add($comboFixture)
+$script:bg=[Drawing.Color]::FromArgb(12,20,29);$script:ink=[Drawing.Color]::White;$script:dashTheme='Dark';$script:dashHistory=New-Object 'System.Collections.Generic.List[double]'
+$activity=New-Object Windows.Forms.TextBox;$activity.Multiline=$true;$activity.Text='fixture log';$form.Controls.Add($activity)
+$dashCpu=New-Object Windows.Forms.Label;$dashCpu.Text='12.5%';$dashMem=New-Object Windows.Forms.Label;$dashMem.Text='2 GB';$dashRam=New-Object Windows.Forms.Label;$dashRam.Text=('{0:N1}/{1:N1} GB' -f 8,32)
+$status=New-Object Windows.Forms.Label;$status.Text='SERVER STOPPED';$dashSession=New-Object Windows.Forms.Label;$dashAgent=New-Object Windows.Forms.Label;$dashBackup=New-Object Windows.Forms.Label;$saveLabel=New-Object Windows.Forms.Label
+$startBtn=New-Object Windows.Forms.Button;$stopBtn=New-Object Windows.Forms.Button;$stopBtn.Enabled=$false
+$timer=New-Object Windows.Forms.Timer;$closeGuard={}
+$script:fixtureAction=0
+function Start-Server {$script:fixtureAction++}
+function Stop-Server {$script:fixtureAction--}
+function Refresh-DashboardLog([switch]$Force){}
+function Refresh-DashboardEvents([switch]$Force){}
+function Log([string]$s){$activity.AppendText("`r`n$s")}
+function Msg([string]$s){throw $s}
+try{
+    . (Join-Path $PSScriptRoot 'ModernShell.ps1')
+    Expect ($script:modernNodes.Count -eq 31) 'Every named WPF control resolves'
+    Expect ($script:modernNav.Count -eq 15) 'All 15 navigation destinations created'
+    Expect ($null -ne $script:modernNodes.TutorialButton.ToolTip) 'Tutorial button has contextual tooltip'
+    Expect ([Windows.Controls.ToolTipService]::GetShowOnDisabled($script:modernNodes.StopServer)) 'Disabled stop button still has help'
+    Expect ($script:beginnerHelp.steps.Count -eq 15) 'All tutorial steps loaded'
+    Expect ($null -ne $script:modernNodes.ReadinessOpen.ToolTip) 'Readiness shortcut has help'
+    Expect ($script:fixtureAction -eq 0) 'Help setup does not run server actions'
+    $script:modernNodes.ReadinessOpen.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:modernPage -eq 'Performance') 'Readiness shortcut opens Performance'
+    Expect ($script:fixtureAction -eq 0) 'Readiness navigation does not run server actions'
+    $tabs.SelectedTab=$dash;Show-ModernPage $dash
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        $guide=New-BeginnerWindow
+        try{
+            Expect ($guide.FindName('StepTitle').Text -eq 'Welcome to Companion') ('Tutorial first page '+$theme)
+            Expect (!$guide.FindName('BackStep').IsEnabled) 'Back disabled on first step'
+            $script:readinessSummary='Fixture local assessment'
+            $guide.Tag.Index=1;Update-BeginnerStep $guide
+            Expect ($guide.FindName('StepBody').Text -match 'Fixture local assessment') 'Tutorial includes local assessment'
+            Expect ($guide.FindName('OpenSection').Content -eq 'Open Performance') 'Readiness tutorial link'
+            $guide.Tag.Index=14;Update-BeginnerStep $guide
+            Expect ($guide.FindName('NextStep').Content -eq 'Finish') 'Finish on final step'
+            Expect ($guide.FindName('StepProgress').Value -eq 15) 'Progress reaches total'
+            Expect ($guide.FindName('OpenSection').Content -eq 'Open Backups / Help') 'Correct section link'
+            Expect ($script:fixtureAction -eq 0) 'Tutorial page navigation does not execute actions'
+        }finally{$guide.Close()}
+    }
+    Set-ModernTheme 'Dark'
+
+    Expect ($script:modernPanels.Count -eq 14) 'All advanced pages have native WPF views'
+    Expect ([object]::ReferenceEquals($fixture.Parent,$setup)) 'Original engine control remains in hidden form'
+    $pageModel=$script:modernPanels.Install
+    $fixtureBinding=@($pageModel.Bindings|Where-Object{[object]::ReferenceEquals($_.Source,$fixture)})[0]
+    $buttonBinding=@($pageModel.Bindings|Where-Object{[object]::ReferenceEquals($_.Source,$testButton)})[0]
+    $passwordBinding=@($pageModel.Bindings|Where-Object{[object]::ReferenceEquals($_.Source,$password)})[0]
+    $revealBinding=@($pageModel.Bindings|Where-Object{[object]::ReferenceEquals($_.Source,$revealFixture)})[0]
+    $listBinding=@($pageModel.Bindings|Where-Object{[object]::ReferenceEquals($_.Source,$listFixture)})[0]
+    $comboBinding=@($pageModel.Bindings|Where-Object{[object]::ReferenceEquals($_.Source,$comboFixture)})[0]
+    $tabs.SelectedTab=$setup;Show-ModernPage $setup
+    Expect ([object]::ReferenceEquals($script:modernNodes.NativeHost.Content,$pageModel.View)) 'Native Install page attached'
+    Expect ($fixtureBinding.Editor -is [Windows.Controls.TextBox]) 'Native text field'
+    Expect ($null -ne $fixtureBinding.Editor.ToolTip) 'Input has contextual help'
+    Expect ($null -ne $buttonBinding.Editor.ToolTip) 'Management button has contextual help'
+    Expect ($null -ne $passwordBinding.SecretEditor.ToolTip -and $passwordBinding.SecretEditor.ToolTip.Content.Text -notmatch 'fixture secret') 'Masked password help does not disclose value'
+    $fixtureBinding.Editor.Text='preserve across navigation'
+    Expect ($fixture.Text -eq 'preserve across navigation') 'Edits write through to the engine'
+    $fixture.Text='engine change';$pageModel.Refresh()
+    Expect ($fixtureBinding.Editor.Text -eq 'engine change') 'Engine changes update native field'
+    Expect ($passwordBinding.SecretEditor -is [Windows.Controls.PasswordBox] -and $passwordBinding.Editor.Visibility -eq 'Collapsed' -and $passwordBinding.Editor.Text -eq '') 'Secret initially masked and plaintext view empty'
+    $passwordBinding.SecretEditor.Password='updated secret'
+    Expect ($password.Text -eq 'updated secret') 'Masked input updates engine'
+    $revealBinding.Editor.IsChecked=$true
+    Expect ($passwordBinding.Editor.Text -eq 'updated secret' -and $passwordBinding.SecretEditor.Visibility -eq 'Collapsed') 'Reveal follows existing checkbox behavior'
+    $passwordBinding.Editor.Text='new secret'
+    $revealBinding.Editor.IsChecked=$false
+    Expect ($passwordBinding.Editor.Text -eq '' -and $passwordBinding.SecretEditor.Password -eq 'new secret') 'Remask clears plaintext editor immediately'
+    $listBinding.Editor.SelectedIndex=1
+    Expect ($listFixture.SelectedIndex -eq 1) 'World list selection reaches backend'
+    $listFixture.Items.Clear();[void]$listFixture.Items.Add('replacement');$pageModel.Refresh()
+    Expect ($listBinding.Editor.Items.Count -eq 1 -and $listBinding.Editor.SelectedIndex -eq -1) 'Refreshed world list has correct item and selection'
+    $comboBinding.Editor.SelectedIndex=1
+    Expect ($comboFixture.SelectedItem -eq 'Balanced') 'Dropdown selection reaches backend'
+    $comboFixture.SelectedIndex=0;$comboFixture.Enabled=$false;$pageModel.Refresh()
+    Expect (!$comboBinding.Editor.IsEnabled -and $comboBinding.Editor.SelectedIndex -eq 0) 'Disabled scheduling dropdown shows Default'
+    $comboBinding.Editor.SelectedIndex=1
+    Expect ($comboFixture.SelectedIndex -eq 0) 'Disabled dropdown cannot change backend selection'
+    $pageModel.Refresh();$comboFixture.Enabled=$true;$pageModel.Refresh()
+    Expect ($comboBinding.Editor.IsEnabled -and $comboBinding.Editor.SelectedIndex -eq 0) 'Supported dropdown enables without selecting optimization'
+    $testButton.Enabled=$false;$pageModel.Refresh()
+    Expect (!$buttonBinding.Editor.IsEnabled) 'Disabled backend action disabled in native UI'
+    $click=New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)
+    $buttonBinding.Editor.RaiseEvent($click)
+    Expect ($script:fixtureAction -eq 0) 'Disabled action cannot execute even if event raised'
+    $testButton.Enabled=$true;$pageModel.Refresh();$buttonBinding.Editor.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureAction -eq 1) 'Native button calls original action exactly once'
+    foreach($name in @('Worlds','Settings','Network','Diagnostics','Playit','Mods','Performance','Backups / Help','Live log','Events','Dashboard','Install')){
+        $tabs.SelectedTab=$pages[$name];Show-ModernPage $pages[$name]
+        Expect ($script:modernNodes.PageTitle.Text -eq $name) ('Navigation: '+$name)
+    }
+    Expect (!$fixture.IsDisposed -and $fixtureBinding.Editor.Text -eq 'engine change') 'Native and engine state survive navigation'
+    $tabs.SelectedTab=$dash;Show-ModernPage $dash
+    Expect ($null -eq $script:modernNodes.NativeHost.Content -and $script:modernNodes.DashboardView.Visibility -eq 'Visible') 'Dashboard restores without hosted content'
+    $dialogReader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ModernDialog.xaml'))
+    try{$dialog=[Windows.Markup.XamlReader]::Load($dialogReader)}finally{$dialogReader.Dispose()}
+    Expect ($dialog.FindName('CancelAction').IsDefault -and $dialog.FindName('CancelAction').IsCancel -and !$dialog.FindName('AcceptAction').IsDefault) 'Confirmations default to cancel'
+    $dialog.Close()
+    # Regression: check resolved dependency properties, not just the printable resource value.
+    # Force layout so deferred resource expressions are evaluated before and after theme switches.
+    $script:modernWindow.Measure((New-Object Windows.Size(1190,830)))
+    $script:modernWindow.Arrange((New-Object Windows.Rect(0,0,1190,830)))
+    $script:modernWindow.UpdateLayout()
+    $gridLine=$script:modernWindow.FindName('GridLines')
+    foreach($theme in @('Dark','Light','Dark')){
+        Set-ModernTheme $theme
+        $script:modernWindow.UpdateLayout()
+        $expected=if($theme -eq 'Dark'){@{App='#FF0C141D';Grid='#FF344657';Accent='#FF56DACC';Ram='#FF9CAAFB';Muted='#FFA7B7C7'}}else{@{App='#FFEDF2F6';Grid='#FFCFDBE6';Accent='#FF006E75';Ram='#FF6356A5';Muted='#FF52687B'}}
+        Expect ($script:modernWindow.Background -is [Windows.Media.SolidColorBrush] -and $script:modernWindow.Background.Color.ToString() -eq $expected.App) "$theme actual window background"
+        Expect ($gridLine.Stroke -is [Windows.Media.SolidColorBrush] -and $gridLine.Stroke.Color.ToString() -eq $expected.Grid) "$theme grid Stroke is a native brush"
+        Expect ($script:modernNodes.CpuLine.Stroke -is [Windows.Media.SolidColorBrush] -and $script:modernNodes.CpuLine.Stroke.Color.ToString() -eq $expected.Accent) "$theme CPU Stroke"
+        Expect ($script:modernNodes.RamLine.Stroke -is [Windows.Media.SolidColorBrush] -and $script:modernNodes.RamLine.Stroke.Color.ToString() -eq $expected.Ram) "$theme RAM Stroke"
+        Expect ($script:modernNav.Dashboard.Icon.Stroke.Color.ToString() -eq $expected.Accent) "$theme active icon Stroke"
+        Expect ($script:modernNav.Install.Icon.Stroke.Color.ToString() -eq $expected.Muted) "$theme inactive icon Stroke"
+    }
+    $tabs.SelectedTab=$setup;Show-ModernPage $setup
+    foreach($theme in @('Light','Dark')){
+        Set-ModernTheme $theme;$script:modernWindow.UpdateLayout()
+        $expectedBg=if($theme -eq 'Light'){'#FFEDF2F6'}else{'#FF0C141D'}
+        Expect ($fixtureBinding.Editor.Background -is [Windows.Media.SolidColorBrush] -and $fixtureBinding.Editor.Background.Color.ToString() -eq $expectedBg) "$theme native input brush"
+        Expect ($passwordBinding.SecretEditor.Background.Color.ToString() -eq $expectedBg) "$theme native password brush"
+        Expect ($listBinding.Editor.Background.Color.ToString() -eq $expectedBg) "$theme native list brush"
+    }
+    $tabs.SelectedTab=$dash;Show-ModernPage $dash
+    $script:dashHistory.Add(12.5);$script:dashHistory.Add([double]::NaN);$script:dashHistory.Add(25)
+    $geo=Get-ModernGraphGeometry $script:dashHistory
+    Expect (!$geo.IsEmpty()) 'Graph builds for real samples with a missing interval'
+    Update-ModernDashboard
+    Expect ($script:modernNodes.CpuValue.Text -eq '12.5%' -and $script:modernNodes.StartServer.IsEnabled -and !$script:modernNodes.StopServer.IsEnabled) 'Actual labels and button state bridged'
+    Expect ([Math]::Abs($script:modernRamHistory[0]-25) -lt 0.01) 'Culture-formatted RAM ratio parsed'
+    & $script:modernNodes.StartServer.Tag
+    Expect ($script:fixtureAction -eq 2) 'Dashboard start delegates to original command'
+    Expect ($script:modernNodes.ActivityView.Text -eq 'fixture log') 'Activity text bridged'
+}finally{
+    if($script:nativeRefreshTimer){$script:nativeRefreshTimer.Stop()}
+    if($script:modernNodes.NativeHost){$script:modernNodes.NativeHost.Content=$null}
+    if($script:modernWindow){$script:modernWindow.Close()}
+    $form.Dispose();$timer.Dispose()
+}
+Write-Host "Modern shell tests passed: $script:passed"
