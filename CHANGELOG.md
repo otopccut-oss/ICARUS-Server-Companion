@@ -1,3 +1,40 @@
+# v0.9.0.16 Public Beta — responsive layout rollback
+
+- Defer custom interface size selection and restore the original automatic stretching shell. Ignore prior saved zoom values while retaining language and high contrast.
+- Add legacy preference and layout resize regression fixtures; Windows maximize/restore validation pending.
+- Keep all server management and localization improvements.
+- Correct stale updater status text to use the current version in both initial and no-update messages. Add two source-level checks to the updater suite.
+- Refresh the GitHub screenshot gallery with actual v0.9.0.16 captures and opaque privacy redactions.
+
+# v0.9.0.15 Public Beta — dialog scaling hotfix
+
+- Handle unlimited WPF dialog height without integer conversion when interface scaling exceeds 100%.
+- Add regression fixtures for unlimited dialog height and all enlarged interface scales. Windows validation pending.
+
+# v0.9.0.14 Public Beta — Accessibility & Safety
+
+- Added fresh player occupancy warning before safe stop, without storing names.
+- Added saved interface scaling and high contrast text.
+- Added first-launch language selection and partial Afrikaans, German, Spanish and French previews.
+- Added Linux to future roadmap; no Linux binaries included.
+- Added isolated accessibility tests and extended WPF smoke tests. Windows validation required.
+
+# v0.9.0.11 Public Beta — quality of life test candidate
+
+- Backups / Help shortcut directly to automated backup settings.
+- Installed Windows power plan selection and opt-in maximum-performance mode; conservative restore journal and external-change protection.
+- Larger green/yellow/red state indicator; verified local discovery, explicit startup and pending shutdown. No forced termination.
+- Theme-aware rounded scrollbar templates, gold hover and teal drag, scroll-to-top button and clickable bounded log severity markers.
+- DHCP and LAN address stability guidance, local baseline and address-change warning. No router changes.
+- Added quality-of-life fixtures and expanded WPF checks. Windows testing outstanding.
+
+# v0.9.0.6 Public Beta — session intelligence test candidate
+
+- Add selected-installation server process uptime and start time to Automation.
+- Expose optional server-reported current player connection durations with stale/incomplete checks. Remove individual player name change logging; no new individual session history.
+- Add opt-in local game-exit Windows reminder with two-sample debounce. No server action.
+- Allow bundled Ko-fi SVG in the updater, keep all previous backup and support protections, add a public development roadmap draft and a twelfth regression suite. Windows testing pending.
+
 # v0.9.0.3 Public Beta — community update candidate
 
 - Opt-in verified oldest-first automatic backup rotation. Default remains pause; minimum two verified copies, no manual/incomplete deletion, temporary space needed.

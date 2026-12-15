@@ -1,6 +1,6 @@
 # ICARUS Server Companion
 
-**v0.9.0.3 Public Beta · Windows 10/11 · Free and open source**
+**v0.9.0.16 Public Beta · Windows 10/11 · Free and open source**
 
 An independent, unofficial desktop companion for hosting the ICARUS dedicated server on your own Windows PC. Built by a player with AI-assisted development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
 
@@ -8,17 +8,48 @@ This is a beta, not a stable 1.0 release. Community feedback, usability suggesti
 
 ## Screenshots
 
-![Dashboard (dark theme)](screenshot-dashboard.png)
+![Dashboard — dark theme](screenshot-dashboard.png)
 
-[Light theme](screenshot-light-theme.png) · [Performance](screenshot-performance.png) · [Automation](screenshot-automation.png) · [Tutorial](screenshot-tutorial.png)
+Actual Windows captures from v0.9.0.16. Private world and network identifiers have been redacted. The server is stopped in these captures; no live player readings have been simulated.
 
-Screenshots show the original public beta interface; the new maintenance controls are not pictured.
+<details>
+<summary>View the interface and feature gallery</summary>
+
+### Light theme
+![Dashboard — light theme](screenshot-light-theme.png)
+
+### Scheduled backups and optional rotation
+![Automatic backup retention controls](screenshot-automation.png)
+
+### Hardware readiness and CPU scheduling
+![Performance](screenshot-performance.png)
+
+### Network and LAN address stability
+![Network](screenshot-network.png)
+
+### Community and application updater
+![Community and updater](screenshot-community.png)
+
+This capture predates a cosmetic fix to the updater's displayed installed-version text; the update engine already uses v0.9.0.16.
+
+### Language and high contrast preferences
+![Language selection](screenshot-languages.png)
+
+### Mods
+![Mods — game installation detected](screenshot-mods.png)
+
+### Live log with warning and error navigation markers
+![Live log](screenshot-live-log.png)
+
+</details>
+
+The occupied-server shutdown prompt, player session duration display and Windows power-plan controls are not pictured in this gallery. See the feature notes below. The screenshots are hosted in the GitHub source repository, not bundled with the portable application.
 
 ## Getting started
 
 1. Download the portable ZIP from the [Releases page](https://github.com/otopccut-oss/ICARUS-Server-Companion/releases). Extract **all** files into a normal folder. Do not run the launcher from inside the ZIP.
-2. Double-click `Start-Companion.bat` (or `Start-Companion-v0.9.0.3.bat`). No separate .NET installation should be needed on supported Windows installations with Windows PowerShell 5.1 and .NET Framework WPF. The launcher uses process-local execution policy bypass, not a permanent system change. Review the scripts first if desired; do not circumvent organizational policies. It is not a signed executable or installer.
-3. Use the optional tutorial or skip it; reopen with **? Tutorial**. Hover over controls for explanations, including disabled options.
+2. Double-click `Start-Companion.bat` (or `Start-Companion-v0.9.0.16.bat`). No separate .NET installation should be needed on supported Windows installations with Windows PowerShell 5.1 and .NET Framework WPF. The launcher uses process-local execution policy bypass, not a permanent system change. Review the scripts first if desired; do not circumvent organizational policies. It is not a signed executable or installer.
+3. Choose a language on first launch (English is complete; Afrikaans, German, Spanish and French are partial previews). Change them in Settings → Appearance and language settings. Use the optional tutorial or skip it; reopen with **? Tutorial**. Hover over controls for explanations, including disabled options.
 4. In **Install**, confirm separate server program, server data and SteamCMD folders and Apply paths. Use Install / Update to download the official server via Valve SteamCMD (app 2089300). Existing installations can be selected without reinstalling. Keep client save folders separate from server data.
 5. In **Worlds**, with the game and server closed, import a prospect or compare and sync an existing save. Sync replaces, never merges, the selected world. For a new world use the in-game server lobby as admin. Back up your worlds independently.
 6. In **Settings**, save a server name and strong, distinct join/admin passwords, port settings and the world to load. Never share admin credentials.
@@ -56,11 +87,54 @@ The same yellow **Buy me a coffee** button is available next to the theme select
 
 Thank you for using Companion!
 
-## What's new in v0.9.0.3
+## What's new in v0.9.0.16 — accessibility & safety
+
+- Restored the original automatic stretching layout; custom interface scaling is deferred following a window maximize/restore regression. Existing zoom preferences are ignored. The maintainer reports normal window resizing is restored; full regression verification remains pending.
+
+- **Updater label:** initial and no-update messages now display the actual installed version.
+- **Stop warning:** Stop Server requests a fresh local A2S_INFO count, even if player monitoring is off. Connected players or unavailable occupancy produce a warning before the existing safe-stop confirmation. Zero is not proof of an empty or saved world. The prompt defaults to cancel; no forced termination. A local query can briefly delay the prompt.
+- **Appearance:** high-contrast secondary text in Settings. Custom interface size selection is deferred pending responsive layout work. Preferences are local and shared across portable versions; classic fallback retains its original appearance. If the modern UI becomes unusable, close Companion and rename `%LOCALAPPDATA%\IcarusServerCompanion\appearance.json` to reset only appearance preferences.
+- **First-launch language selection:** English plus partial Afrikaans, German, Spanish and French previews. Navigation, selected shell labels and the preferences dialog are translated; technical messages, tutorial and most page content remain English. Preferences can be changed at any time. Full translation and community review are planned.
+
+## Included from v0.9.0.11 — quality of life
+
+- **Backups / Help:** a shortcut jumps directly to scheduled offline backup settings in Automation. Manual backups, restore and transfer recovery remain in Backups / Help.
+- **Performance:** select from actual installed Windows power plans, including custom plans. Optional automatic maximum performance prefers the standard Ultimate then High performance GUID if installed. No new plans or overclocking. The prior plan is recorded before switching, restored when the selected server stops, when automation is disabled or when Companion closes. After a crash, Companion attempts recovery on the next launch; if Windows rejects restoration the record remains for retry. A different externally selected plan is left untouched. Auto mode is off by default and session-only; changing a plan affects the whole PC and may increase heat and battery consumption.
+- **Server status:** larger green/yellow/red header with text. Green requires a recent local ICARUS A2S_INFO discovery reply from a socket owned by the selected server process. A process without verified discovery remains yellow; this is not a guarantee of world readiness or remote gameplay. Shutdown stays yellow until process exit; no forced kill. The status probe uses local UDP only and does not request player names.
+- **Interface:** matching rounded scrollbars, gold hover/teal drag states, scroll-to-top action and clickable warning/error markers beside the bounded Live log preview. Markers are hints based on explicit `Warning:`, `Error:` or `Fatal:` text, not a complete diagnosis.
+- **Network:** local LAN adapter details (IPv4, DHCP, MAC and gateway), a saved address baseline, periodic change warnings, router shortcut and DHCP reservation guidance. No router or Windows network configuration is changed. Addresses and adapter identifiers are stored only locally; review screenshots before sharing.
+
+## Included from v0.9.0.6
+
+- **Session intelligence (Automation):** current server process uptime and start time for the selected local installation. This is process uptime, not proof that a world or network endpoint has remained available.
+- **Optional player connection durations:** opt in to local player monitoring and the duration display. Values are the server's A2S_PLAYER reports, not inferred join timestamps. Unsupported, incomplete or stale readings are unavailable; no individual session history is added or saved.
+- **Optional game-exit notification:** if the local ICARUS game was observed running alongside a verified server process, then disappears for two monitor checks, Companion requests a Windows notification. Other players may still be online. No automatic stop, restart or forced shutdown. Companion must remain open (minimized or tray is fine); Windows notification settings may suppress the popup. The opt-in resets on exit.
+- Corrected the updater's allowlist to accept the bundled Ko-fi SVG badge. If using an earlier v0.9.0.3 candidate, manually install this version because the earlier updater can reject the badge.
+
+## What's included from v0.9.0.3
 
 - Optional verified automatic backup rotation, with default pause behavior preserved.
 - In Community, check for Companion updates manually or opt in to a six-hour check during the current session. Review the release notes and explicitly approve installation. GitHub release asset SHA-256 and size are checked; a new separate folder under `%LOCALAPPDATA%\IcarusServerCompanion\Updates` is created. Close this Companion (including tray) before manually starting the new one. To roll back, close the new version and launch your old folder. No app update automatically starts, stops or updates the game server. The first upgrade from v0.9.0 must be downloaded manually. This is not a signed updater; the digest verifies against GitHub's release metadata, not an independent publisher signature.
 - English resource foundation for new maintenance controls and optional Ko-fi support buttons in the header and Community page. Full multilingual UI remains future work.
+
+## Development roadmap
+
+This is a living roadmap, not a promise of release dates. Changes will be announced after testing and publication.
+
+| Status | Direction |
+|---|---|
+| Released in v0.9.0 | Dedicated server setup, world/mod management, networking, hardware readiness, monitoring, Guardian, offline backups, beginner tutorial |
+| In testing (v0.9.0.16) | Optional backup rotation, application updater, localization foundation, Ko-fi support, process uptime, optional current player duration snapshots, optional game-exit reminder, backup shortcut, Windows power plans, status indicator, themed scrollbars, LAN stability, occupied-server stop warning, accessibility settings and language previews |
+| Planned | Adjustable font sizes and responsive layout, including maximize/restore and smaller display testing |
+| Planned | Full multilingual UI and community translation contributions |
+| Planned | Backup and restore centre with integrity checks and restore preview |
+| Planned | Improved troubleshooting and privacy-friendly diagnostic reports |
+| Planned | Client/server version and mod compatibility warnings where reliable |
+| Under consideration | Multiple server profiles, performance history, safe maintenance scheduling |
+| Future investigation | Native Linux Companion interface and separate Wine/container server management; not supported by this Windows release |
+| Long-term investigation | Shared game-server engine with separate adapters; potential candidates include Valheim, Palworld, Project Zomboid, 7 Days to Die, Satisfactory, Enshrouded, ARK and Minecraft. No additional game is supported or promised at present. |
+
+ICARUS Server Companion is an independent, free, open-source passion project developed in my spare time. Community suggestions are welcome, but not every request will be implemented. Development and support are voluntary and best-effort. The roadmap may change based on safety, feasibility and available time; there are no promised release dates. Please use GitHub Issues for reproducible bugs and Discussions for suggestions. The priority is reliable ICARUS support before any multi-game expansion.
 
 ## Important limitations and safety
 
@@ -73,7 +147,7 @@ Thank you for using Companion!
 
 ## Beta testing and feedback
 
-Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Eleven suites now include backup rotation and updater fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The new v0.9.0.3 candidate has not yet been executed on Windows; do not publish until all suites and manual checks pass. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
+Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Fourteen suites now include backup rotation, updater, session intelligence, and quality-of-life fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. The final candidate includes a small updater display correction; all fourteen suites and the remaining manual checks must pass before publication. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
 
 Use [Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) to report problems or suggest improvements and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. 
 

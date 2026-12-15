@@ -57,7 +57,8 @@ function New-BeginnerWindow {
     if($script:modernWindow.IsLoaded){$dialog.Owner=$script:modernWindow}
     $dialog.Width=[Math]::Min($dialog.Width,[System.Windows.SystemParameters]::WorkArea.Width)
     $dialog.Height=[Math]::Min($dialog.Height,[System.Windows.SystemParameters]::WorkArea.Height)
-    foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','AccentBrush','GoldBrush','ButtonBg','HoverBg','BorderBrushSoft')){
+    [CompanionThemeResources]::CopyScrollStyle($script:modernWindow.Resources,$dialog.Resources)
+    foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','AccentBrush','GoldBrush','ButtonBg','HoverBg','BorderBrushSoft','ScrollTrack','ScrollThumb')){
         [CompanionThemeResources]::SetBrush($dialog.Resources,$key,$script:modernWindow.Resources[$key].Color.ToString())
     }
     $dialog.Tag=[pscustomobject]@{Index=0;GoPage=''}

@@ -18,7 +18,7 @@ $adminHealth=Field $adminTab 'Waiting for telemetry.' 18 680 810;$adminHealth.Mu
 $adminTab.AutoScrollMinSize=New-Object Drawing.Size(842,910)
 $communityTab=Tab 'Community'
 [void](Label $communityTab 'COMMUNITY & FEEDBACK / BETA' 18 12 810 30 15 $gold)
-[void](Label $communityTab 'Independent, unofficial community project. All features are free. Public Beta v0.9.0.3 - feedback welcome.' 18 52 810 60 11)
+[void](Label $communityTab 'Independent, unofficial community project. All features are free. Public Beta v0.9.0.16 - feedback welcome.' 18 52 810 60 11)
 [void](Button $communityTab 'Prepare bug report' 18 124 250 {Make-CommunityReport});[void](Button $communityTab 'Prepare feature suggestion' 282 124 250 {$communityReport.Text="Feature suggestion`r`nWhat would you like to do?`r`nWhat is difficult today?`r`nWhat would improve it?"})
 $communityReport=Field $communityTab 'Prepare a report or suggestion, then edit and review it before sharing.' 18 174 810;$communityReport.Multiline=$true;$communityReport.Height=260;$communityReport.ScrollBars='Vertical'
 [void](Button $communityTab 'Copy reviewed text' 18 450 250 {if($communityReport.Text){[Windows.Forms.Clipboard]::SetText($communityReport.Text);Msg 'Copied to clipboard. Nothing submitted.'}});[void](Button $communityTab 'Official ICARUS wiki' 282 450 250 {Start-Process 'https://github.com/RocketWerkz/IcarusDedicatedServer/wiki'})

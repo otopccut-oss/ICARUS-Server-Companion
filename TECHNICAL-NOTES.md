@@ -1,4 +1,10 @@
-> Current v0.9.0.3 candidate: automatic backup rotation is an explicit opt-in exception to historical no-deletion statements below; application updater stages a separate version folder. The optional support button is configured with the maintainer-provided public Ko-fi link; the older statements below about unconfigured funding links are historical. See README and MAINTAINER-RELEASE for current behavior.
+> v0.9.0.16: `Accessibility-Core.ps1` validates local `appearance.json` and stop occupancy wording; `Accessibility-UI.ps1` provides high contrast and preview localization (custom scaling deferred; legacy scale values ignored) with English fallback. A fresh local A2S_INFO-only query is performed before stop confirmation; no player names are requested by that check. Windows runtime validation outstanding. Linux is a future separate milestone.
+
+> Quality-of-life v0.9.0.11 candidate: `Quality-Core.ps1` and `Quality-UI.ps1` add local status verification, reversible Windows power plan selection, LAN baseline checks and backup navigation. Power changes are opt-in/confirmed, recorded before automatic switching, and restored only if the applied plan is still active; no forced elevation or new schemes. `lan-baseline.json` and `power-plan-restore.json` are local state only. Local A2S_INFO queries run in a bounded background job and do not fetch player names. The WPF shell adds theme-aware scrollbars and a severity marker rail for the current bounded log preview. Windows validation remains outstanding.
+
+> Session intelligence v0.9.0.6: current local process start time and optional A2S-reported duration snapshots are read-only. No player identity history is introduced. The game-exit reminder is opt-in, session-only, uses a separate Windows notification icon, and has no server-control path. Multi-game support remains a roadmap investigation. Windows runtime testing pending.
+
+> Current v0.9.0.11 candidate: automatic backup rotation is an explicit opt-in exception to historical no-deletion statements below; application updater stages a separate version folder. The optional support button is configured with the maintainer-provided public Ko-fi link; the older statements below about unconfigured funding links are historical. See README and MAINTAINER-RELEASE for current behavior.
 
 # Technical notes from development milestones
 

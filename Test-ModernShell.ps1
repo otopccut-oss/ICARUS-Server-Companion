@@ -42,7 +42,35 @@ function Log([string]$s){$activity.AppendText("`r`n$s")}
 function Msg([string]$s){throw $s}
 try{
     . (Join-Path $PSScriptRoot 'ModernShell.ps1')
+    $script:appearance=ConvertTo-CompanionAppearance ([pscustomobject]@{Language='af';Scale=150;HighContrast=$true;Chosen=$true});Apply-CompanionAppearance
+    Expect ($script:appearance.Scale -eq 100) 'Legacy zoom ignored'
+    Expect ($script:modernNav.Settings.Text.Text -eq (Get-CompanionText 'Settings') -and $script:modernNav.ContainsKey('Settings')) 'Localized labels preserve navigation ID'
+    Expect ($script:modernWindow.Resources['MutedBrush'].Color -eq $script:modernWindow.Resources['TextBrush'].Color) 'High contrast text resource'
+    $script:appearance=New-CompanionAppearance;Apply-CompanionAppearance
+    $root=$script:modernWindow.FindName('MainRoot')
+    Expect ([object]::ReferenceEquals($script:modernWindow.Content,$root)) 'Main layout is direct window content'
+    Expect ([double]::IsNaN($root.Width) -and $root.HorizontalAlignment -eq 'Stretch') 'Main layout uses automatic stretching width'
+    foreach($w in @(1000.0,1600.0,1100.0)){
+        $root.Measure([Windows.Size]::new($w,760.0))
+        $root.Arrange([Windows.Rect]::new(0.0,0.0,$w,760.0))
+        Expect ([Math]::Abs($root.ActualWidth-($w-28.0)) -lt 2.0) ("Main layout fills available width $w")
+    }
     Expect ($script:modernNodes.Count -eq 32) 'Every named WPF control resolves'
+    Expect ($script:modernNodes.StateDot.Width -eq 16 -and $script:modernNodes.StateDot.Height -eq 16) 'Larger state indicator'
+    Expect ($null -ne $script:modernWindow.FindName('ScrollTop')) 'Scroll to top action present'
+    $scrollStyle=$script:modernWindow.FindResource([Windows.Controls.Primitives.ScrollBar])
+    Expect ($scrollStyle -is [Windows.Style]) 'Themed scrollbar style resolves'
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        foreach($k in @('StatusGreen','StatusYellow','StatusRed','ScrollTrack','ScrollThumb')){Expect ($script:modernWindow.Resources[$k] -is [Windows.Media.SolidColorBrush]) ($theme+' brush: '+$k)}
+        foreach($state in @('SERVER RUNNING','SHUTTING DOWN','SERVER STOPPED')){
+            $status.Text=$state;Update-ModernDashboard
+            $key=switch($state){'SERVER RUNNING'{'StatusGreen'} 'SERVER STOPPED'{'StatusRed'} default{'StatusYellow'}}
+            Expect ($script:modernNodes.StateDot.Fill.Color -eq $script:modernWindow.Resources[$key].Color) ($theme+' status color '+$state)
+        }
+    }
+    Set-ModernTheme 'Dark'
+    $status.Text='SERVER STOPPED'
     $headerSupport=$script:modernNodes.HeaderSupport
     Expect ($headerSupport.IsEnabled) 'Header support enabled for valid configured URL'
     Expect ([object]::ReferenceEquals($headerSupport.Parent,$script:modernNodes.ThemeToggle.Parent) -and ($headerSupport.Parent.Children.IndexOf($headerSupport) -eq ($headerSupport.Parent.Children.IndexOf($script:modernNodes.ThemeToggle)+1))) 'Header support follows theme button'

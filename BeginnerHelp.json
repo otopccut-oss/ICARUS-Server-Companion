@@ -34,7 +34,7 @@
       "page": "Network",
       "title": "4. Understand local and internet access",
       "body": "Local access means connecting on the same PC or home network. In Steam > View > Game Servers > Favorites, use 127.0.0.1 with the query port on the hosting PC, or the host LAN IPv4 from another PC on your network.",
-      "detail": "Default UDP ports: 17777 (game) and 27015 (discovery). For direct internet access, your router must forward the relevant UDP ports to the host and the firewall must allow them. Do not disable your firewall or use DMZ. The Firewall setup button requests admin approval for Private-network rules only."
+      "detail": "Default UDP ports: 17777 (game) and 27015 (discovery). For direct internet access, your router must forward the relevant UDP ports to the host and the firewall must allow them. Do not disable your firewall or use DMZ. The Firewall setup button requests admin approval for Private-network rules only. Use LAN address stability to compare your current local IPv4 with the saved baseline; reserve the MAC address in your router while leaving Windows DHCP enabled."
     },
     {
       "page": "Diagnostics",
@@ -58,7 +58,7 @@
       "page": "Performance",
       "title": "8. Optional: tune performance",
       "body": "Start with Default CPU scheduling. The live readings show server CPU and RAM, not your game FPS. On supported Intel hybrid processors, Balanced permits E-cores and some P-cores; Gaming Priority permits E-cores only. On conventional or unvalidated CPUs, the controls are greyed out and Windows scheduling is untouched.",
-      "detail": "Changing affinity is optional and may reduce server performance. Compare under real play and restore original affinity if necessary. Guardian is opt-in, monitors verified launches and allows at most two recovery attempts. It cannot detect or fix every kind of crash or hang."
+      "detail": "Changing affinity is optional and may reduce server performance. Compare under real play and restore original affinity if necessary. Guardian is opt-in, monitors verified launches and allows at most two recovery attempts. It cannot detect or fix every kind of crash or hang. Windows power management is separate from affinity. Automatic maximum performance is optional and restores the prior plan when possible."
     },
     {
       "page": "Dashboard",
@@ -88,7 +88,7 @@
       "page": "Backups / Help",
       "title": "10. Protect your progress",
       "body": "Create verified backup while the server is stopped. Companion verifies world file hashes; keep another copy on a different drive. World backups do not include passwords or all game files.",
-      "detail": "Restore a world or undo a world transfer only after closing the relevant game/server and checking the correct destination. Restoring replaces progress. Live log and Events can help diagnose errors. This tutorial is always available from the header. You are ready to explore!"
+      "detail": "Restore a world or undo a world transfer only after closing the relevant game/server and checking the correct destination. Restoring replaces progress. Live log and Events can help diagnose errors. This tutorial is always available from the header. You are ready to explore! The automated backup shortcut opens the schedule and rotation settings in Automation without running a backup."
     }
   ],
   "buttons": {
@@ -190,7 +190,18 @@
     "Community|Check for Companion update": "Look for compatible newer public release assets with a SHA-256 digest.",
     "Community|Download and install update": "Ask before downloading and verifying a new app folder; no automatic execution or server update.",
     "Community|Open new version folder": "Open the staged version in Explorer. Close this Companion before launching it.",
-    "Community|Support development (optional)": "Open the configured public Ko-fi page. No payment or login information is handled by Companion."
+    "Community|Support development (optional)": "Open the configured public Ko-fi page. No payment or login information is handled by Companion.",
+    "Automation|Show connection durations (requires player monitoring below)": "Opt in to display connection durations reported by the local server. Also enable player monitoring below. Durations are snapshots; unavailable values are not estimated.",
+    "Automation|Notify me if I exit ICARUS while the server is still running": "Optional for this session. After observing the local game and verified server process, notify when the game is absent for two checks. Never stops the server.",
+    "Backups / Help|Open automated backup settings": "Open the Automation page at scheduled offline backups. This navigates only; it does not create or remove backups.",
+    "Performance|Apply selected plan": "Switch the whole computer to the selected installed Windows power plan after confirmation. This is not a CPU affinity profile.",
+    "Performance|Refresh plans": "Read installed Windows power plans and the active plan. No changes are made.",
+    "Performance|Automatic maximum performance while the selected local server is running": "Optional, off by default. Use installed standard Ultimate or High performance while a verified local server is running; record and restore the previous plan. May increase heat and battery consumption.",
+    "Performance|Restore previous automatic plan": "Disable automatic switching and restore the recorded plan only if the Companion-applied plan is still active. External choices are kept.",
+    "Network|Check LAN addresses": "Read local adapter IPv4, gateway, MAC and DHCP state. Compare against the saved local baseline; no network settings change.",
+    "Network|Accept current addresses": "Acknowledge current network addresses as the baseline for later warnings. Verify router forwarding and Playit first.",
+    "Network|Open router gateway": "Open the single detected gateway in your browser after confirmation. Configure a DHCP reservation yourself in the router.",
+    "Network|Copy adapter details": "Copy local adapter details to the clipboard. IP and MAC addresses are private; do not paste publicly."
   },
   "fields": {
     "installField": "Folder containing the dedicated server executable, separate from your normal game installation.",
@@ -232,7 +243,8 @@
     "readinessAssessment": "Local CPU/RAM assessment using provisional beta guidelines. Not a hardware lockout, benchmark, or FPS guarantee.",
     "readinessLive": "Read-only current resource advice from existing telemetry. GPU and per-core bottlenecks are not measured.",
     "autoMin": "Minimum verified copies to retain when rotating (at least two).",
-    "updateStatus": "Update check status and release notes. Review before installing."
+    "updateStatus": "Update check status and release notes. Review before installing.",
+    "qualityPowerChoice": "Choose any installed plan. Automatic switching only chooses an installed standard maximum-performance plan; manual choices require Apply."
   },
   "dashboard": {
     "StartServer": "Back up existing worlds while offline, then launch the dedicated server using saved settings. Wait for the world to load.",
@@ -269,7 +281,7 @@
     "Backups / Help": "Verified offline world backups, restoration and help.",
     "Live log": "Read recent server log messages.",
     "Events": "Review Companion activity and warnings.",
-    "Automation": "Optional local player queries, offline backup scheduling and maintenance reminders. Nothing is enabled by default.",
+    "Automation": "Server process uptime, optional player duration snapshots, offline backup scheduling and reminders. Optional controls default to off.",
     "Administration": "Check Steam builds, advanced session policy and read-only health advisories.",
     "Community": "Prepare local feedback and a privacy-conscious diagnostic summary."
   }

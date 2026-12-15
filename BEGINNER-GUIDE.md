@@ -1,3 +1,5 @@
+> v0.9.0.16: Choose a language before the optional tutorial. English is complete; Afrikaans, German, Spanish and French are partial navigation previews. Change choices in Settings → Appearance and language settings. Custom interface scaling is temporarily deferred; high contrast remains available. Stop Server checks the current local player count and warns if players are connected or occupancy is unknown. Always confirm safe lobby and save state before stopping.
+
 # ICARUS Server Companion — optional beginner guide
 
 This is the offline copy of the in-app tutorial. Nothing here performs actions automatically.
@@ -85,3 +87,19 @@ Read saved policy before editing timers or launch permissions. Apply offline onl
 ## Community and feedback
 
 Use Community to prepare and edit a local bug report or feature suggestion. Nothing is uploaded automatically. Review before copying. Use [GitHub Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) for reproducible bugs or suggestions and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions. The Community buttons open these pages in your browser. Use Check for Companion update to look for a new version. Download and install only after reviewing the notes. Open the separate version folder, close Companion including the tray, and run Start-Companion.bat there. To roll back, launch the old folder. The optional yellow **Buy me a coffee** button beside the theme toggle, or **Support development (optional)** button in Community, opens the [public Ko-fi page](https://ko-fi.com/otopccut) in your browser. No payment or login details are handled by Companion.
+
+## Session intelligence
+
+Open Automation to see current server process uptime. To see current reported player connection durations, enable both duration display and player monitoring. A server can omit this data; unavailable is normal and no history is saved. Optionally enable the game-exit reminder if you host and play on the same PC. Keep Companion open; the reminder never shuts down the server. Windows notifications may be suppressed by system settings.
+
+## Quality-of-life tools (v0.9.0.11 candidate)
+
+Backups / Help keeps manual verified backups and restore. Use **Open automated backup settings** to jump to Automation for schedules and rotation.
+
+In Performance, Windows power management lists installed plans. Manual selection requires confirmation. Optional automatic maximum performance prefers installed standard Ultimate/High performance, changes the whole PC, and restores the prior plan when the server stops or Companion exits. If a different plan is chosen outside Companion, that choice is protected. No voltage or clock changes, no new plans. Recovery after abrupt exit is attempted on the next launch.
+
+The larger server status light is red when stopped, yellow while starting/stopping or unverified, and green only after verified local discovery. Green is not proof of external access or successful gameplay.
+
+In Network, use LAN address stability to see IPv4, MAC, DHCP and gateway. Keep Windows automatic and reserve an unused IP for your network adapter in your router. If an address changes, check forwarding and Playit targets and then accept the current addresses as the new local baseline. Companion never modifies the router. Do not post raw MAC or IP details.
+
+Scrollbars follow your theme; the arrow beside the status indicator returns to the top. The Live log warning/error rail marks recognized severity lines in the current preview; select a marker to jump to its line.

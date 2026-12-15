@@ -7,6 +7,10 @@ $script:modernNav=@{}
 $script:modernNodes=@{}
 $script:modernPage=$null
 $script:modernReady=$false
+if(!(Get-Command New-CompanionAppearance -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'Accessibility-Core.ps1')}
+if(!(Get-Command Get-CompanionLocale -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'Locale-Core.ps1')}
+if(!$script:appearance){$script:appearance=New-CompanionAppearance}
+$script:companionLocale=Get-CompanionLocale $script:appearance.Language
 $script:modernRamHistory=New-Object 'System.Collections.Generic.List[double]'
 $script:modernApp=New-Object System.Windows.Application
 $script:modernApp.ShutdownMode=[System.Windows.ShutdownMode]::OnMainWindowClose
@@ -63,18 +67,23 @@ public static class CompanionThemeResources {
         brush.Freeze();
         resources[key] = brush;
     }
+    public static void CopyScrollStyle(ResourceDictionary source, ResourceDictionary target) {
+        Type key=typeof(System.Windows.Controls.Primitives.ScrollBar);
+        if(source.Contains(key)) target[key]=source[key];
+    }
 }
 '@
 }
 function Set-ModernTheme([string]$Theme){
     if(!$script:modernWindow){return}
     $colors=if($Theme -eq 'Light'){
-        @{AppBg='#EDF2F6';SidebarBg='#E2EAF1';CardBg='#FFFFFF';BorderBrushSoft='#D0DCE5';TextBrush='#172839';MutedBrush='#52687B';GoldBrush='#8A5A16';AccentBrush='#006E75';ActiveNav='#C4E1E4';ButtonBg='#E2EBF2';HoverBg='#CFDFEA';StartBg='#19694F';StopBg='#983E47';ActionText='#FFFFFF';GridBrush='#CFDBE6';RamBrush='#6356A5'}
+        @{AppBg='#EDF2F6';SidebarBg='#E2EAF1';CardBg='#FFFFFF';BorderBrushSoft='#D0DCE5';TextBrush='#172839';MutedBrush='#52687B';GoldBrush='#8A5A16';AccentBrush='#006E75';ActiveNav='#C4E1E4';ButtonBg='#E2EBF2';HoverBg='#CFDFEA';StartBg='#19694F';StopBg='#983E47';ActionText='#FFFFFF';GridBrush='#CFDBE6';RamBrush='#6356A5';StatusGreen='#16734A';StatusYellow='#986100';StatusRed='#B32635';ScrollTrack='#DCE5EB';ScrollThumb='#7894A7'}
     }else{
-        @{AppBg='#0C141D';SidebarBg='#111D29';CardBg='#172430';BorderBrushSoft='#263847';TextBrush='#E6EEF5';MutedBrush='#A7B7C7';GoldBrush='#E1B464';AccentBrush='#56DACC';ActiveNav='#1B424C';ButtonBg='#243A4A';HoverBg='#375268';StartBg='#1E6851';StopBg='#592D38';ActionText='#F0F8F7';GridBrush='#344657';RamBrush='#9CAAFB'}
+        @{AppBg='#0C141D';SidebarBg='#111D29';CardBg='#172430';BorderBrushSoft='#263847';TextBrush='#E6EEF5';MutedBrush='#A7B7C7';GoldBrush='#E1B464';AccentBrush='#56DACC';ActiveNav='#1B424C';ButtonBg='#243A4A';HoverBg='#375268';StartBg='#1E6851';StopBg='#592D38';ActionText='#F0F8F7';GridBrush='#344657';RamBrush='#9CAAFB';StatusGreen='#42DF83';StatusYellow='#F9C744';StatusRed='#F05252';ScrollTrack='#1B2C39';ScrollThumb='#58798B'}
     }
+    if($script:appearance.HighContrast){$colors.MutedBrush=$colors.TextBrush}
     foreach($key in $colors.Keys){[CompanionThemeResources]::SetBrush($script:modernWindow.Resources,[string]$key,[string]$colors[$key])}
-    $script:modernNodes.ThemeToggle.Content=if($Theme -eq 'Dark'){'Light theme'}else{'Dark theme'}
+    $script:modernNodes.ThemeToggle.Content=if($Theme -eq 'Dark'){Get-CompanionText 'Light theme'}else{Get-CompanionText 'Dark theme'}
     Set-ModernTitleBar
     if($script:beginnerHelp){try{Initialize-BeginnerTips}catch{Log ('Help refresh: '+$_.Exception.Message)}}
 }
@@ -112,6 +121,7 @@ foreach($page in $tabs.TabPages){
 function Sync-NativePages {
     if($script:modernPanels.ContainsKey([string]$script:modernPage)){
         $script:modernPanels[$script:modernPage].Refresh()
+        if(Get-Command Update-CompanionSettingsLabels -ErrorAction SilentlyContinue){Update-CompanionSettingsLabels}
     }
 }
 # Original simple 24x24 line icons; no external asset or icon-font dependency.
@@ -133,7 +143,7 @@ $icons=@{
     'Events'='M 5,17 H 19 L 17,14 V 9 A 5,5 0 0 0 7,9 V 14 Z M 10,20 Q 12,23 14,20'
 }
 $script:modernDescriptions=@{
-    'Dashboard'='Live overview / server telemetry';'Install'='Server binaries, data paths and SteamCMD';'Worlds'='Compare, migrate and protect your prospects';'Settings'='Server name, passwords and session configuration';'Network'='Local access, ports and firewall assistance';'Diagnostics'='Read-only connectivity checks';'Playit'='Optional discovery tunnel';'Mods'='Compare, synchronize and export mods';'Performance'='Hardware readiness, CPU allocation, monitoring and Guardian';'Backups / Help'='Verified offline backups and recovery';'Live log'='Bounded read-only server log';'Events'='Recent Companion notifications';'Automation'='Optional player monitoring, offline backups and reminders';'Administration'='Steam builds, advanced session policy and health advisories';'Community'='Private diagnostic summaries and feedback drafts'
+    'Dashboard'='Live overview / server telemetry';'Install'='Server binaries, data paths and SteamCMD';'Worlds'='Compare, migrate and protect your prospects';'Settings'='Server name, passwords and session configuration';'Network'='Local access, ports and firewall assistance';'Diagnostics'='Read-only connectivity checks';'Playit'='Optional discovery tunnel';'Mods'='Compare, synchronize and export mods';'Performance'='Hardware readiness, CPU allocation, monitoring and Guardian';'Backups / Help'='Verified offline backups and recovery';'Live log'='Bounded read-only server log';'Events'='Recent Companion notifications';'Automation'='Session uptime, optional player monitoring, offline backups and reminders';'Administration'='Steam builds, advanced session policy and health advisories';'Community'='Private diagnostic summaries and feedback drafts'
 }
 function New-ModernNav([string]$Caption,$Page){
     $b=New-Object Windows.Controls.Button;$b.Style=$script:modernWindow.FindResource('NavButton');$b.Tag=$Page;$b.ToolTip=$Caption
@@ -141,7 +151,7 @@ function New-ModernNav([string]$Caption,$Page){
     $row=New-Object Windows.Controls.StackPanel;$row.Orientation='Horizontal'
     $path=New-Object Windows.Shapes.Path;$path.Data=[Windows.Media.Geometry]::Parse($icons[$Caption]);$path.Width=18;$path.Height=18;$path.Stretch='Uniform';$path.StrokeThickness=1.5;$path.StrokeLineJoin='Round';$path.StrokeStartLineCap='Round';$path.StrokeEndLineCap='Round';$path.Margin=New-Object Windows.Thickness(0,0,11,0)
     $path.SetResourceReference([Windows.Shapes.Shape]::StrokeProperty,'MutedBrush')
-    $text=New-Object Windows.Controls.TextBlock;$text.Text=$Caption;$text.VerticalAlignment='Center';$text.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty,'MutedBrush')
+    $text=New-Object Windows.Controls.TextBlock;$text.Text=(Get-CompanionText $Caption);$text.TextWrapping='Wrap';$text.MaxWidth=125;$text.VerticalAlignment='Center';$text.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty,'MutedBrush')
     [void]$row.Children.Add($path);[void]$row.Children.Add($text);$b.Content=$row
     $b.Add_Click({param($sender,$eventArgs)try{$tabs.SelectedTab=$sender.Tag;Show-ModernPage $sender.Tag}catch{Msg $_.Exception.Message}})
     $script:modernNav[$Caption]=[pscustomobject]@{Button=$b;Icon=$path;Text=$text}
@@ -149,7 +159,7 @@ function New-ModernNav([string]$Caption,$Page){
 }
 foreach($page in $tabs.TabPages){
     $group=switch($page.Text){'Dashboard'{'OVERVIEW'};'Install'{'SERVER'};'Network'{'CONNECTIVITY'};'Mods'{'TOOLS'};'Live log'{'MONITORING'};default{$null}}
-    if($group){$g=New-Object Windows.Controls.TextBlock;$g.Text=$group;$g.Style=$script:modernWindow.FindResource('Eyebrow');$g.Margin=New-Object Windows.Thickness(10,8,0,3);[void]$script:modernNodes.Navigation.Children.Add($g)}
+    if($group){$g=New-Object Windows.Controls.TextBlock;$g.Tag=$group;$g.Text=(Get-CompanionText $group);$g.Style=$script:modernWindow.FindResource('Eyebrow');$g.Margin=New-Object Windows.Thickness(10,8,0,3);[void]$script:modernNodes.Navigation.Children.Add($g)}
     New-ModernNav $page.Text $page
 }
 function Show-ModernPage($Page){
@@ -161,7 +171,7 @@ function Show-ModernPage($Page){
     $script:modernNodes.DashboardView.Visibility=if($isDash){'Visible'}else{'Collapsed'}
     $script:modernNodes.AdvancedView.Visibility=if($isDash){'Collapsed'}else{'Visible'}
     if(!$isDash){$script:modernPanels[$caption].Refresh();$script:modernPanels[$caption].Attach($script:modernNodes.NativeHost);$script:modernNodes.AdvancedView.ScrollToTop()}
-    $script:modernNodes.PageTitle.Text=$caption;$script:modernNodes.PageSubtitle.Text=$script:modernDescriptions[$caption]
+    $script:modernNodes.PageTitle.Text=(Get-CompanionText $caption);$script:modernNodes.PageSubtitle.Text=$script:modernDescriptions[$caption]
     foreach($key in $script:modernNav.Keys){
         $entry=$script:modernNav[$key];$active=$key -ceq $caption
         if($active){$entry.Button.SetResourceReference([Windows.Controls.Control]::BackgroundProperty,'ActiveNav')}else{$entry.Button.Background=[Windows.Media.Brushes]::Transparent}
@@ -195,8 +205,11 @@ function Update-ModernDashboard {
     if($tabs.SelectedTab -and $tabs.SelectedTab.Text -cne $script:modernPage){Show-ModernPage $tabs.SelectedTab}
     $n=$script:modernNodes
     $n.CpuValue.Text=$dashCpu.Text;$n.MemValue.Text=$dashMem.Text;$n.RamValue.Text=$dashRam.Text
-    $n.HeaderState.Text=$status.Text
-    $n.StateDot.SetResourceReference([Windows.Shapes.Shape]::FillProperty,$(if($status.Text -eq 'SERVER PROCESS RUNNING'){'AccentBrush'}else{'GoldBrush'}))
+    $n.HeaderState.Text=(Get-CompanionText $status.Text)
+    $stateBrush=switch($status.Text){'SERVER RUNNING'{'StatusGreen'} 'SERVER STOPPED'{'StatusRed'} default{'StatusYellow'}}
+    $n.StateDot.SetResourceReference([Windows.Shapes.Shape]::FillProperty,$stateBrush)
+    $n.HeaderState.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty,$stateBrush)
+    $n.HeaderState.ToolTip=switch($status.Text){'SERVER RUNNING'{'Verified local ICARUS discovery response; gameplay and remote connectivity are not proven.'} 'SHUTTING DOWN'{'Stop requested; waiting for actual process exit. No forced termination.'} 'SERVER STOPPED'{'No dedicated server process detected.'} default{'Server readiness is not confirmed. Check the local log and network diagnostics.'}}
     $n.GuardianValue.Text=$dashSession.Text;$n.AgentValue.Text=$dashAgent.Text;$n.BackupValue.Text=$dashBackup.Text;$n.SaveValue.Text=$saveLabel.Text
     $n.StartServer.IsEnabled=$startBtn.Enabled;$n.StopServer.IsEnabled=$stopBtn.Enabled
     $n.BackupServer.IsEnabled=(!$script:worker -and $startBtn.Enabled)
@@ -241,12 +254,17 @@ try{
     . (Join-Path $PSScriptRoot 'BeginnerHelp.ps1')
     $script:modernNodes.TutorialButton.Add_Click({try{Show-BeginnerTutorial}catch{Msg ('Tutorial unavailable: '+$_.Exception.Message)}})
 }catch{$script:modernNodes.TutorialButton.IsEnabled=$false;Log ('Optional help unavailable: '+$_.Exception.Message)}
+. (Join-Path $PSScriptRoot 'Accessibility-UI.ps1')
 Set-ModernTheme $script:dashTheme
 Show-ModernPage $dash
+Apply-CompanionAppearance
+$scrollTop=$script:modernWindow.FindName('ScrollTop')
+$scrollTop.Add_Click({if($script:modernPage -eq 'Dashboard'){$script:modernNodes.DashboardView.ScrollToTop()}else{$script:modernNodes.AdvancedView.ScrollToTop()}})
 $script:modernWindow.Add_SourceInitialized({Set-ModernTitleBar})
 $script:modernWindow.Add_ContentRendered({
     if($script:modernReady){return};$script:modernReady=$true
-    try{Initialize-Performance;Refresh-Net;Refresh-Status;Update-ModernDashboard}catch{Log ('Initial monitor: '+$_.Exception.Message)}
+    if(!$script:appearance.Chosen -and $script:appearancePath){try{Show-CompanionAppearance -FirstLaunch}catch{Log ('Appearance chooser: '+$_.Exception.Message)}}
+    try{Initialize-Performance;if(Get-Command Initialize-QualityUI -ErrorAction SilentlyContinue){Initialize-QualityUI};Refresh-Net;Refresh-Status;Update-ModernDashboard}catch{Log ('Initial monitor: '+$_.Exception.Message)}
     Log 'Ready. WPF shell active. Existing server settings have not been changed.'
     if(!(Test-Path -LiteralPath $script:exe)){$tabs.SelectedTab=$setup;Show-ModernPage $setup}
     Sync-ModernActivity;$timer.Start()
@@ -266,11 +284,12 @@ function Show-NativeDialog([string]$Message,[bool]$Confirm=$false,[string]$Headi
     $dialogReader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ModernDialog.xaml'))
     try{$dialog=[Windows.Markup.XamlReader]::Load($dialogReader)}finally{$dialogReader.Dispose()}
     $dialog.Owner=$script:modernWindow
-    foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','AccentBrush','GoldBrush','ButtonBg','HoverBg','BorderBrushSoft')){
+    [CompanionThemeResources]::CopyScrollStyle($script:modernWindow.Resources,$dialog.Resources)
+    foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','AccentBrush','GoldBrush','ButtonBg','HoverBg','BorderBrushSoft','ScrollTrack','ScrollThumb')){
         $hex=$script:modernWindow.Resources[$key].Color.ToString()
         [CompanionThemeResources]::SetBrush($dialog.Resources,$key,$hex)
     }
-    $dialog.FindName('DialogHeading').Text=if($Heading){$Heading}elseif($Confirm){'Confirm action'}else{'Notice'}
+    $dialog.FindName('DialogHeading').Text=if($Heading){$Heading}elseif($Confirm -and $Message.StartsWith('WARNING:')){'Players may be connected'}elseif($Confirm){'Confirm action'}else{'Notice'}
     $dialog.FindName('DialogBody').Text=$Message
     $yes=$dialog.FindName('AcceptAction');$no=$dialog.FindName('CancelAction')
     $yes.Content=$AcceptLabel;$no.Content=if($Confirm){$CancelLabel}else{'Close'}

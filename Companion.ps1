@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 . (Join-Path $PSScriptRoot 'Core.ps1')
 [Windows.Forms.Application]::EnableVisualStyles()
 $mutex=New-Object Threading.Mutex($false,'Local\IcarusServerCompanionBeta')
-if(!$mutex.WaitOne(0)){[void][Windows.Forms.MessageBox]::Show('Companion is already open (possibly an older version). Close it from its window or system tray, then launch v0.9.0.3 again.');$mutex.Dispose();exit}
+if(!$mutex.WaitOne(0)){[void][Windows.Forms.MessageBox]::Show('Companion is already open (possibly an older version). Close it from its window or system tray, then launch v0.9.0.16 again.');$mutex.Dispose();exit}
 $homeDir=Join-Path $env:LOCALAPPDATA 'IcarusServerCompanion'
 New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
 $profileFile=Join-Path $homeDir 'profile.json'
@@ -14,7 +14,7 @@ if(Test-Path 'C:\IcarusServer\IcarusServer.exe'){$defaults.Install='C:\IcarusSer
 if(Test-Path 'C:\SteamCMD\steamcmd.exe'){$defaults.Steam='C:\SteamCMD'}
 if(!(Test-Path -LiteralPath (Join-Path $defaults.Install 'IcarusServer.exe'))){try{$steamRoot=(Get-ItemProperty -LiteralPath 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction Stop).SteamPath;if($steamRoot){$candidate=Join-Path $steamRoot 'steamapps\common\Icarus Dedicated Server';if(Test-Path -LiteralPath (Join-Path $candidate 'IcarusServer.exe')){$defaults.Install=$candidate;$defaults.Data=Join-Path $candidate 'Icarus'}}}catch{}}
 if(Test-Path -LiteralPath $profileFile){try{$p=Get-Content -LiteralPath $profileFile -Raw|ConvertFrom-Json;foreach($k in @('Install','Data','Steam')){if($p.$k){$defaults[$k]=[string]$p.$k}}}catch{}}
-$script:worker=$null;$script:startingUntil=[datetime]::MinValue;$script:stopPending=$false;$script:stopSince=[datetime]::MinValue;$script:lastCpu=@{};$script:lastTime=[datetime]::MinValue;$script:profileReady=$false;$script:savedPorts=@(17777,27015)
+$script:worker=$null;$script:startingUntil=[datetime]::MinValue;$script:stopPending=$false;$script:stopWarned=$false;$script:stopSince=[datetime]::MinValue;$script:lastCpu=@{};$script:lastTime=[datetime]::MinValue;$script:profileReady=$false;$script:savedPorts=@(17777,27015)
 $bg=[Drawing.Color]::FromArgb(12,20,29);$panel=[Drawing.Color]::FromArgb(23,36,48);$ink=[Drawing.Color]::FromArgb(230,238,245);$gold=[Drawing.Color]::FromArgb(225,180,100);$muted=[Drawing.Color]::FromArgb(167,183,199);$green=[Drawing.Color]::FromArgb(85,210,157)
 function Msg([string]$s){
     if($script:modernWindow -and $script:modernWindow.IsVisible){
@@ -91,10 +91,21 @@ function Import-World($f){Assert-Idle;if(@(Get-Process -Name 'Icarus','Icarus-Wi
 }
 function Start-Install($validate){Assert-Idle;if(Get-Process steamcmd -ErrorAction SilentlyContinue){throw 'Another SteamCMD process is running. Close it before installing.'};if(!(Ask 'Install or update the official ICARUS dedicated server using SteamCMD? The server must stay stopped until completion.')){return};[void](Backup);$stamp=Get-Date -Format 'yyyyMMdd_HHmmss_fff';$script:outLog=Join-Path $homeDir "install_$stamp.log";$script:errLog=Join-Path $homeDir "install_$stamp.err.log";$workerPath=Join-Path $PSScriptRoot 'Install-Worker.ps1';$arg='-NoProfile -ExecutionPolicy Bypass -File "'+$workerPath+'" -Install "'+$script:install+'" -Steam "'+$script:steam+'"';if($validate){$arg+=' -Validate'};$script:worker=Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList $arg -WindowStyle Hidden -RedirectStandardOutput $script:outLog -RedirectStandardError $script:errLog -PassThru;Log 'SteamCMD worker started.'}
 function Start-Server {Assert-Idle;if(Get-Process steamcmd -ErrorAction SilentlyContinue){throw 'SteamCMD is running. Finish installation/update first.'};if(!(Test-Path -LiteralPath $script:exe -PathType Leaf)){throw 'Install the server first.'};$cfg=Get-Settings $script:config;if(!$cfg.SessionName -or !$cfg.JoinPassword -or !$cfg.AdminPassword -or $cfg.JoinPassword -ceq $cfg.AdminPassword -or $cfg.SessionName -match '["\r\n]'){throw 'Save a server name and distinct passwords in Settings first.'};$p=Ports;if($p[0] -ne $script:savedPorts[0] -or $p[1] -ne $script:savedPorts[1]){throw 'Save Settings before starting with changed ports.'};[void](Backup);$arg='-Log "-UserDir='+$script:data+'" "-SteamServerName='+$cfg.SessionName+'" -PORT='+$p[0]+' -QueryPort='+$p[1];$launchTime=Get-Date;$launcher=Start-Process -FilePath $script:exe -ArgumentList $arg -WorkingDirectory $script:install -PassThru;$script:startingUntil=(Get-Date).AddSeconds(30);try{Register-ServerLaunch $launcher $launchTime}catch{Cancel-Recovery ('Launch tracking unavailable: '+$_.Exception.Message)}finally{$launcher.Dispose()};Log 'Server launch requested. Default scheduling unless explicitly opted in.'}
-function Stop-Server { $procs=@(Get-ServerProcesses);if(!$procs.Count){return};foreach($proc in $procs){try{$procPath=$proc.Path}catch{$procPath=$null};if(!$procPath -or !$procPath.StartsWith($script:install+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'A server process is outside the selected installation or inaccessible. Use its console to stop safely.'}};if(!(Ask "Only proceed after using /AdminLogin and /ReturnToLobbyWhenEmpty in game, everyone leaves, and the world has returned to lobby.`n`nHas this been done? A window-close request is not a guaranteed graceful shutdown.")){return};Cancel-Recovery 'Intentional stop requested';$sent=$false;foreach($p in ($procs|Sort-Object @{Expression={if($_.ProcessName -like '*Win64*'){0}else{1}}})){try{if($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.CloseMainWindow()){$sent=$true;break}}catch{}};$script:stopPending=$true;$script:stopSince=Get-Date;if(!$sent){Msg 'No closeable window found. Close the verified server console manually after saving. No force kill.'};Log 'Stop requested; monitoring actual process exit.' }
-$form=New-Object Windows.Forms.Form;$form.Text='ICARUS Server Companion | v0.9.0.3 Public Beta - Classic fallback';$form.ClientSize=New-Object Drawing.Size(1120,810);$form.StartPosition='CenterScreen';$form.BackColor=$bg;$form.ForeColor=$ink;$form.Font=New-Object Drawing.Font('Segoe UI',10);$form.FormBorderStyle='Sizable';$form.MaximizeBox=$true;$form.MinimumSize=New-Object Drawing.Size(880,750);$form.AutoScaleMode='Dpi'
+function Stop-Server { $procs=@(Get-ServerProcesses);if(!$procs.Count){return};foreach($proc in $procs){try{$procPath=$proc.Path}catch{$procPath=$null};if(!$procPath -or !$procPath.StartsWith($script:install+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'A server process is outside the selected installation or inaccessible. Use its console to stop safely.'}};$stopSample=$null
+    try{
+        $before=Get-SessionServer $procs $script:install (Get-Date)
+        if($before){
+            $candidate=Get-AutoPlayerSample $script:install $script:savedPorts[1] -InfoOnly
+            $after=Get-SessionServer @(Get-ServerProcesses) $script:install (Get-Date)
+            if($after -and $before.Key -ceq $after.Key -and $candidate.Pid -eq [int]($before.Key.Split(':')[0])){$stopSample=$candidate}
+        }
+    }catch{}
+    $occupancy=Get-StopOccupancyText $stopSample (Get-Date)
+    $stopKeys=@($procs|ForEach-Object{Get-ProcessKey $_}|Sort-Object)
+    if(!(Ask "$occupancy`n`nOnly proceed after using /AdminLogin and /ReturnToLobbyWhenEmpty in game, everyone leaves, and the world has returned to lobby.`n`nHas this been done? A window-close request is not a guaranteed graceful shutdown.")){return};$currentKeys=@(Get-ServerProcesses|ForEach-Object{Get-ProcessKey $_}|Sort-Object);if(($stopKeys -join '|') -cne ($currentKeys -join '|')){Msg 'Server process changed during confirmation. Review the current server and try again.';return};Cancel-Recovery 'Intentional stop requested';$sent=$false;foreach($p in ($procs|Sort-Object @{Expression={if($_.ProcessName -like '*Win64*'){0}else{1}}})){try{if($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.CloseMainWindow()){$sent=$true;break}}catch{}};$script:stopPending=$true;$script:stopWarned=$false;$script:stopSince=Get-Date;if(!$sent){Msg 'No closeable window found. Close the verified server console manually after saving. No force kill.'};Log 'Stop requested; monitoring actual process exit.' }
+$form=New-Object Windows.Forms.Form;$form.Text='ICARUS Server Companion | v0.9.0.16 Public Beta - Classic fallback';$form.ClientSize=New-Object Drawing.Size(1120,810);$form.StartPosition='CenterScreen';$form.BackColor=$bg;$form.ForeColor=$ink;$form.Font=New-Object Drawing.Font('Segoe UI',10);$form.FormBorderStyle='Sizable';$form.MaximizeBox=$true;$form.MinimumSize=New-Object Drawing.Size(880,750);$form.AutoScaleMode='Dpi'
 [void](Label $form 'ICARUS  /  SERVER COMPANION' 20 10 720 44 25 $gold)
-[void](Label $form 'COMMAND CENTRE    /    v0.9.0.3    /    UNOFFICIAL BETA' 22 55 670 24 10 $muted)
+[void](Label $form 'COMMAND CENTRE    /    v0.9.0.16    /    UNOFFICIAL BETA' 22 55 670 24 10 $muted)
 $tabs=New-Object Windows.Forms.TabControl;$tabs.SetBounds(18,94,1084,580);$tabs.Anchor='Top, Bottom, Left, Right';$tabs.Multiline=$true;$tabs.Alignment='Left';$tabs.SizeMode='Fixed';$tabs.ItemSize=New-Object Drawing.Size(36,184);$tabs.DrawMode='OwnerDrawFixed';$tabs.AccessibleName='Companion sections';$form.Controls.Add($tabs)
 $tabs.Add_DrawItem({param($sender,$e)
     if($e.Index -lt 0 -or $e.Index -ge $sender.TabCount){return}
@@ -148,16 +159,23 @@ function Refresh-Net {try{$ips=@(Get-NetIPConfiguration|Where-Object{$_.IPv4Defa
 . (Join-Path $PSScriptRoot 'Performance-UI.ps1')
 [void](Label $protect 'WORLD PROTECTION' 18 16 810 35 15 $gold)
 [void](Button $protect 'Create verified backup' 18 66 250 {[void](Backup);Msg 'Backup operation completed. See activity.'});[void](Button $protect 'Open backup folders' 280 66 250 {Open-Folder $script:backups});[void](Button $protect 'Restore a world' 542 66 270 {Assert-Idle;$d=New-Object Windows.Forms.OpenFileDialog;$d.Filter='Prospect JSON (*.json)|*.json';try{if(Test-Path -LiteralPath $script:backups){$d.InitialDirectory=$script:backups};if($d.ShowDialog() -ne 'OK'){return};$f=Get-Item -LiteralPath $d.FileName;$manifest=Join-Path $f.DirectoryName '_manifest.json';if(!(Test-Path -LiteralPath $manifest)){throw 'Choose a top-level prospect from a verified Companion backup.'};$entry=@((Get-Content -LiteralPath $manifest -Raw|ConvertFrom-Json) | Where-Object{$_.file -eq $f.Name});if($entry.Count -ne 1 -or (Get-FileHash -LiteralPath $f.FullName).Hash -ne $entry[0].sha256){throw 'Backup hash verification failed.'};if(!(Ask 'Restore this world? Current server worlds will first be backed up.')){return};[void](Backup);New-Item -ItemType Directory -Force -Path $script:worlds|Out-Null;$target=Join-Path $script:worlds $f.Name;$tmp=$target+'.restore.'+[guid]::NewGuid();[void](Copy-Verified $f.FullName $tmp);try{Assert-Idle;if(Test-Path -LiteralPath $target){[IO.File]::Replace($tmp,$target,[NullString]::Value)}else{[IO.File]::Move($tmp,$target)}}finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}};Refresh-Worlds;Log ('Restored '+$f.Name);Msg 'World restored. Select it in Worlds and save Settings.'}finally{$d.Dispose()}})
-[void](Label $protect "Offline backups run before startup and updates, and after a requested stop is detected.`nBackups contain the server prospect folder only (no passwords). Each file is SHA-256 verified.`nNo automatic deletion. Keep an additional copy on another drive.`n`nSAFE STOP: /AdminLogin, then /ReturnToLobbyWhenEmpty, leave game and confirm lobby.`nStop requests a normal window close. No forced termination. Closing this app leaves the server running." 18 128 810 169 10)
+[void](Label $protect "Offline backups run before startup and updates, and after a requested stop is detected.`nBackups contain the server prospect folder only (no passwords). Each file is SHA-256 verified.`nAutomatic deletion is off by default. Optional verified rotation is in Automation. Keep an additional copy on another drive.`n`nSAFE STOP: /AdminLogin, then /ReturnToLobbyWhenEmpty, leave game and confirm lobby.`nStop requests a normal window close. No forced termination. Closing this app leaves the server running." 18 128 810 169 10)
 [void](Button $protect 'Official server wiki' 18 397 250 {Start-Process 'https://github.com/RocketWerkz/IcarusDedicatedServer/wiki'});[void](Button $protect 'Open data folder' 280 397 250 {Open-Folder $script:data})
 [void](Button $protect 'Undo server world transfer' 18 307 250 {Restore-Transfer 'World' $script:worlds});[void](Button $protect 'Undo local world transfer' 280 307 250 {Restore-Transfer 'World' (Get-SelectedAccountPath)});[void](Button $protect 'Transfer backup folders' 542 307 270 {Open-Folder (Transfer-Backups)})
 [void](Label $protect 'Select a transfer.json from the matching backup; choose local Steam account in Worlds first.' 18 351 812 35 10 $muted)
 $activityHeading=Label $form 'RECENT ACTIVITY  /  SESSION LOG' 20 679 650 23 10 $muted;$activityHeading.Anchor='Bottom, Left'
 $activity=New-Object Windows.Forms.TextBox;$activity.Multiline=$true;$activity.ReadOnly=$true;$activity.ScrollBars='Vertical';$activity.SetBounds(18,704,1084,90);$activity.Anchor='Bottom, Left, Right';$activity.BackColor=$panel;$activity.ForeColor=$ink;$activity.Font=New-Object Drawing.Font('Consolas',9);$form.Controls.Add($activity)
+. (Join-Path $PSScriptRoot 'Accessibility-Core.ps1')
+$script:appearancePath=Join-Path $homeDir 'appearance.json'
+$script:appearance=Read-CompanionAppearance $script:appearancePath
 . (Join-Path $PSScriptRoot 'Locale-Core.ps1')
+[void](Label $settings 'APPEARANCE & ACCESSIBILITY' 18 460 810 30 15 $gold)
+[void](Button $settings 'Appearance and language settings' 18 498 420 {if($script:modernWindow){Show-CompanionAppearance}else{Msg 'Appearance and language previews are available in the modern WPF interface. Launch Start-Companion.bat.'}})
+[void](Label $settings 'Choose a larger interface, high contrast text or a language preview. These preferences are separate from server settings.' 18 542 810 55 10 $muted)
 . (Join-Path $PSScriptRoot 'Automation-UI.ps1')
 . (Join-Path $PSScriptRoot 'Admin-UI.ps1')
 . (Join-Path $PSScriptRoot 'Update-UI.ps1')
+. (Join-Path $PSScriptRoot 'Quality-UI.ps1')
 Initialize-DashboardUI
 $tabs.SelectedTab=$dash
 function Refresh-Status {
@@ -166,10 +184,15 @@ function Refresh-Status {
     if($script:worker){try{if(Test-Path -LiteralPath $script:outLog){$installLog.Text=(Get-Content -LiteralPath $script:outLog -Tail 12 -ErrorAction SilentlyContinue)-join "`r`n"};if(Test-Path -LiteralPath $script:errLog){$installLog.AppendText("`r`n"+((Get-Content -LiteralPath $script:errLog -Tail 5 -ErrorAction SilentlyContinue)-join "`r`n"))}}catch{};if(!$installing){Log ('Installer exited with code '+$script:worker.ExitCode+'; check install log.');$script:worker.Dispose();$script:worker=$null}}
     Update-Guardian $running ([bool]($installing -or $script:adminJob)) $now
     if($script:stopPending -and !$running){$script:stopPending=$false;$script:startingUntil=[datetime]::MinValue;Log 'Server process exited.';try{[void](Backup)}catch{Log ('Backup failed: '+$_.Exception.Message)}}
-    if($script:stopPending -and ($now-$script:stopSince).TotalSeconds -gt 40){$script:stopPending=$false;Log 'Server still running; no force kill.'}
+    if($script:stopPending -and !$script:stopWarned -and ($now-$script:stopSince).TotalSeconds -gt 40){$script:stopWarned=$true;Log 'Shutdown still pending; no force kill. Check the server console or retry the safe stop.'}
     $starting=$now -lt $script:startingUntil
-    $status.Text=if($script:stopPending){'STOP REQUESTED'}elseif($running){'SERVER PROCESS RUNNING'}elseif($installing){'INSTALLING / UPDATING'}elseif($starting){'STARTING...'}elseif($script:recoveryDue){'GUARDIAN RECOVERY PENDING'}else{'SERVER STOPPED'};$status.ForeColor=if($running){$green}else{$gold}
-    $startBtn.Enabled=(!$running -and !$installing -and !$starting -and !$script:recoveryDue);$stopBtn.Enabled=($running -and !$script:stopPending -and !$starting)
+    $qualityServer=Get-SessionServer $procs $script:install $now
+    $qualityReady=$false;try{$qualityReady=Update-QualityReadiness $qualityServer $now}catch{}
+    $status.Text=Get-QualityServerState $running ([bool]$qualityServer) $starting $script:stopPending ([bool]$installing) ([bool]$script:recoveryDue) ([bool]$qualityReady)
+    $status.ForeColor=switch(Get-QualityStateBrush $status.Text){'StatusGreen'{$green} 'StatusRed'{[Drawing.Color]::FromArgb(240,82,82)} default{$gold}}
+    $startBtn.Enabled=(!$running -and !$installing -and !$starting -and !$script:recoveryDue);$stopBtn.Enabled=($running -and (!$script:stopPending -or $script:stopWarned) -and !$starting)
+    try{Update-QualityPower $qualityServer $now}catch{Log ('Power monitor: '+$_.Exception.Message)}
+    try{Update-QualityLan $now}catch{Log ('LAN monitor: '+$_.Exception.Message)}
     $installStatus.Text=if($installing){'SteamCMD running - progress below'}elseif(Test-Path -LiteralPath $script:exe){'Server executable detected'}else{'Server not installed at applied path'}
     $sample=@{};$cpu=0.0;$mem=0.0;$elapsed=($now-$script:lastTime).TotalSeconds;$valid=$false
     foreach($p in $procs){try{$k=Get-ProcessKey $p;$v=$p.TotalProcessorTime.TotalSeconds;$sample[$k]=$v;if($script:lastCpu.ContainsKey($k) -and $elapsed -gt 0){$cpu += [Math]::Max(0,($v-$script:lastCpu[$k])/$elapsed*100/[Environment]::ProcessorCount);$valid=$true};$mem+=$p.WorkingSet64/1GB}catch{}}
@@ -181,14 +204,15 @@ function Refresh-Status {
     try{Update-Admin $running $valid $cpu $mem $now}catch{Log 'Administration telemetry temporarily unavailable.'}
     try{Update-HardwareReadinessLive $now}catch{$readinessLive.Text='Current resource advice unavailable.'}
     try{Update-Automation $running ([bool]($installing -or $script:adminJob)) $now}catch{Log ('Automation monitor: '+$_.Exception.Message)}
+    try{Update-SessionIntelligence $procs $now}catch{Log ('Session monitor: '+$_.Exception.Message)}
     try{Update-CompanionUpdater $now}catch{Log ('Updater: '+$_.Exception.Message)}
     if($script:autoBackupJob -or $script:adminJob){$startBtn.Enabled=$false}
 }
 Set-Paths $defaults.Install $defaults.Data $defaults.Steam
 Load-Config;Refresh-Worlds;Refresh-Accounts;try{Detect-ClientMods}catch{$modReport.Text="Auto-detection failed. Browse to the game folder. $($_.Exception.Message)"}
 $timer=New-Object Windows.Forms.Timer;$timer.Interval=5000;$timer.Add_Tick({try{Refresh-Status;if($script:modernWindow){Update-ModernDashboard}}catch{Log ('Monitor: '+$_.Exception.Message)}})
-$form.Add_Shown({try{Initialize-Performance;Refresh-Net;Refresh-Status}catch{Log ('Initial monitor: '+$_.Exception.Message)};Log 'Ready. Existing server settings have not been changed.';if(!(Test-Path -LiteralPath $script:exe)){$tabs.SelectedTab=$setup};$timer.Start()})
-$closeGuard={param($sender,$e)if($script:updateJob -and $script:updateMode -eq 'Install'){Msg 'Wait for Companion update installation to finish before closing.';$e.Cancel=$true;return};if($script:adminJob){Msg 'Wait for the Steam build check to finish before closing Companion.';$e.Cancel=$true;return};if($script:autoBackupJob){Msg 'A background backup is in progress. Wait for completion before closing Companion.';$e.Cancel=$true;return};if($script:worker -and !$script:worker.HasExited){Msg 'Wait until the installation finishes before closing the manager.';$e.Cancel=$true;return};Cancel-Recovery 'Companion closing';try{if($script:affinityRecords.Count){Restore-ServerAffinity}}catch{Log ('Affinity not restored: '+$_.Exception.Message);if($script:affinityRecords.Count){Msg 'Companion could not restore the original server affinity. Restart the server normally to reset its process affinity.'}}}
+$form.Add_Shown({try{Initialize-Performance;Initialize-QualityUI;Refresh-Net;Refresh-Status}catch{Log ('Initial monitor: '+$_.Exception.Message)};Log 'Ready. Existing server settings have not been changed.';if(!(Test-Path -LiteralPath $script:exe)){$tabs.SelectedTab=$setup};$timer.Start()})
+$closeGuard={param($sender,$e)if($script:updateJob -and $script:updateMode -eq 'Install'){Msg 'Wait for Companion update installation to finish before closing.';$e.Cancel=$true;return};if($script:adminJob){Msg 'Wait for the Steam build check to finish before closing Companion.';$e.Cancel=$true;return};if($script:autoBackupJob){Msg 'A background backup is in progress. Wait for completion before closing Companion.';$e.Cancel=$true;return};if($script:worker -and !$script:worker.HasExited){Msg 'Wait until the installation finishes before closing the manager.';$e.Cancel=$true;return};Cancel-Recovery 'Companion closing';if(Test-Path -LiteralPath $script:qualityPowerJournal){if(!(Restore-QualityPower)){Msg 'Companion could not restore the previous Windows power plan. Use Windows Power Options to restore it manually, or retry from Performance on the next launch.'}};try{if($script:affinityRecords.Count){Restore-ServerAffinity}}catch{Log ('Affinity not restored: '+$_.Exception.Message);if($script:affinityRecords.Count){Msg 'Companion could not restore the original server affinity. Restart the server normally to reset its process affinity.'}}}
 $form.Add_FormClosing($closeGuard)
 try{
     if($Classic){[Windows.Forms.Application]::Run($form)}else{
@@ -203,5 +227,6 @@ try{
     }
     if($script:autoPlayerJob){try{Stop-Job $script:autoPlayerJob -ErrorAction SilentlyContinue;Remove-Job $script:autoPlayerJob -Force -ErrorAction SilentlyContinue}catch{}}
     if($script:updateJob){try{Stop-Job $script:updateJob -ErrorAction SilentlyContinue;Remove-Job $script:updateJob -Force -ErrorAction SilentlyContinue}catch{}}
-    Dispose-DashboardUI;$form.Dispose();$mutex.ReleaseMutex();$mutex.Dispose()
+    try{Stop-QualityReadyJob;Stop-QualityAutomaticPower}catch{}
+    Dispose-SessionNotification;Dispose-DashboardUI;$form.Dispose();$mutex.ReleaseMutex();$mutex.Dispose()
 }

@@ -64,18 +64,18 @@ public sealed class CompanionNativePage {
         switch(page) {
             case "Install": boundaries=new[]{200,260};break;
             case "Worlds": boundaries=new[]{285,321};break;
-            case "Settings": boundaries=new[]{180,345};break;
-            case "Network": boundaries=new[]{100,240};break;
+            case "Settings": boundaries=new[]{180,345,450};break;
+            case "Network": boundaries=new[]{100,240,440};break;
             case "Diagnostics": boundaries=new[]{110,168};break;
             case "Playit": boundaries=new[]{170,260};break;
             case "Mods": boundaries=new[]{110,202};break;
-            case "Performance": boundaries=new[]{450,638,763};break;
-            case "Backups / Help": boundaries=new[]{128,307,397};break;
+            case "Performance": boundaries=new[]{450,638,763,910};break;
+            case "Backups / Help": boundaries=new[]{128,307,397,455};break;
             case "Live log": boundaries=new[]{122};break;
             case "Events": boundaries=new[]{96};break;
             case "Administration": boundaries=new[]{240,640};break;
             case "Community": boundaries=new[]{124};break;
-            case "Automation": boundaries=new[]{250,520,686};break;
+            case "Automation": boundaries=new[]{315,565,935,1101};break;
             default: boundaries=new int[0];break;
         }
         return boundaries.Count(n=>top>=n);
@@ -85,18 +85,18 @@ public sealed class CompanionNativePage {
         switch(page) {
             case "Install": titles=new[]{"Installation paths","Server maintenance","Installation status"};break;
             case "Worlds": titles=new[]{"Prospect library","Transfer account","World actions"};break;
-            case "Settings": titles=new[]{"Identity & access","Session configuration","Apply changes"};break;
-            case "Network": titles=new[]{"UDP configuration","Connectivity tools","Remote access guide"};break;
+            case "Settings": titles=new[]{"Identity & access","Session configuration","Apply changes","Appearance & accessibility"};break;
+            case "Network": titles=new[]{"UDP configuration","Connectivity tools","Remote access guide","LAN address stability"};break;
             case "Diagnostics": titles=new[]{"Diagnostic options","Run checks","Diagnostic report"};break;
             case "Playit": titles=new[]{"Agent setup","Tunnel endpoint","Discovery report"};break;
             case "Mods": titles=new[]{"Game installation","Synchronization","Comparison report"};break;
-            case "Performance": titles=new[]{"Hardware readiness","Hardware & live telemetry","CPU scheduling","Guardian & recording"};break;
-            case "Backups / Help": titles=new[]{"Backup actions","Safe operation","Transfer recovery","Help & files"};break;
+            case "Performance": titles=new[]{"Hardware readiness","Hardware & live telemetry","CPU scheduling","Guardian & recording","Windows power management"};break;
+            case "Backups / Help": titles=new[]{"Backup actions","Safe operation","Transfer recovery","Help & files","Automated backups"};break;
             case "Live log": titles=new[]{"Log controls","Server output"};break;
             case "Events": titles=new[]{"Event filters","Session notifications"};break;
             case "Administration": titles=new[]{"Steam build information","Advanced session policy","Server health"};break;
             case "Community": titles=new[]{"Public beta","Feedback and support"};break;
-            case "Automation": titles=new[]{"Player monitoring","Offline backup schedule","Maintenance reminder","Automation history"};break;
+            case "Automation": titles=new[]{"Session intelligence","Player monitoring","Offline backup schedule","Maintenance reminder","Automation history"};break;
             default: titles=new[]{page};break;
         }
         return n<titles.Length?titles[n]:"";
@@ -147,6 +147,9 @@ public sealed class CompanionNativeBinding {
                 var mask=new PasswordBox {Style=(Style)window.FindResource("PagePassword")}; SecretEditor=mask;
                 var overlay=new Grid();overlay.Children.Add(input);overlay.Children.Add(mask);Element=overlay;
                 mask.PasswordChanged+=(s,e)=>{if(!pulling && old.UseSystemPasswordChar)old.Text=mask.Password;};
+            } else if(old.Multiline && old.ReadOnly && source.Parent.Text=="Live log") {
+                var logGrid=new Grid();logGrid.ColumnDefinitions.Add(new ColumnDefinition());logGrid.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(22)});
+                logGrid.Children.Add(input);var rail=new CompanionLogRail(input);Grid.SetColumn(rail,1);logGrid.Children.Add(rail);Element=logGrid;
             } else Element=input;
             input.TextChanged+=(s,e)=>{if(!pulling&&!old.ReadOnly&&!old.UseSystemPasswordChar)old.Text=input.Text;};
             Name(input,FieldName(source));if(SecretEditor!=null)Name(SecretEditor,FieldName(source));
@@ -221,5 +224,35 @@ public static class CompanionHelpTip {
         ToolTipService.SetShowDuration(element,18000);
         ToolTipService.SetShowOnDisabled(element,true);
         System.Windows.Automation.AutomationProperties.SetHelpText(element,description);
+    }
+}
+
+// Bounded log-preview markers, not persistent error history. Mouse and keyboard accessible.
+public sealed class CompanionLogRail : Canvas {
+    private readonly TextBox input;
+    public CompanionLogRail(TextBox box) {
+        input=box;ClipToBounds=true;Margin=new Thickness(3,0,0,0);SetResourceReference(BackgroundProperty,"ScrollTrack");
+        ToolTip="Log preview markers: amber warnings, red errors. Select a marker to jump to its line.";
+        input.TextChanged+=(s,e)=>Rebuild();SizeChanged+=(s,e)=>Rebuild();
+    }
+    private void Rebuild() {
+        Children.Clear();if(ActualHeight<8 || String.IsNullOrEmpty(input.Text))return;
+        var lines=input.Text.Split('\n');var marks=new Dictionary<int,int>();
+        int lineCount=lines.Length;int buckets=Math.Max(1,Math.Min(100,(int)(ActualHeight/7)));
+        var severe=new HashSet<int>();
+        for(int i=0;i<lineCount;i++) {
+            string line=lines[i];bool error=System.Text.RegularExpressions.Regex.IsMatch(line,@"(?i)\b(error|fatal)\s*:");
+            bool warning=System.Text.RegularExpressions.Regex.IsMatch(line,@"(?i)\bwarning\s*:");if(!error&&!warning)continue;
+            int bucket=Math.Min(buckets-1,i*buckets/Math.Max(1,lineCount));
+            if(!marks.ContainsKey(bucket) || (error&&!severe.Contains(bucket)))marks[bucket]=i;
+            if(error)severe.Add(bucket);
+        }
+        foreach(var mark in marks.OrderBy(x=>x.Key)) {
+            int line=mark.Value;bool error=severe.Contains(mark.Key);var marker=new Button {Width=15,Height=7,MinHeight=0,MinWidth=0,Padding=new Thickness(0),Margin=new Thickness(0),BorderThickness=new Thickness(0),ToolTip=(error?"Error":"Warning")+" near preview line "+(line+1)};
+            marker.SetResourceReference(Control.BackgroundProperty,error?"StatusRed":"StatusYellow");
+            System.Windows.Automation.AutomationProperties.SetName(marker,(error?"Jump to error on line ":"Jump to warning on line ")+(line+1));
+            marker.Click+=(s,e)=>{if(input.LineCount>0){input.ScrollToLine(Math.Min(line,input.LineCount-1));input.Focus();}};
+            SetTop(marker,Math.Min(ActualHeight-7,mark.Key*(ActualHeight-7)/Math.Max(1,buckets-1)));SetLeft(marker,1);Children.Add(marker);
+        }
     }
 }

@@ -5,7 +5,7 @@ $updateAuto=Check $communityTab (Get-MaintenanceText 'autoCheck' 'Check GitHub a
 [void](Button $communityTab (Get-MaintenanceText 'checkUpdate' 'Check for Companion update') 18 740 250 {Start-CompanionCheck})
 $updateInstall=Button $communityTab (Get-MaintenanceText 'installUpdate' 'Download and install update') 282 740 250 {Request-CompanionInstall};$updateInstall.Enabled=$false
 $updateOpen=Button $communityTab (Get-MaintenanceText 'openUpdate' 'Open new version folder') 546 740 250 {if($script:updateFolder){Open-Folder $script:updateFolder}};$updateOpen.Enabled=$false
-$updateStatus=Field $communityTab 'Installed: v0.9.0.3. Updates are optional; no network check unless requested.' 18 790 810;$updateStatus.Multiline=$true;$updateStatus.ReadOnly=$true;$updateStatus.Height=180;$updateStatus.ScrollBars='Vertical'
+$updateStatus=Field $communityTab ('Installed: v{0}. Updates are optional; no network check unless requested.' -f $script:companionVersion) 18 790 810;$updateStatus.Multiline=$true;$updateStatus.ReadOnly=$true;$updateStatus.Height=180;$updateStatus.ScrollBars='Vertical'
 [void](Label $communityTab 'New version installs in a separate folder. Close Companion before launching it; the old version remains available. Server settings and worlds are not changed.' 18 980 810 65 10 $muted)
 # Public Ko-fi URL is supplied by the maintainer; blank means hidden/disabled link, not a guessed recipient.
 $script:supportUrl=''
@@ -33,7 +33,7 @@ function Update-CompanionUpdater([datetime]$Now){
             if($job.State -ne 'Completed'){throw 'Update worker did not complete.'}
             if($script:updateMode -eq 'Check'){
                 $script:updateRelease=$result;$updateInstall.Enabled=[bool]$result
-                $updateStatus.Text=if($result){'Update available: v'+$result.Version+"`r`n`r`n"+$result.Notes}else{'No newer compatible, hash-verified package found. Current version: v0.9.0.3.'}
+                $updateStatus.Text=if($result){'Update available: v'+$result.Version+"`r`n`r`n"+$result.Notes}else{('No newer compatible, hash-verified package found. Current version: v{0}.' -f $script:companionVersion)}
             }else{
                 if(!$result){throw 'No installed folder reported.'}
                 $script:updateFolder=[string]$result;$updateOpen.Enabled=$true;$updateStatus.Text='Verified update installed. Open new version folder, close this Companion (including tray), then run Start-Companion.bat there. Old version remains usable.'

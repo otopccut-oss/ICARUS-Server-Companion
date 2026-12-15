@@ -1,5 +1,5 @@
 ﻿# Official GitHub beta release discovery and side-by-side installation. No credentials or telemetry.
-$script:companionVersion=[version]'0.9.0.3'
+$script:companionVersion=[version]'0.9.0.16'
 $script:companionRepo='https://github.com/otopccut-oss/ICARUS-Server-Companion'
 function Select-CompanionRelease($Releases,[version]$Current){
     $candidates=@()
@@ -35,7 +35,7 @@ function Expand-CompanionVerifiedZip([string]$Zip,[string]$Destination,[string]$
         foreach($entry in $archive.Entries){
             $n=$entry.FullName
             # Distribution packages have flat, ordinary files only. No directory, alternate stream, traversal or duplicate paths.
-            if($n -notmatch '^(?:\.gitignore|[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(?:ps1|bat|json|xaml|cs|md|ico|txt)|LICENSE)\z' -or $n -match '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])\.' -or $seen.ContainsKey($n)){throw 'Unexpected or duplicate update archive path.'}
+            if($n -notmatch '^(?:\.gitignore|kofi-support\.svg|[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.(?:ps1|bat|json|xaml|cs|md|ico|txt)|LICENSE)\z' -or $n -match '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])\.' -or $seen.ContainsKey($n)){throw 'Unexpected or duplicate update archive path.'}
             $seen[$n]=$true;$total+=$entry.Length
             if($entry.Length -gt 10MB -or $total -gt 50MB){throw 'Update archive exceeds expansion limits.'}
         }

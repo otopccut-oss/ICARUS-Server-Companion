@@ -2,30 +2,58 @@
 . (Join-Path $PSScriptRoot 'Automation-Core.ps1')
 $script:autoBackupJob=$null;$script:autoPlayerJob=$null;$script:autoDue=[datetime]::MaxValue;$script:autoQueryDue=[datetime]::MinValue;$script:autoRestartDue=[datetime]::MaxValue;$script:autoLastSample=$null;$script:autoContext='';$script:autoNotes='';$script:autoArmed=$false;$script:autoOneShot=$false
 $automationTab=Tab 'Automation'
-[void](Label $automationTab 'PLAYER MONITOR / LOCAL STEAM QUERY' 18 12 810 30 15 $gold)
-$autoPlayers=Check $automationTab 'Monitor player count and available names' 18 47 470 $false
-$autoPlayerState=Label $automationTab 'Player monitoring is off.' 18 84 810 46 11
-$autoNames=Field $automationTab '' 18 135 810;$autoNames.ReadOnly=$true;$autoNames.Multiline=$true;$autoNames.Height=65;$autoNames.ScrollBars='Vertical'
-[void](Label $automationTab 'Names may be hidden or incomplete. Changes are sampled, not verified join/leave events.' 18 205 810 35 10 $muted)
-[void](Label $automationTab 'SCHEDULED OFFLINE BACKUPS' 18 250 810 30 15 $gold)
-$autoBackup=Check $automationTab 'Enable scheduled backups for this Companion session' 18 285 780 $false
-[void](Label $automationTab 'Interval (minutes)' 18 324 195 27);$autoInterval=Field $automationTab '60' 217 324 90
-[void](Label $automationTab 'Max automatic copies' 328 324 190 27);$autoCopies=Field $automationTab '10' 523 324 90
-[void](Label $automationTab 'Storage cap (GiB)' 18 363 195 27);$autoCap=Field $automationTab '10' 217 363 90
-[void](Label $automationTab 'Manual backups excluded. Rotation is optional; otherwise limits pause.' 328 363 490 40 10 $muted)
-$autoRotate=Check $automationTab (Get-MaintenanceText 'rotate' 'Rotate oldest verified automatic backups (opt-in)') 18 408 790 $false
-[void](Label $automationTab (Get-MaintenanceText 'minimum' 'Minimum verified copies to keep (2 or more)') 18 441 440 27);$autoMin=Field $automationTab '2' 465 441 90
-[void](Label $automationTab (Get-MaintenanceText 'rotationSpace' 'Needs space for a new copy before deletion. Cap may briefly be exceeded.') 18 472 810 30 10 $muted)
-[void](Button $automationTab 'Apply schedule' 18 510 230 {Set-AutoSchedule});[void](Button $automationTab 'Backup when offline' 260 510 245 {Request-AutoBackup});[void](Button $automationTab 'Pause schedule' 517 510 220 {Disable-AutoSchedule})
-$autoBackupState=Label $automationTab 'Schedule not armed. Only runs when all server processes are stopped.' 18 557 810 52 10
-[void](Label $automationTab 'MAINTENANCE REMINDER' 18 620 810 30 15 $gold)
-$autoReminder=Check $automationTab 'Enable restart reminder (never stops the server)' 18 657 790 $false
-[void](Label $automationTab 'Reminder interval (hours)' 18 694 240 28);$autoHours=Field $automationTab '12' 264 694 90
-[void](Button $automationTab 'Apply reminder' 380 688 200 {Set-AutoReminder})
-$autoReminderState=Label $automationTab 'No reminder scheduled.' 18 735 810 36 10
-[void](Label $automationTab 'AUTOMATION HISTORY / THIS SESSION' 18 786 810 30 15 $gold)
-$autoHistory=Field $automationTab '' 18 824 810;$autoHistory.Multiline=$true;$autoHistory.ReadOnly=$true;$autoHistory.Height=180;$autoHistory.ScrollBars='Vertical'
-$automationTab.AutoScrollMinSize=New-Object Drawing.Size(842,1025)
+
+. (Join-Path $PSScriptRoot 'Session-Core.ps1')
+[void](Label $automationTab 'SESSION INTELLIGENCE' 18 12 810 30 15 $gold)
+$sessionUptime=Label $automationTab 'Server process uptime: waiting for sample.' 18 48 810 48 13
+$sessionStart=Label $automationTab 'Process start time: unavailable.' 18 98 810 30 10 $muted
+$sessionDurations=Check $automationTab 'Show connection durations (requires player monitoring below)' 18 134 790 $false
+$sessionExit=Check $automationTab 'Notify me if I exit ICARUS while the server is still running' 18 168 790 $false
+$sessionReminderStatus=Label $automationTab 'Game-exit reminder is off.' 18 204 810 45 10
+[void](Label $automationTab 'Uptime is process time, not world uptime. Player durations are server-reported snapshots; no new player history is kept. Notifications never stop the server.' 18 254 810 53 10 $muted)
+$script:sessionReminder=New-SessionReminderState
+$script:sessionNotify=$null
+function Dispose-SessionNotification {if($script:sessionNotify){$script:sessionNotify.Visible=$false;$script:sessionNotify.Dispose();$script:sessionNotify=$null}}
+function Update-SessionIntelligence($Processes,[datetime]$Now){
+    $server=Get-SessionServer $Processes $script:install $Now
+    $sessionUptime.Text=if($server){'Server process uptime: '+(Format-SessionDuration $server.Seconds)}elseif(@($Processes).Count){'Server process uptime: unavailable (ambiguous or unverified process).'}else{'Server process uptime: server stopped.'}
+    $sessionStart.Text=if($server){'Process started: '+$server.Start.ToString('yyyy-MM-dd HH:mm:ss')}else{'Process start time: unavailable.'}
+    if(!$sessionExit.Checked){[void](Update-SessionReminderState $script:sessionReminder $false '' 'Unknown');Dispose-SessionNotification;$sessionReminderStatus.Text='Game-exit reminder is off.';return}
+    $game='Unknown'
+    try{$game=if(@(Get-Process -ErrorAction Stop | Where-Object {$_.ProcessName -in @('Icarus','Icarus-Win64-Shipping','Icarus-Win64-Development','Icarus-Win64-Test')}).Count){'Present'}else{'Absent'}}catch{}
+    $key=if($server){$server.Key}else{''}
+    $notify=Update-SessionReminderState $script:sessionReminder $true $key $game
+    if(!$script:sessionNotify){$script:sessionNotify=New-Object Windows.Forms.NotifyIcon;$script:sessionNotify.Icon=$script:dashIcon;$script:sessionNotify.Text='Companion game-exit reminder';$script:sessionNotify.Add_DoubleClick({Show-DashboardFromTray});$script:sessionNotify.Add_BalloonTipClicked({Show-DashboardFromTray});$script:sessionNotify.Visible=$true}
+    if($notify){$script:sessionNotify.ShowBalloonTip(7000,'ICARUS server is still running','The game has closed. Other players may still be online. Open Companion if you need to manage the server.',[Windows.Forms.ToolTipIcon]::Info);$sessionReminderStatus.Text='Reminder sent. Server left running.';Add-AutoNote 'Game exited; dedicated server left running.'}
+    elseif($script:sessionReminder.Seen){$sessionReminderStatus.Text='Reminder armed: local game observed with this server.'}
+    elseif(!$key){$sessionReminderStatus.Text='Waiting for a verified local server process.'}
+    elseif($sessionReminderStatus.Text -ne 'Reminder sent. Server left running.'){$sessionReminderStatus.Text='Waiting for local ICARUS gameplay. No automatic shutdown.'}
+}
+
+[void](Label $automationTab 'PLAYER MONITOR / LOCAL STEAM QUERY' 18 327 810 30 15 $gold)
+$autoPlayers=Check $automationTab 'Monitor player count and available names' 18 362 470 $false
+$autoPlayerState=Label $automationTab 'Player monitoring is off.' 18 399 810 46 11
+$autoNames=Field $automationTab '' 18 450 810;$autoNames.ReadOnly=$true;$autoNames.Multiline=$true;$autoNames.Height=65;$autoNames.ScrollBars='Vertical'
+[void](Label $automationTab 'Names may be hidden or incomplete. Changes are sampled, not verified join/leave events.' 18 520 810 35 10 $muted)
+[void](Label $automationTab 'SCHEDULED OFFLINE BACKUPS' 18 565 810 30 15 $gold)
+$autoBackup=Check $automationTab 'Enable scheduled backups for this Companion session' 18 600 780 $false
+[void](Label $automationTab 'Interval (minutes)' 18 639 195 27);$autoInterval=Field $automationTab '60' 217 639 90
+[void](Label $automationTab 'Max automatic copies' 328 639 190 27);$autoCopies=Field $automationTab '10' 523 639 90
+[void](Label $automationTab 'Storage cap (GiB)' 18 678 195 27);$autoCap=Field $automationTab '10' 217 678 90
+[void](Label $automationTab 'Manual backups excluded. Rotation is optional; otherwise limits pause.' 328 678 490 40 10 $muted)
+$autoRotate=Check $automationTab (Get-MaintenanceText 'rotate' 'Rotate oldest verified automatic backups (opt-in)') 18 723 790 $false
+[void](Label $automationTab (Get-MaintenanceText 'minimum' 'Minimum verified copies to keep (2 or more)') 18 756 440 27);$autoMin=Field $automationTab '2' 465 756 90
+[void](Label $automationTab (Get-MaintenanceText 'rotationSpace' 'Needs space for a new copy before deletion. Cap may briefly be exceeded.') 18 787 810 30 10 $muted)
+[void](Button $automationTab 'Apply schedule' 18 825 230 {Set-AutoSchedule});[void](Button $automationTab 'Backup when offline' 260 825 245 {Request-AutoBackup});[void](Button $automationTab 'Pause schedule' 517 825 220 {Disable-AutoSchedule})
+$autoBackupState=Label $automationTab 'Schedule not armed. Only runs when all server processes are stopped.' 18 872 810 52 10
+[void](Label $automationTab 'MAINTENANCE REMINDER' 18 935 810 30 15 $gold)
+$autoReminder=Check $automationTab 'Enable restart reminder (never stops the server)' 18 972 790 $false
+[void](Label $automationTab 'Reminder interval (hours)' 18 1009 240 28);$autoHours=Field $automationTab '12' 264 1009 90
+[void](Button $automationTab 'Apply reminder' 380 1003 200 {Set-AutoReminder})
+$autoReminderState=Label $automationTab 'No reminder scheduled.' 18 1050 810 36 10
+[void](Label $automationTab 'AUTOMATION HISTORY / THIS SESSION' 18 1101 810 30 15 $gold)
+$autoHistory=Field $automationTab '' 18 1139 810;$autoHistory.Multiline=$true;$autoHistory.ReadOnly=$true;$autoHistory.Height=180;$autoHistory.ScrollBars='Vertical'
+$automationTab.AutoScrollMinSize=New-Object Drawing.Size(842,1340)
 function Add-AutoNote([string]$Message){
     $script:autoNotes+=('[{0:HH:mm:ss}] {1}' -f (Get-Date),$Message)+"`r`n"
     if($script:autoNotes.Length -gt 16000){$script:autoNotes=$script:autoNotes.Substring($script:autoNotes.Length-12000)}
@@ -94,15 +122,17 @@ function Update-Automation([bool]$Running,[bool]$Installing,[datetime]$Now){
             if($autoPlayers.Checked -and $Running -and $script:autoQueryContext -eq $context -and $sample -and $job.State -eq 'Completed'){
                 $old=$script:autoLastSample
                 if($old -and $old.Count -ne $sample.Count){Add-AutoNote ('Reported player count changed: '+$old.Count+' -> '+$sample.Count)}
-                if($old -and $old.Complete -and $sample.Complete){foreach($n in @($sample.Names|Where-Object{$_ -cnotin $old.Names})){Add-AutoNote ('Newly reported player: '+$n)};foreach($n in @($old.Names|Where-Object{$_ -cnotin $sample.Names})){Add-AutoNote ('No longer reported: '+$n)}}
                 $script:autoLastSample=$sample;$autoPlayerState.Text=('Steam reports {0}/{1} players ({2} bots); sampled {3:HH:mm:ss}. Not a shutdown authorization.' -f $sample.Count,$sample.Max,$sample.Bots,$sample.At)
-                $autoNames.Text=if($sample.Complete){$sample.Names -join "`r`n"}else{'Names unavailable or incomplete. '+($sample.Names -join ', ')}
+                
             }
         }catch{if($autoPlayers.Checked -and $Running){$autoPlayerState.Text='Occupancy unknown: '+$_.Exception.Message;$autoNames.Text='';$script:autoLastSample=$null}}
         finally{Remove-Job $job -Force -ErrorAction SilentlyContinue}
     }
     if(!$autoPlayers.Checked -or !$Running){$script:autoLastSample=$null;$autoNames.Text='';$autoPlayerState.Text=if($autoPlayers.Checked){'Server stopped; occupancy unavailable.'}else{'Player monitoring is off.'};return}
-    if($script:autoLastSample -and ($Now-[datetime]$script:autoLastSample.At).TotalSeconds -gt 75){$script:autoLastSample=$null;$autoNames.Text='';$autoPlayerState.Text='Sample expired; occupancy unknown.'}
+    if($script:autoLastSample -and (($Now-[datetime]$script:autoLastSample.At).TotalSeconds -gt 75 -or ($Now-[datetime]$script:autoLastSample.At).TotalSeconds -lt -5)){$script:autoLastSample=$null;$autoNames.Text='';$autoPlayerState.Text='Sample expired; occupancy unknown.'}
+    if($script:autoLastSample){
+        $autoNames.Text=if($sessionDurations.Checked){Get-SessionPlayerText $script:autoLastSample (Get-Date)}elseif($script:autoLastSample.Complete){$script:autoLastSample.Names -join "`r`n"}else{'Names unavailable or incomplete. '+($script:autoLastSample.Names -join ', ')}
+    }
     if(!$script:autoPlayerJob -and $Now -ge $script:autoQueryDue){
         $script:autoQueryDue=$Now.AddSeconds(30);$script:autoQueryContext=$context
         try{$script:autoPlayerJob=Start-Job -ArgumentList $PSScriptRoot,$script:install,$script:savedPorts[1] -ScriptBlock {param($root,$install,$port)$ErrorActionPreference='Stop';. (Join-Path $root 'Core.ps1');. (Join-Path $root 'Automation-Core.ps1');Get-AutoPlayerSample $install $port}}catch{$autoPlayerState.Text='Occupancy unknown: '+$_.Exception.Message;$script:autoLastSample=$null;$autoNames.Text=''}

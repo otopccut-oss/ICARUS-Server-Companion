@@ -17,12 +17,14 @@ function Read-AutoQuery([byte[]]$Packet,[string]$Kind) {
             return [pscustomobject]@{Name=$name;Folder=$folder;Game=$game;Count=[int]$count;Max=[int]$max;Bots=[int]$bots}
         }
         if($type -ne 68){throw 'Not an A2S_PLAYER reply.'}
-        $count=$r.ReadByte();$names=@()
+        $count=$r.ReadByte();$names=@();$sessions=@()
         for($i=0;$i -lt $count;$i++){
-            [void]$r.ReadByte();$n=Read-AutoString $r;[void]$r.ReadInt32();[void]$r.ReadSingle()
-            $names+=($n -replace '[\p{C}]',' ')
+            [void]$r.ReadByte();$n=Read-AutoString $r;[void]$r.ReadInt32();$duration=[double]$r.ReadSingle()
+            $n=$n -replace '[\p{C}]',' ';$names+=$n
+            $seconds=$null;if(![double]::IsNaN($duration) -and ![double]::IsInfinity($duration) -and $duration -ge 0 -and $duration -le 315360000){$seconds=$duration}
+            $sessions+=[pscustomobject]@{Name=$n;Seconds=$seconds}
         }
-        return [pscustomobject]@{Count=[int]$count;Names=@($names)}
+        return [pscustomobject]@{Count=[int]$count;Names=@($names);Sessions=@($sessions)}
     }finally{$r.Dispose();$s.Dispose()}
 }
 function Invoke-AutoQuery([string]$Address,[int]$Port,[string]$Kind){
@@ -42,7 +44,7 @@ function Invoke-AutoQuery([string]$Address,[int]$Port,[string]$Kind){
         throw 'Repeated query challenge.'
     }finally{$udp.Close()}
 }
-function Get-AutoPlayerSample([string]$Install,[int]$Port){
+function Get-AutoPlayerSample([string]$Install,[int]$Port,[switch]$InfoOnly){
     # Do not query another program or a remote host. Check local UDP ownership first.
     $procs=@(Get-ServerProcesses | Where-Object {try{$_.Path -and $_.Path.StartsWith($Install.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)}catch{$false}})
     $endpoints=@(Get-NetUDPEndpoint -LocalPort $Port -ErrorAction Stop | Where-Object{$_.OwningProcess -in $procs.Id -and $_.LocalAddress -match '^\d+\.\d+\.\d+\.\d+$'})
@@ -52,9 +54,9 @@ function Get-AutoPlayerSample([string]$Install,[int]$Port){
     $address=if($ep[0].LocalAddress -eq '0.0.0.0'){'127.0.0.1'}else{$ep[0].LocalAddress}
     $info=Invoke-AutoQuery $address $Port 'Info'
     if(($info.Folder+' '+$info.Game) -notmatch 'icarus'){throw 'Query response does not identify ICARUS.'}
-    $names=@();$complete=$false
-    try{$players=Invoke-AutoQuery $address $Port 'Players';$names=@($players.Names);$complete=($players.Count -eq $info.Count -and @($names|Where-Object{!$_.Trim()}).Count -eq 0 -and @($names|Sort-Object -Unique).Count -eq $names.Count)}catch{}
-    return [pscustomobject]@{Count=$info.Count;Max=$info.Max;Bots=$info.Bots;Names=$names;Complete=$complete;At=[datetime]::Now;Pid=[int]$ep[0].OwningProcess}
+    $names=@();$sessions=@();$complete=$false
+    if(!$InfoOnly){try{$players=Invoke-AutoQuery $address $Port 'Players';$names=@($players.Names);$sessions=@($players.Sessions);$complete=($players.Count -eq $info.Count -and @($names|Where-Object{!$_.Trim()}).Count -eq 0 -and @($names|Sort-Object -Unique).Count -eq $names.Count)}catch{}}
+    return [pscustomobject]@{Count=$info.Count;Max=$info.Max;Bots=$info.Bots;Names=$names;Sessions=$sessions;Complete=$complete;At=[datetime]::Now;Pid=[int]$ep[0].OwningProcess}
 }
 function Assert-AutoOrdinaryAncestors([string]$Path){
     $p=[IO.Path]::GetFullPath($Path)
