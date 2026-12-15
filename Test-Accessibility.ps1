@@ -27,4 +27,11 @@ Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=3;At=$now}) $now) -match
 Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=0;At=$now}) $now) -match 'zero connected') 'Zero still cautions'
 Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=0;At=$now.AddSeconds(-11)}) $now) -match 'unavailable') 'Stale zero not trusted'
 Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=-1;At=$now}) $now) -match 'unavailable') 'Invalid count not trusted'
+Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=0;PlayerCount=1;At=$now}) $now) -match '1 connected') 'Player-list count overrides zero info count'
+Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=2;PlayerCount=0;At=$now}) $now) -match '2 connected') 'Positive info count retained despite zero player-list count'
+Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=0;PlayerCount=0;At=$now}) $now) -match '^WARNING:.*players may still be connected') 'Both zero still warn'
+Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=0;PlayerCount=$null;At=$now}) $now) -match '^WARNING:.*unavailable') 'Missing player-list warns'
+Expect ((Get-StopOccupancyText ([pscustomobject]@{Count=0;PlayerCount=3;At=$now.AddSeconds(-11)}) $now) -match 'unavailable') 'Stale positive is not trusted'
+$source=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Companion.ps1') -Raw -Encoding UTF8
+Expect ($source.Contains('Get-AutoPlayerSample $script:install $script:savedPorts[1]') -and !$source.Contains('Get-AutoPlayerSample $script:install $script:savedPorts[1] -InfoOnly')) 'Stop requests both counts'
 Write-Host "Passed $script:passed checks. No server actions or real preference writes."

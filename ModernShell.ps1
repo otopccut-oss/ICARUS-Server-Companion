@@ -168,10 +168,12 @@ function Show-ModernPage($Page){
     if($script:modernPage -ceq $caption){return}
     $script:modernNodes.NativeHost.Content=$null
     $isDash=$Page -eq $dash
-    $script:modernNodes.DashboardView.Visibility=if($isDash){'Visible'}else{'Collapsed'}
+    $isEasy=($isDash -and $script:companionMode -ceq 'Easy')
+    $script:modernWindow.FindName('EasyView').Visibility=if($isEasy){'Visible'}else{'Collapsed'}
+    $script:modernNodes.DashboardView.Visibility=if($isDash -and !$isEasy){'Visible'}else{'Collapsed'}
     $script:modernNodes.AdvancedView.Visibility=if($isDash){'Collapsed'}else{'Visible'}
     if(!$isDash){$script:modernPanels[$caption].Refresh();$script:modernPanels[$caption].Attach($script:modernNodes.NativeHost);$script:modernNodes.AdvancedView.ScrollToTop()}
-    $script:modernNodes.PageTitle.Text=(Get-CompanionText $caption);$script:modernNodes.PageSubtitle.Text=$script:modernDescriptions[$caption]
+    $script:modernNodes.PageTitle.Text=if($isEasy){'Easy Mode'}else{Get-CompanionText $caption};$script:modernNodes.PageSubtitle.Text=if($isEasy){'Guided setup and everyday tasks'}else{$script:modernDescriptions[$caption]}
     foreach($key in $script:modernNav.Keys){
         $entry=$script:modernNav[$key];$active=$key -ceq $caption
         if($active){$entry.Button.SetResourceReference([Windows.Controls.Control]::BackgroundProperty,'ActiveNav')}else{$entry.Button.Background=[Windows.Media.Brushes]::Transparent}
@@ -182,6 +184,8 @@ function Show-ModernPage($Page){
     $script:modernPage=$caption
     if($Page -eq $logTab){Refresh-DashboardLog -Force}elseif($Page -eq $eventsTab){Refresh-DashboardEvents -Force}
     Sync-NativePages
+    if($isEasy){Update-EasyDashboard}
+    if($isDash -and (Get-Command Update-IntelligenceDashboard -ErrorAction SilentlyContinue)){try{Update-IntelligenceDashboard}catch{Log 'Server health advice temporarily unavailable.'}}
 }
 function Get-ModernGraphGeometry($Samples){
     # 60 fixed slots, right aligned, missing observations break the line.
@@ -224,6 +228,8 @@ function Update-ModernDashboard {
         $n.RamLine.Data=Get-ModernGraphGeometry $script:modernRamHistory
     }
     Sync-NativePages
+    Update-EasyDashboard
+    try{Update-IntelligenceDashboard $ratio}catch{Log 'Server health advice temporarily unavailable.'}
     Sync-ModernActivity
 }
 function Sync-ModernActivity {
@@ -255,20 +261,23 @@ try{
     $script:modernNodes.TutorialButton.Add_Click({try{Show-BeginnerTutorial}catch{Msg ('Tutorial unavailable: '+$_.Exception.Message)}})
 }catch{$script:modernNodes.TutorialButton.IsEnabled=$false;Log ('Optional help unavailable: '+$_.Exception.Message)}
 . (Join-Path $PSScriptRoot 'Accessibility-UI.ps1')
+. (Join-Path $PSScriptRoot 'Easy-UI.ps1')
+. (Join-Path $PSScriptRoot 'Intelligence-UI.ps1')
 Set-ModernTheme $script:dashTheme
-Show-ModernPage $dash
+Set-CompanionMode $script:companionMode
 Apply-CompanionAppearance
 $scrollTop=$script:modernWindow.FindName('ScrollTop')
-$scrollTop.Add_Click({if($script:modernPage -eq 'Dashboard'){$script:modernNodes.DashboardView.ScrollToTop()}else{$script:modernNodes.AdvancedView.ScrollToTop()}})
+$scrollTop.Add_Click({if($script:modernPage -eq 'Dashboard'){if($script:companionMode -ceq 'Easy'){$script:easyNodes.EasyView.ScrollToTop()}else{$script:modernNodes.DashboardView.ScrollToTop()}}else{$script:modernNodes.AdvancedView.ScrollToTop()}})
 $script:modernWindow.Add_SourceInitialized({Set-ModernTitleBar})
 $script:modernWindow.Add_ContentRendered({
     if($script:modernReady){return};$script:modernReady=$true
     if(!$script:appearance.Chosen -and $script:appearancePath){try{Show-CompanionAppearance -FirstLaunch}catch{Log ('Appearance chooser: '+$_.Exception.Message)}}
+    try{Show-FirstCompanionMode}catch{Log ('Mode chooser: '+$_.Exception.Message)}
     try{Initialize-Performance;if(Get-Command Initialize-QualityUI -ErrorAction SilentlyContinue){Initialize-QualityUI};Refresh-Net;Refresh-Status;Update-ModernDashboard}catch{Log ('Initial monitor: '+$_.Exception.Message)}
     Log 'Ready. WPF shell active. Existing server settings have not been changed.'
-    if(!(Test-Path -LiteralPath $script:exe)){$tabs.SelectedTab=$setup;Show-ModernPage $setup}
+    if($script:companionMode -ceq 'Advanced' -and !(Test-Path -LiteralPath $script:exe)){$tabs.SelectedTab=$setup;Show-ModernPage $setup}
     Sync-ModernActivity;$timer.Start()
-    if($script:beginnerHelp){try{Show-BeginnerOnFirstRun}catch{Log ('Optional tutorial: '+$_.Exception.Message)}}
+    if($script:beginnerHelp -and $script:companionMode -ceq 'Advanced'){try{Show-BeginnerOnFirstRun}catch{Log ('Optional tutorial: '+$_.Exception.Message)}}
 })
 $script:modernWindow.Add_Closing($closeGuard)
 # WPF application dispatcher remains alive while the window is hidden in the tray.

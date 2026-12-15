@@ -54,9 +54,9 @@ function Get-AutoPlayerSample([string]$Install,[int]$Port,[switch]$InfoOnly){
     $address=if($ep[0].LocalAddress -eq '0.0.0.0'){'127.0.0.1'}else{$ep[0].LocalAddress}
     $info=Invoke-AutoQuery $address $Port 'Info'
     if(($info.Folder+' '+$info.Game) -notmatch 'icarus'){throw 'Query response does not identify ICARUS.'}
-    $names=@();$sessions=@();$complete=$false
-    if(!$InfoOnly){try{$players=Invoke-AutoQuery $address $Port 'Players';$names=@($players.Names);$sessions=@($players.Sessions);$complete=($players.Count -eq $info.Count -and @($names|Where-Object{!$_.Trim()}).Count -eq 0 -and @($names|Sort-Object -Unique).Count -eq $names.Count)}catch{}}
-    return [pscustomobject]@{Count=$info.Count;Max=$info.Max;Bots=$info.Bots;Names=$names;Sessions=$sessions;Complete=$complete;At=[datetime]::Now;Pid=[int]$ep[0].OwningProcess}
+    $names=@();$sessions=@();$complete=$false;$playerCount=$null
+    if(!$InfoOnly){try{$players=Invoke-AutoQuery $address $Port 'Players';$playerCount=$players.Count;$names=@($players.Names);$sessions=@($players.Sessions);$complete=($players.Count -eq $info.Count -and @($names|Where-Object{!$_.Trim()}).Count -eq 0 -and @($names|Sort-Object -Unique).Count -eq $names.Count)}catch{}}
+    return [pscustomobject]@{Count=$info.Count;PlayerCount=$playerCount;Max=$info.Max;Bots=$info.Bots;Names=$names;Sessions=$sessions;Complete=$complete;At=[datetime]::Now;Pid=[int]$ep[0].OwningProcess}
 }
 function Assert-AutoOrdinaryAncestors([string]$Path){
     $p=[IO.Path]::GetFullPath($Path)

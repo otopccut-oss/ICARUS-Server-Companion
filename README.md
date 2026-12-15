@@ -1,6 +1,6 @@
 # ICARUS Server Companion
 
-**v0.9.0.16 Public Beta · Windows 10/11 · Free and open source**
+**v0.9.0.24 Public Beta · Windows 10/11 · Free and open source**
 
 An independent, unofficial desktop companion for hosting the ICARUS dedicated server on your own Windows PC. Built by a player with AI-assisted development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
 
@@ -48,7 +48,7 @@ The occupied-server shutdown prompt, player session duration display and Windows
 ## Getting started
 
 1. Download the portable ZIP from the [Releases page](https://github.com/otopccut-oss/ICARUS-Server-Companion/releases). Extract **all** files into a normal folder. Do not run the launcher from inside the ZIP.
-2. Double-click `Start-Companion.bat` (or `Start-Companion-v0.9.0.16.bat`). No separate .NET installation should be needed on supported Windows installations with Windows PowerShell 5.1 and .NET Framework WPF. The launcher uses process-local execution policy bypass, not a permanent system change. Review the scripts first if desired; do not circumvent organizational policies. It is not a signed executable or installer.
+2. Double-click `Start-Companion.bat`. No separate .NET installation should be needed on supported Windows installations with Windows PowerShell 5.1 and .NET Framework WPF. The launcher uses process-local execution policy bypass, not a permanent system change. Review the scripts first if desired; do not circumvent organizational policies. It is not a signed executable or installer.
 3. Choose a language on first launch (English is complete; Afrikaans, German, Spanish and French are partial previews). Change them in Settings → Appearance and language settings. Use the optional tutorial or skip it; reopen with **? Tutorial**. Hover over controls for explanations, including disabled options.
 4. In **Install**, confirm separate server program, server data and SteamCMD folders and Apply paths. Use Install / Update to download the official server via Valve SteamCMD (app 2089300). Existing installations can be selected without reinstalling. Keep client save folders separate from server data.
 5. In **Worlds**, with the game and server closed, import a prospect or compare and sync an existing save. Sync replaces, never merges, the selected world. For a new world use the in-game server lobby as admin. Back up your worlds independently.
@@ -87,12 +87,39 @@ The same yellow **Buy me a coffee** button is available next to the theme select
 
 Thank you for using Companion!
 
+## What's new in v0.9.0.24 — Intelligent Assistance
+
+- Both dashboards display local health advice for setup, discovery, backup presence, drive free space, resource pressure and a bounded log sample. Unknown and transitional states remain explicit. Manifest presence is not fresh integrity verification.
+- Easy Mode's Something is not working task opens its own plain-language health guidance; detail shortcuts lead to existing Diagnostics, Backups / Help and Live log pages. Log hints use conservative pattern matching, not AI, and never echo raw log contents.
+- Mode-switch labels wrap within the sidebar. Removed obsolete version-specific batch launchers; start with `Start-Companion.bat`. No settings or server data are deleted.
+- Windows regression, fresh-install and occupied-server shutdown tests remain required. Linux, migration and built-in multi-game selection remain future work.
+
+## What's new in v0.9.0.21 — Beginner First
+
+- Easy Mode now shows CPU core/thread count, verified P/E split where supported, RAM and last observed server-drive free space; separate server-only and gaming-plus-hosting advisory ratings. These are not speed tests or capacity guarantees.
+- Everyday task buttons lead to guided setup steps; hardware advice stays on the Easy dashboard. Some world, networking, backup, repair and mod tasks still open shared detailed management pages.
+- Choose how you will use the computer, confirm suggested starting settings (two or four players for a new configuration), and enter a new server name and player limit directly in the guide. No existing INI, CPU affinity, power plan or server files are changed by recommendations. Saving a new server uses the existing validation and confirmation flow.
+- The guide includes same-PC connection instructions. Linux and Windows-to-Linux migration remain future work. English guide; Windows execution and rendering require validation.
+
+## What's new in v0.9.0.18 — Easy Mode preview
+
+- Choose Easy or Advanced Mode at first launch after the language dialog. Existing users keep Advanced Mode unless they choose otherwise. Change modes using the sidebar button. Only the local interface preference changes, not server settings.
+- Easy Mode provides a simplified dashboard, a seven-step guided setup, basic readiness checks, recommended next task, and links to everyday server tasks. The installation and new-configuration shortcuts explicitly request approval and use the existing management functions. Existing INI settings are never automatically overwritten by the wizard. Back, Next and mode changes never run server actions.
+- Advanced Mode retains the full management interface. Task pages are shared, so some detailed controls are still visible in Easy Mode. The new guide is in English for now.
+- Local readiness checks do not guarantee gameplay or external connectivity. Router changes, external tunnel registration and choosing/importing worlds still require the user. Safe stop retains the existing occupancy warning and in-game shutdown procedure.
+- Playit guidance now recommends loopback for the same-PC Steam Relay discovery setup, subject to the server binding and a real connection test.
+- Windows regression and fresh-install testing are pending. Linux migration is a roadmap item only.
+
+## What's new in v0.9.0.17 — shutdown warning hotfix
+
+- Safe stop checks both local Steam occupancy counts and warns even when both report zero. External termination cannot be intercepted. Windows validation pending.
+
 ## What's new in v0.9.0.16 — accessibility & safety
 
 - Restored the original automatic stretching layout; custom interface scaling is deferred following a window maximize/restore regression. Existing zoom preferences are ignored. The maintainer reports normal window resizing is restored; full regression verification remains pending.
 
 - **Updater label:** initial and no-update messages now display the actual installed version.
-- **Stop warning:** Stop Server requests a fresh local A2S_INFO count, even if player monitoring is off. Connected players or unavailable occupancy produce a warning before the existing safe-stop confirmation. Zero is not proof of an empty or saved world. The prompt defaults to cancel; no forced termination. A local query can briefly delay the prompt.
+- **Stop warning:** Stop Server requests fresh local A2S_INFO and A2S_PLAYER counts, even if player monitoring is off. A positive count from either is reported; zero or unavailable counts still produce a warning in the safe-stop confirmation. Zero is not proof of an empty or saved world. External console or Task Manager termination cannot be intercepted. The prompt defaults to cancel; no forced termination. A local query can briefly delay the prompt.
 - **Appearance:** high-contrast secondary text in Settings. Custom interface size selection is deferred pending responsive layout work. Preferences are local and shared across portable versions; classic fallback retains its original appearance. If the modern UI becomes unusable, close Companion and rename `%LOCALAPPDATA%\IcarusServerCompanion\appearance.json` to reset only appearance preferences.
 - **First-launch language selection:** English plus partial Afrikaans, German, Spanish and French previews. Navigation, selected shell labels and the preferences dialog are translated; technical messages, tutorial and most page content remain English. Preferences can be changed at any time. Full translation and community review are planned.
 
@@ -124,7 +151,7 @@ This is a living roadmap, not a promise of release dates. Changes will be announ
 | Status | Direction |
 |---|---|
 | Released in v0.9.0 | Dedicated server setup, world/mod management, networking, hardware readiness, monitoring, Guardian, offline backups, beginner tutorial |
-| In testing (v0.9.0.16) | Optional backup rotation, application updater, localization foundation, Ko-fi support, process uptime, optional current player duration snapshots, optional game-exit reminder, backup shortcut, Windows power plans, status indicator, themed scrollbars, LAN stability, occupied-server stop warning, accessibility settings and language previews |
+| In testing (v0.9.0.24) | Easy/Advanced Mode, guided setup and everyday-task dashboard; intelligent local health advice and storage checks; Optional backup rotation, application updater, localization foundation, Ko-fi support, process uptime, optional current player duration snapshots, optional game-exit reminder, backup shortcut, Windows power plans, status indicator, themed scrollbars, LAN stability, occupied-server stop warning, accessibility settings and language previews |
 | Planned | Adjustable font sizes and responsive layout, including maximize/restore and smaller display testing |
 | Planned | Full multilingual UI and community translation contributions |
 | Planned | Backup and restore centre with integrity checks and restore preview |
@@ -132,6 +159,7 @@ This is a living roadmap, not a promise of release dates. Changes will be announ
 | Planned | Client/server version and mod compatibility warnings where reliable |
 | Under consideration | Multiple server profiles, performance history, safe maintenance scheduling |
 | Future investigation | Native Linux Companion interface and separate Wine/container server management; not supported by this Windows release |
+| Future investigation | Windows-to-Linux migration wizard: offline verified export of selected saves, server configuration and supported mods; portable manifest, path and case checks, destination dry run, verified import, no overwrite by default, new target installation and rollback to Windows. Credentials excluded by default; optional explicit secure transfer. Never delete the original Windows server. Actual Linux compatibility must be tested. See [migration design](LINUX-MIGRATION-ROADMAP.md). |
 | Long-term investigation | Shared game-server engine with separate adapters; potential candidates include Valheim, Palworld, Project Zomboid, 7 Days to Die, Satisfactory, Enshrouded, ARK and Minecraft. No additional game is supported or promised at present. |
 
 ICARUS Server Companion is an independent, free, open-source passion project developed in my spare time. Community suggestions are welcome, but not every request will be implemented. Development and support are voluntary and best-effort. The roadmap may change based on safety, feasibility and available time; there are no promised release dates. Please use GitHub Issues for reproducible bugs and Discussions for suggestions. The priority is reliable ICARUS support before any multi-game expansion.
@@ -147,7 +175,7 @@ ICARUS Server Companion is an independent, free, open-source passion project dev
 
 ## Beta testing and feedback
 
-Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Fourteen suites now include backup rotation, updater, session intelligence, and quality-of-life fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. The final candidate includes a small updater display correction; all fourteen suites and the remaining manual checks must pass before publication. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
+Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Sixteen suites now include backup rotation, updater, session intelligence, quality-of-life, accessibility, Easy Mode and intelligent assistance fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. The new candidate includes Easy Mode and intelligent assistance; all sixteen suites and the remaining manual checks, including occupied-server shutdown and updater installation, must be validated. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
 
 Use [Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) to report problems or suggest improvements and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. 
 

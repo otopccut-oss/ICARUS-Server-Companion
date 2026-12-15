@@ -8,13 +8,13 @@ Expect ($uiSource.Contains("'Installed: v{0}. Updates are optional; no network c
 Expect ($uiSource.Contains("'No newer compatible, hash-verified package found. Current version: v{0}.' -f "+'$script:companionVersion')) 'No-update version label uses current version'
 function Expect-Throw([scriptblock]$action,[string]$message){$failed=$false;try{& $action|Out-Null}catch{$failed=$true};Expect $failed $message}
 function Fixture([string]$v){$tag='v'+$v+'-beta';$name='ICARUS_Server_Companion_v'+$v+'_Public_Beta.zip';[pscustomobject]@{draft=$false;prerelease=$true;tag_name=$tag;body='Fixture notes';assets=@([pscustomobject]@{name=$name;state='uploaded';browser_download_url=$script:companionRepo+'/releases/download/'+$tag+'/'+$name;digest='sha256:'+('a'*64);size=100})}}
-$old=Fixture '0.9.0';$same=Fixture '0.9.0.16';$new=Fixture '0.9.0.17';$newest=Fixture '0.9.0.20'
-Expect ((Select-CompanionRelease @($old,$same,$new,$newest) $script:companionVersion).Version -eq '0.9.0.20') 'Numeric version comparison including four-part beta versions'
+$old=Fixture '0.9.0';$same=Fixture ([string]$script:companionVersion);$new=Fixture '0.9.0.22';$newest=Fixture '0.9.0.23'
+Expect ((Select-CompanionRelease @($old,$same,$new,$newest) $script:companionVersion).Version -eq '0.9.0.23') 'Numeric version comparison including four-part beta versions'
 Expect (!(Select-CompanionRelease @($old,$same) $script:companionVersion)) 'No downgrade or reinstall'
-$newest.draft=$true;Expect ((Select-CompanionRelease @($new,$newest) $script:companionVersion).Version -eq '0.9.0.17') 'Draft ignored'
+$newest.draft=$true;Expect ((Select-CompanionRelease @($new,$newest) $script:companionVersion).Version -eq '0.9.0.22') 'Draft ignored'
 $new.assets[0].digest='';Expect (!(Select-CompanionRelease @($new) $script:companionVersion)) 'Missing digest rejected'
-$new=Fixture '0.9.0.17';$new.assets[0].browser_download_url='https://example.com/file.zip';Expect (!(Select-CompanionRelease @($new) $script:companionVersion)) 'Foreign download rejected'
-$new=Fixture '0.9.0.17';$new.assets[0].name='source.zip';Expect (!(Select-CompanionRelease @($new) $script:companionVersion)) 'Source archive rejected'
+$new=Fixture '0.9.0.22';$new.assets[0].browser_download_url='https://example.com/file.zip';Expect (!(Select-CompanionRelease @($new) $script:companionVersion)) 'Foreign download rejected'
+$new=Fixture '0.9.0.22';$new.assets[0].name='source.zip';Expect (!(Select-CompanionRelease @($new) $script:companionVersion)) 'Source archive rejected'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Join-Path ([IO.Path]::GetTempPath()) ('IcarusUpdateTest_'+[guid]::NewGuid().ToString('N'))

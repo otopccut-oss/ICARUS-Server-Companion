@@ -1,3 +1,28 @@
+# v0.9.0.24 Public Beta — Intelligent Assistance
+
+- Wrap full Easy/Advanced switch labels in the sidebar without changing overall window scaling.
+- Add shared read-only dashboard health advice and beginner troubleshooting navigation, including bounded log hints, storage, backup presence, memory pressure and discovery state. Unknown readings never imply healthy; no automated repair.
+- Remove obsolete version-specific launchers; retain normal, classic fallback and regression launchers. Add advisory fixtures and mode layout checks; Windows validation pending.
+
+# v0.9.0.21 Public Beta — Beginner First
+
+- Simplified Easy Mode hardware assessment with separate usage ratings.
+- Everyday task navigation and plain-language setup guidance.
+- New-server naming and player limit controls with explicit recommended setup confirmation. Existing configurations and hardware settings are not modified by recommendations.
+- Expanded hardware and UI regression fixtures; Windows tests pending.
+
+# v0.9.0.18 Public Beta — Easy Mode preview
+
+- Add a saved, reversible Easy/Advanced interface mode, with first-run choice for new users and Advanced default for existing users.
+- Add a simplified dashboard and seven-step guided setup with read-only next-task suggestions and explicit install/new-config shortcuts. Share existing server actions, offline guards, backup and shutdown protection; no silent server changes.
+- Clarify same-PC Playit loopback guidance. Add Windows-to-Linux server migration to the future roadmap, not implemented in this build.
+- Add preference and workflow fixtures plus WPF mode-switch tests. Windows execution pending, including the previous occupied-server stop hotfix.
+
+# v0.9.0.17 Public Beta — shutdown warning hotfix
+
+- Query both local Steam occupancy counts before Safe stop. Warn on all outcomes, including zero or unavailable counts, and default to cancel in both interfaces. No external termination interception.
+- Record the warning result without player names; add regression fixtures. Real occupied-server test pending.
+
 # v0.9.0.16 Public Beta — responsive layout rollback
 
 - Defer custom interface size selection and restore the original automatic stretching shell. Ignore prior saved zoom values while retaining language and high contrast.

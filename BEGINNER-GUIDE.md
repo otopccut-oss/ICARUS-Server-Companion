@@ -1,4 +1,10 @@
-> v0.9.0.16: Choose a language before the optional tutorial. English is complete; Afrikaans, German, Spanish and French are partial navigation previews. Change choices in Settings → Appearance and language settings. Custom interface scaling is temporarily deferred; high contrast remains available. Stop Server checks the current local player count and warns if players are connected or occupancy is unknown. Always confirm safe lobby and save state before stopping.
+> Beginner First: Choose **Can my PC handle it?** in Easy Mode. Compare server-only and playing-and-hosting ratings, choose your intended use and optionally stage a suggested player limit for a new server. Use **Set up my server** for the guide. No existing settings or power plans are changed by the recommendation.
+
+> v0.9.0.24: Open **Something is not working** in Easy Mode to see local health advice and links to connection help, backups and logs. Start using `Start-Companion.bat`. Advice never repairs or deletes files automatically.
+
+> v0.9.0.21: New users can choose Easy or Advanced Mode after selecting a language. Existing users can use the sidebar **Switch to Easy Mode** button. Easy Mode has a seven-step setup guide and everyday-task shortcuts. Use Back/Next to read the guide; use the separate action buttons to perform tasks. Return from any task via Dashboard. The guide does not automatically change firewall, router, power settings, backup retention or existing server settings. New server installation and new settings require explicit confirmation. The classic fallback remains Advanced only.
+
+> v0.9.0.17: Choose a language before the optional tutorial. English is complete; Afrikaans, German, Spanish and French are partial navigation previews. Change choices in Settings → Appearance and language settings. Custom interface scaling is temporarily deferred; high contrast remains available. Stop Server checks the current local player count and warns if players are connected or occupancy is unknown. Always confirm safe lobby and save state before stopping.
 
 # ICARUS Server Companion — optional beginner guide
 

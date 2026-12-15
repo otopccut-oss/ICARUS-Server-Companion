@@ -23,12 +23,22 @@ function Save-CompanionAppearance([string]$Path,$Value){
     }finally{if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
 }
 function Get-StopOccupancyText($Sample,[datetime]$Now){
+    # Server-info and player-list counts are independent, non-authoritative snapshots.
+    # Even agreeing zero counts cannot establish that the world is empty or saved.
     try{
-        if($null -ne $Sample -and $null -ne $Sample.Count -and $Sample.Count -is [int] -and $Sample.Count -ge 0 -and $Sample.Count -le 255 -and $null -ne $Sample.At){
+        if($null -ne $Sample -and $null -ne $Sample.At){
             $age=($Now-[datetime]$Sample.At).TotalSeconds
             if($age -ge -1 -and $age -le 10){
-                if($Sample.Count -gt 0){return ('WARNING: The server reports {0} connected player(s). Stopping it may disconnect them. Wait for everyone to leave and save safely.' -f $Sample.Count)}
-                return 'The server reports zero connected players. Steam queries can omit players; this is not proof that the world is saved or empty.'
+                $counts=@()
+                foreach($count in @($Sample.Count,$Sample.PlayerCount)){
+                    if($count -is [int] -and $count -ge 0 -and $count -le 255){$counts+= $count}
+                }
+                if($counts.Count){
+                    $highest=($counts|Measure-Object -Maximum).Maximum
+                    if($highest -gt 0){return ('WARNING: A fresh Steam query reports {0} connected player(s). Other players may also be present. Stopping the server may disconnect them. Wait for everyone to leave and save safely.' -f $highest)}
+                    if($counts.Count -eq 2){return 'WARNING: Both Steam queries report zero connected players, but players may still be connected. Verify in game; zero is not proof of an empty or saved world.'}
+                    return 'WARNING: One Steam query reports zero connected players; the other count is unavailable. Players may still be connected. Verify in game before stopping.'
+                }
             }
         }
     }catch{}

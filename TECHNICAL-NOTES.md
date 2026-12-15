@@ -1,3 +1,11 @@
+## Intelligent Assistance (v0.9.0.24)
+
+The shared advisory core is read-only. Storage and log hints reuse the existing once-per-minute Admin refresh. Stale snapshots are unknown. Both WPF dashboards expose the same advice; no new background timer or online service. Explicit log patterns are hints, not confirmed root causes. Backup manifests are not rehashed automatically. Launch via `Start-Companion.bat`; version-specific launchers are removed. Built-in game selection is a future user-facing requirement, using internal adapters rather than manually installed plugins.
+
+## Easy Mode architecture (v0.9.0.21)
+
+`Easy-Core.ps1` owns local `ui-mode.json` preferences and pure workflow/readiness text. `Easy-UI.ps1` attaches a simplified dashboard to the WPF shell. Advanced task controls and their backend functions are shared; mode selection never copies server profiles. Existing users remain in Advanced Mode unless they opt in. Reset only `ui-mode.json` with Companion closed if needed. English guide content is intentional until translations are complete. The classic fallback remains unchanged in operation.
+
 > v0.9.0.16: `Accessibility-Core.ps1` validates local `appearance.json` and stop occupancy wording; `Accessibility-UI.ps1` provides high contrast and preview localization (custom scaling deferred; legacy scale values ignored) with English fallback. A fresh local A2S_INFO-only query is performed before stop confirmation; no player names are requested by that check. Windows runtime validation outstanding. Linux is a future separate milestone.
 
 > Quality-of-life v0.9.0.11 candidate: `Quality-Core.ps1` and `Quality-UI.ps1` add local status verification, reversible Windows power plan selection, LAN baseline checks and backup navigation. Power changes are opt-in/confirmed, recorded before automatic switching, and restored only if the applied plan is still active; no forced elevation or new schemes. `lan-baseline.json` and `power-plan-restore.json` are local state only. Local A2S_INFO queries run in a bounded background job and do not fetch player names. The WPF shell adds theme-aware scrollbars and a severity marker rail for the current bounded log preview. Windows validation remains outstanding.
@@ -12,7 +20,7 @@ These historical implementation notes describe features carried into v0.9.0. Old
 
 # v0.8.6 Beta — Hardware Readiness & Adaptive Guidance
 
-Launch `Start-Companion-v0.8.6.bat` from a fresh folder after closing the previous Companion (including tray). Existing server configuration is reused. No hardware lockout, forced optimization, benchmark, graphics changes, or automatic upload.
+Launch `Start-Companion.bat` from a fresh folder after closing the previous Companion (including tray). Existing server configuration is reused. No hardware lockout, forced optimization, benchmark, graphics changes, or automatic upload.
 
 ## Hardware readiness
 
@@ -35,7 +43,7 @@ Run `Run-Beta-Tests.bat` on Windows, including `Test-Readiness.ps1` and the exte
 
 # v0.8.5 Beta — Final Polish & Stability
 
-This is a pre-public-beta build, not a stable 1.0 release. Launch `Start-Companion-v0.8.5.bat` in a fresh folder after closing the previous Companion, including the tray icon. No reinstall or migration of server data is needed.
+This is a pre-public-beta build, not a stable 1.0 release. Launch `Start-Companion.bat` in a fresh folder after closing the previous Companion, including the tray icon. No reinstall or migration of server data is needed.
 
 **CPU compatibility:** The CPU scheduling selector, apply/restore buttons and startup affinity switch are disabled until the app identifies a supported Intel hybrid topology from Windows. Conventional Intel and AMD CPUs, unknown or unsupported topologies, multi-processor-group systems, and unvalidated hybrid vendors retain Default with no affinity changes by Companion. This is a conservative beta support policy, not a claim that AMD cannot make hybrid CPUs. Supported hardware starts on Default; Balanced and Gaming Priority are voluntary and session-only. Existing external process affinity restrictions are not expanded. Monitoring, Guardian, networking and all non-affinity functionality remain independent of this gate. Tooltips explain disabled controls. Restart the server normally if an older Companion session left an affinity restriction behind.
 
@@ -47,7 +55,7 @@ This is a pre-public-beta build, not a stable 1.0 release. Launch `Start-Compani
 
 # v0.8.0 Beta — Advanced Server Administration
 
-Launch `Start-Companion-v0.8.0.bat` in a fresh folder, after closing the previous version (including its tray icon). Existing profile and game data are reused. No settings are applied automatically. Public launch target remains v0.9.0 Beta, not v1.0.
+Launch `Start-Companion.bat` in a fresh folder, after closing the previous version (including its tray icon). Existing profile and game data are reused. No settings are applied automatically. Public launch target remains v0.9.0 Beta, not v1.0.
 
 ## Administration
 
@@ -71,7 +79,7 @@ References: https://github.com/RocketWerkz/IcarusDedicatedServer/wiki/Server-Con
 
 # v0.7.0 — Automation & Player Monitoring
 
-Launch `Start-Companion-v0.7.0.bat` from a new folder after exiting the old application (including tray). The same local profile and modern WPF interface are used. The new **Automation** page is optional; player polling, schedules and reminders reset to off when Companion closes. No unattended server shutdowns, updates or deletion.
+Launch `Start-Companion.bat` from a new folder after exiting the old application (including tray). The same local profile and modern WPF interface are used. The new **Automation** page is optional; player polling, schedules and reminders reset to off when Companion closes. No unattended server shutdowns, updates or deletion.
 
 - **Players:** Enable local Steam A2S polling. Every 30 seconds a separate PowerShell job checks that the UDP socket belongs to a server in the configured installation, then requests reported player count and names when available. Unavailable, expired or unsupported replies show unknown; split replies are not reassembled. Names and counts are samples, not authoritative join/leave events. No player queries are sent to Playit or a third-party service. Names may appear in local session history; review before sharing. Never use a reported zero count as proof it is safe to stop.
 - **Backups:** Set interval (5–10080 min), count (1–100) and approximate automatic storage cap (1–1024 GiB), enable the switch and click Apply schedule. Backup when offline queues a one-time copy, or advances the already armed schedule. Companion waits until all dedicated processes have stopped, no installer/recovery/action is active, and the window is active or minimized to its tray. No scheduled live copies. The worker uses SHA256, checks source files again before publication, and writes a compatible manifest. Only `Worlds_Auto_*` folders count toward limits; partial folders count too. On cap/failure the schedule pauses; nothing is automatically deleted. Manual/startup backups are separate and do not count. Free disk space and file growth still matter; the cap is not a filesystem quota. Review old auto backups manually. External launches/changes cannot be locked by Companion; the worker checks offline state repeatedly and retains incomplete copies as `.partial`. Do not start the server from outside Companion during a backup. Companion's start/offline maintenance and closing are blocked while a backup job is tracked. 

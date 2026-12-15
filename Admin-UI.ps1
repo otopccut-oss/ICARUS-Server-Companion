@@ -1,4 +1,6 @@
 ﻿. (Join-Path $PSScriptRoot 'Admin-Core.ps1')
+$script:intelligenceDisk=$null;$script:intelligenceHints=@();$script:intelligenceAt=[datetime]::MinValue
+. (Join-Path $PSScriptRoot 'Intelligence-Core.ps1')
 $script:adminJob=$null;$script:adminCpuSince=$null;$script:adminHealthAt=[datetime]::MinValue;$script:adminErrorCount=-1;$script:adminIssueCount=-1;$script:adminDisk=-1;$script:adminContext='';$script:adminLastFlags=''
 $adminTab=Tab 'Administration'
 [void](Label $adminTab 'STEAM BUILD INFORMATION / PUBLIC BRANCH' 18 12 810 30 15 $gold)
@@ -18,7 +20,7 @@ $adminHealth=Field $adminTab 'Waiting for telemetry.' 18 680 810;$adminHealth.Mu
 $adminTab.AutoScrollMinSize=New-Object Drawing.Size(842,910)
 $communityTab=Tab 'Community'
 [void](Label $communityTab 'COMMUNITY & FEEDBACK / BETA' 18 12 810 30 15 $gold)
-[void](Label $communityTab 'Independent, unofficial community project. All features are free. Public Beta v0.9.0.16 - feedback welcome.' 18 52 810 60 11)
+[void](Label $communityTab 'Independent, unofficial community project. All features are free. Public Beta v0.9.0.24 - feedback welcome.' 18 52 810 60 11)
 [void](Button $communityTab 'Prepare bug report' 18 124 250 {Make-CommunityReport});[void](Button $communityTab 'Prepare feature suggestion' 282 124 250 {$communityReport.Text="Feature suggestion`r`nWhat would you like to do?`r`nWhat is difficult today?`r`nWhat would improve it?"})
 $communityReport=Field $communityTab 'Prepare a report or suggestion, then edit and review it before sharing.' 18 174 810;$communityReport.Multiline=$true;$communityReport.Height=260;$communityReport.ScrollBars='Vertical'
 [void](Button $communityTab 'Copy reviewed text' 18 450 250 {if($communityReport.Text){[Windows.Forms.Clipboard]::SetText($communityReport.Text);Msg 'Copied to clipboard. Nothing submitted.'}});[void](Button $communityTab 'Official ICARUS wiki' 282 450 250 {Start-Process 'https://github.com/RocketWerkz/IcarusDedicatedServer/wiki'})
@@ -90,12 +92,12 @@ function Update-Admin([bool]$Running,[bool]$Valid,[double]$Cpu,[double]$Memory,[
         try{$r=Receive-Job $job -ErrorAction Stop;if(!$r -or $job.State -ne 'Completed'){throw 'No build result.'};if($script:adminBuildContext -ne ($script:install+'|'+$script:steam)){throw 'Installation paths changed; check again.'};$i=if($r.Installed){$r.Installed}else{'Unknown'};$p=if($r.Public){$r.Public}else{'Unknown'};$c=if($r.Client){$r.Client}else{'Unknown'};$adminBuild.Text="Installed server: $i`r`nPublic server: $p`r`n$(Get-BuildStatus $r.Installed $r.Public)`r`nInstalled client: $c (different Steam app; IDs are not comparable).`r`nMetadata only; does not verify binary or mod compatibility.";Log 'Steam build metadata check completed.'}catch{$adminBuild.Text='Build check unavailable. Retry or use Install / Update offline.';Log 'Steam build metadata check failed.'}finally{Remove-Job $job -Force -ErrorAction SilentlyContinue}
     }
     $context=$script:install+'|'+$script:data
-    if($context -ne $script:adminContext){$script:adminContext=$context;$script:adminCpuSince=$null;$script:adminHealthAt=[datetime]::MinValue;$script:adminIssueCount=-1;$script:adminErrorCount=-1;$script:adminDisk=-1;Read-AdminUI}
+    if($context -ne $script:adminContext){$script:adminContext=$context;$script:intelligenceDisk=$null;$script:intelligenceHints=@();$script:intelligenceAt=[datetime]::MinValue;$script:adminCpuSince=$null;$script:adminHealthAt=[datetime]::MinValue;$script:adminIssueCount=-1;$script:adminErrorCount=-1;$script:adminDisk=-1;Read-AdminUI}
     if($Running -and $Valid -and $Cpu -ge 85){if(!$script:adminCpuSince){$script:adminCpuSince=$Now}}else{$script:adminCpuSince=$null}
     if(($Now-$script:adminHealthAt).TotalSeconds -ge 60){
-        $script:adminHealthAt=$Now;$script:adminDisk=-1;$script:adminErrorCount=-1
-        foreach($path in @($script:install,$script:data)){try{$root=[IO.Path]::GetPathRoot($path);$drive=New-Object IO.DriveInfo($root);$free=$drive.AvailableFreeSpace/1GB;if($script:adminDisk -lt 0 -or $free -lt $script:adminDisk){$script:adminDisk=$free}}catch{}}
-        try{$f=Get-ChildItem -LiteralPath (Join-Path $script:data 'Saved\Logs') -File -Filter '*.log' -ErrorAction SilentlyContinue|Where-Object{!($_.Attributes -band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTime -Descending|Select-Object -First 1;if($f){$script:adminErrorCount=@((Get-BoundedLogTail $f.FullName) -split '\r?\n'|Where-Object{$_ -match '(?i)\bError\s*:'}).Count}}catch{}
+        $script:adminHealthAt=$Now;$script:adminDisk=-1;$script:adminErrorCount=-1;$script:intelligenceHints=@();$script:intelligenceDisk=Get-IntelligenceDiskSnapshot @($script:install,$script:data,$script:backups);$script:intelligenceAt=$Now
+        foreach($volume in @($script:intelligenceDisk.Volumes)){if($script:adminDisk -lt 0 -or $volume.FreeGiB -lt $script:adminDisk){$script:adminDisk=$volume.FreeGiB}}
+        try{$f=Get-ChildItem -LiteralPath (Join-Path $script:data 'Saved\Logs') -File -Filter '*.log' -ErrorAction SilentlyContinue|Where-Object{!($_.Attributes -band [IO.FileAttributes]::ReparsePoint)}|Sort-Object LastWriteTime -Descending|Select-Object -First 1;if($f){$tail=Get-BoundedLogTail $f.FullName;if(![string]::IsNullOrWhiteSpace($tail)){$script:adminErrorCount=@($tail -split '\r?\n'|Where-Object{$_ -match '(?i)\b(?:error\s*:|fatal\s+error|fatal\s*:)' }).Count;$script:intelligenceHints=@(Get-IntelligenceLogHints $tail)}}}catch{}
     }
     $seconds=if($script:adminCpuSince){($Now-$script:adminCpuSince).TotalSeconds}else{0}
     $flags=@(Get-AdminHealthFlags $Running $seconds $Memory $script:adminDisk $script:adminErrorCount)

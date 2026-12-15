@@ -24,7 +24,7 @@ function Apply-CompanionAppearance {
         if(!$script:appearanceLabels.ContainsKey($key)){$script:appearanceLabels[$key]=[string]$button.Content}
         $button.Content=(Get-CompanionText $script:appearanceLabels[$key])
     }
-    if($script:modernPage){$script:modernNodes.PageTitle.Text=(Get-CompanionText $script:modernPage)}
+    if($script:modernPage){$script:modernNodes.PageTitle.Text=if($script:modernPage -ceq 'Dashboard' -and $script:companionMode -ceq 'Easy'){'Easy Mode'}else{Get-CompanionText $script:modernPage}}
     $script:modernNodes.HeaderState.Text=(Get-CompanionText $status.Text)
     Sync-NativePages
 }

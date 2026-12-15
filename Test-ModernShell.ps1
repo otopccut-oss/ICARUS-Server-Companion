@@ -212,6 +212,52 @@ try{
     & $script:modernNodes.StartServer.Tag
     Expect ($script:fixtureAction -eq 2) 'Dashboard start delegates to original command'
     Expect ($script:modernNodes.ActivityView.Text -eq 'fixture log') 'Activity text bridged'
+    # Easy Mode uses the same fixture actions, with no real paths or persisted preferences.
+    $beforeEasy=$script:fixtureAction
+    function Get-EasyLiveChecks { [pscustomobject]@{Installed=$true;Configured=$true;WorldValid=$true} }
+    Set-CompanionMode Easy
+    Expect ($script:easyNodes.EasyView.Visibility -eq 'Visible' -and $script:modernNodes.DashboardView.Visibility -eq 'Collapsed') 'Easy dashboard replaces advanced dashboard only'
+    $modeButton=$script:easyNodes.ModeSwitch
+    Expect ($modeButton.Content -ceq 'Switch to Advanced Mode' -and $modeButton.ContentTemplate -ne $null) 'Full Advanced mode label and wrapping template'
+    $modeLabel=$modeButton.ContentTemplate.LoadContent()
+    Expect ($modeLabel -is [Windows.Controls.TextBlock] -and $modeLabel.TextWrapping -eq 'Wrap') 'Mode switch wraps instead of clipping'
+    $modeLabel.Text=[string]$modeButton.Content;$modeLabel.Measure([Windows.Size]::new(140.0,500.0))
+    Expect ($modeLabel.DesiredSize.Width -le 140.0 -and $modeLabel.DesiredSize.Height -gt 0) 'Mode label fits narrow sidebar measure'
+    Expect ($script:intelligenceNodes.Count -eq 10) 'Both dashboards resolve health controls'
+    $script:easyNodes.EasyFix.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:modernPage -eq 'Dashboard' -and $script:fixtureAction -eq $beforeEasy -and $script:intelligenceNodes.EasyHealthSummary.Text -ne 'Waiting for checks') 'Easy troubleshooting stays on dashboard, reads advice only'
+    Expect ($script:modernNav.Install.Button.Visibility -eq 'Collapsed'  -and $script:modernNav.Dashboard.Button.Visibility -eq 'Visible') 'Easy navigation hides technical pages'
+    Expect ($script:fixtureAction -eq $beforeEasy) 'Mode change does not run server actions'
+    Expect ($script:easyNodes.EasyHardwarePanel.Visibility -eq 'Visible') 'Easy hardware appears without opening advanced page'
+    $script:easyNodes.EasyWorlds.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 2 -and $script:modernPage -eq 'Dashboard' -and $script:fixtureAction -eq $beforeEasy) 'World task opens simple guide without server action'
+    $script:easyNodes.EasyHardware.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 0 -and $script:easyNodes.EasyHardwarePanel.Visibility -eq 'Visible' -and $script:fixtureAction -eq $beforeEasy) 'Hardware task stays in Easy Mode'
+    $script:easyNodes.EasyNext.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 1 -and $script:fixtureAction -eq $beforeEasy) 'Next is guidance only'
+    $script:easyNodes.EasyBack.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 0 -and $script:fixtureAction -eq $beforeEasy) 'Back is guidance only'
+    $script:easyNodes.EasyFind.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 6 -and $script:fixtureAction -eq $beforeEasy) 'Next task suggestion is read-only'
+    Open-EasyTask 'Worlds'
+    Expect ($script:modernPage -eq 'Worlds' -and $script:easyNodes.EasyView.Visibility -eq 'Collapsed') 'Easy task opens shared native page'
+    Open-EasyTask 'Dashboard'
+    Expect ($script:easyNodes.EasyView.Visibility -eq 'Visible' -and $script:easyStep -eq 6) 'Dashboard returns to guide step'
+    $script:easyNodes.EasyStart.IsEnabled=$false
+    $script:easyNodes.EasyStart.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureAction -eq $beforeEasy) 'Disabled Easy start does not execute'
+    Update-EasyDashboard
+    $script:easyNodes.EasyStart.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureAction -eq ($beforeEasy+1)) 'Easy start delegates to shared server function once'
+    $stopBtn.Enabled=$true;Update-EasyDashboard
+    $script:easyNodes.EasyStop.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureAction -eq $beforeEasy) 'Easy stop delegates to shared safe-stop function once'
+    Set-CompanionMode Advanced
+    Expect ($script:easyNodes.ModeSwitch.Content -ceq 'Switch to Easy Mode') 'Full Easy mode label restored'
+    Expect ($script:intelligenceNodes.AdvancedHealthSummary.Text -ne 'Waiting for checks') 'Advanced dashboard also receives local advice'
+    Expect ($script:easyNodes.EasyView.Visibility -eq 'Collapsed' -and $script:modernNodes.DashboardView.Visibility -eq 'Visible') 'Advanced dashboard restored'
+    Expect ($script:modernNav.Install.Button.Visibility -eq 'Visible' -and $script:fixtureAction -eq $beforeEasy) 'Advanced navigation restored without server action'
+
 }finally{
     if($script:nativeRefreshTimer){$script:nativeRefreshTimer.Stop()}
     if($script:modernNodes.NativeHost){$script:modernNodes.NativeHost.Content=$null}

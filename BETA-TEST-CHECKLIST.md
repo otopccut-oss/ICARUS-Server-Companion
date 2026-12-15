@@ -1,8 +1,32 @@
+# v0.9.0.24 Intelligent Assistance — additional release gate
+
+- Check the full mode-switch label at normal, maximized and minimum window sizes in both themes. Confirm mode changes do not modify server settings.
+- Open Something is not working in Easy Mode; check the guidance and all three detail shortcuts. Check the same health panel in Advanced Mode. Missing setup, unavailable disk/log samples and absent backups must not show an all-clear. A stopped server is not itself an error. Local discovery is not remote access verification.
+- Confirm low-space advice, backup manifest wording (not a fresh verification), optional schedule status, and no raw log data in the summary. Do not fill the live disk to test thresholds; use fixtures or a disposable test VM. No repair, deletion or networking changes should occur from reading advice.
+- Extract to a fresh folder; only three BAT launchers should be present. Run all 16 suites with the server and game closed; confirm occupied-server Safe stop warning with a willing player and cancel.
+
+# v0.9.0.21 Beginner First — additional release gate
+
+- In Easy Mode, inspect both hardware ratings, core/thread count, RAM, and P/E information. Verify against known hardware; unsupported topology must remain unknown. Recheck hardware. Test low/unknown disk and memory.
+- Select server-only or combined mode; cancel recommended setup then accept. No existing INI, affinity or Windows power plan should change. Check suggested player limit in a fresh setup. Test new name and limit, cancel save, then save on disposable server only. Existing settings must not be overwritten.
+- Use each task shortcut, return to Dashboard, verify guided panels and Advanced Mode; resize and test both themes. All 15 suites and occupied-server Safe stop test remain required.
+
+# v0.9.0.21 Easy Mode preview — release gate
+
+- Run all 15 suites with the game, server and Companion closed. The previous shutdown warning hotfix still needs real occupied-server testing; test it in both modes and cancel.
+- Use a disposable Windows profile or a test VM for genuine first launch (do not delete live settings). Confirm language choice, mode chooser, Easy dashboard and Advanced alternative. Confirm existing profiles default to Advanced and mode preference persists across restart. Switching modes must never install, start, stop, write server settings or back up a world.
+- Walk through all seven steps and use Back/Next/Find next task. Check missing installation, missing INI, missing world, unavailable data and running server. Never imply external access from local readiness. Check the direct installation action, cancel each prompt and check no install occurred; then test on disposable folders. Confirm new-config shortcut is unavailable for existing INI; cancel, save fresh settings, test distinct passwords and original guards. Return from task pages via Dashboard, including backup shortcut navigation. Check start/stop disabled states and cancellation. Test both themes, high contrast, maximize/restore and tray. Check classic fallback remains intact.
+- Keep the original server and separate backups. Linux migration is not available; no cross-platform testing is claimed.
+
+# v0.9.0.17 shutdown warning checks
+
+- With a willing player online, click Safe stop inside Companion with routine monitoring off. A warning must appear even if either or both Steam counts report zero. Cancel and verify the player and server remain connected. Repeat with monitoring on and in both themes. Test zero and unavailable counts; never assume they establish safety. Review the occupancy check in recent activity. External termination is outside this protection.
+
 # v0.9.0.16 additional checks
 
 - With a previously saved non-default scale, launch Companion and confirm it uses the normal layout, retaining language and high contrast. Maximize, restore, manually resize and maximize again; check that the shell fills the window in both themes.
 
-- Run all 14 suites with Companion, ICARUS and server closed. Test in a disposable server world first.
+- Run all 15 suites with Companion, ICARUS and server closed. Test in a disposable server world first.
 - With a willing player online, press Stop Server: a fresh count or unavailable warning appears. Cancel and verify the server remains running. Repeat with no players and unavailable query; never assume zero means saved. Follow the in-game safe-stop procedure before confirming. No force kill.
 - First launch with no appearance preference file: language dialog precedes tutorial. Cancel is safe. Save English; reopen and confirm no repeat prompt. Open Settings → Appearance and language settings to change preference. Verify persistence after restart.
 - Check both themes, high contrast, resized windows, keyboard navigation and modal/tutorial readability. Confirm no interface-size selector, clipped or unreachable actions.
