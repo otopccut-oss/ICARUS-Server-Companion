@@ -1,3 +1,5 @@
+> Current v0.9.0.3 candidate: automatic backup rotation is an explicit opt-in exception to historical no-deletion statements below; application updater stages a separate version folder. The optional support button is configured with the maintainer-provided public Ko-fi link; the older statements below about unconfigured funding links are historical. See README and MAINTAINER-RELEASE for current behavior.
+
 # Technical notes from development milestones
 
 These historical implementation notes describe features carried into v0.9.0. Old launch filenames, planned dates and testing status refer to the original milestones, not current launch instructions. Use the current README and checklist first.

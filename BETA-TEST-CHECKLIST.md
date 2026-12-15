@@ -1,6 +1,6 @@
-# v0.9.0 Public Beta — release gate (not yet signed off)
+# v0.9.0.3 Public Beta — release gate (not yet signed off)
 
-Keep v0.8.6 as a fallback. Close Companion and make an independent backup of valuable worlds before testing. Use a disposable test world for transfers, restore, updates and recovery. Do not run another server launcher or SteamCMD during Companion maintenance. A fixture test is not a substitute for a real multiplayer test.
+Keep v0.9.0 as a fallback. Close Companion and make an independent backup of valuable worlds before testing. Use a disposable test world for transfers, restore, updates and recovery. Do not run another server launcher or SteamCMD during Companion maintenance. A fixture test is not a substitute for a real multiplayer test.
 
 ## Windows regression tests
 
@@ -14,13 +14,19 @@ Keep v0.8.6 as a fallback. Close Companion and make an independent backup of val
 - [ ] Settings: passwords masked, saved accurately, policy import preview-only, advanced settings preserved.
 - [ ] World and mods: compare, sync both world directions, backup and rollback; test conflict/cancel and mismatched files. Verify exact mirror remains opt-in. Check that case-only duplicate Steam paths appear once and that truly distinct installations remain selectable.
 - [ ] Network: LAN and Playit discovery, real remote player joins. Verify unknown status is not shown as online; no automatic router changes.
-- [ ] Automation: off on startup, query failures shown as unknown, offline-only backup, limits do not delete files, no automatic restart or update. Test conflicting actions and restart reminders.
+- [ ] Automation: off on startup, query failures shown as unknown, offline-only backup, default limits do not delete files, no automatic restart or update. Test conflicting actions and restart reminders.
 - [ ] Guardian: test verified non-zero exit on disposable world; normal stop not restarted, retry cap honored.
 - [ ] Community: review diagnostic summary, ensure no passwords, IPs, names, paths or raw logs are included. Nothing submitted automatically.
 
-## Before publishing v0.9.0 Beta
+## New candidate tests
 
-- [ ] Confirm repository URLs, review licensing and third-party notices, and verify README links. Donations deferred; not a release blocker.
+- [ ] On a disposable prospect, create two automatic backups, opt in to rotation, then create a third with a maximum of two. Confirm oldest verified automatic copy removed only after the third is verified; manual and incomplete copies survive. Test insufficient space, invalid limits, a corrupt manifest and server running. Confirm turning off rotation disarms future rotating backups.
+- [ ] Check updates offline and online, no update available, newer prerelease detected, missing digest, download failure and wrong hash. The fixture suite does not contact GitHub. For a full live test, use a private/local fixture or an intentionally published newer compatible test asset; do not create a misleading public release just to test. Check new version folder, launch after closing old version, settings reused and previous folder retained. Check no automatic install or server restart.
+- [ ] Confirm support button opens https://ko-fi.com/otopccut in the default browser only. Test blank/invalid URL in a disposable copy (button disabled). No credentials stored.
+
+## Before publishing v0.9.0.3 Beta
+
+- [ ] Confirm repository URLs, review licensing and third-party notices, and verify README links. Verify optional Ko-fi URL only if supplied; no payment credentials in repo.
 - [ ] Publish only source/release files; never include private configuration, profiles, logs, backups, saves, credentials, server binaries or third-party mod packs.
 - [ ] Use real screenshots, clear known limitations, supported Windows versions and test coverage; mark release as Beta / pre-release.
 - [ ] Configure Issues, optional Discussions, contribution guidelines, security contact and funding settings; verify current payout eligibility separately.

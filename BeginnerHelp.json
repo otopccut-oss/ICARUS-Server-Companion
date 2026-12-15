@@ -70,7 +70,7 @@
       "title": "Optional automation and player monitoring",
       "page": "Automation",
       "body": "Companion can periodically ask your local server for reported player counts and names. Enable it only if you want this information. Some servers do not provide names.",
-      "detail": "Enable and apply an offline backup schedule with a copy and storage limit. Companion waits for the server to stop naturally; it never stops a server to make a backup. A restart reminder only adds an event. Automatic features reset to off when Companion closes."
+      "detail": "Enable and apply an offline backup schedule with a copy and storage limit. The default pauses at a limit. Optional rotation removes oldest verified automatic backups only after a new copy is verified, keeps at least two verified copies, and needs temporary extra space. Manual and incomplete backups are protected. The server must be stopped naturally; Companion never stops it for a backup."
     },
     {
       "page": "Administration",
@@ -82,7 +82,7 @@
       "page": "Community",
       "title": "Help shape the public beta",
       "body": "Prepare a bug report or a feature suggestion here. The diagnostic summary contains only selected technical values, not raw logs, passwords, player names or network addresses.",
-      "detail": "Review and edit the text, then copy it manually. Nothing is submitted automatically. Use GitHub project, Issues or Community discussions to open the relevant page in your browser. The repository must be public or you must have access. Donations are optional and not configured."
+      "detail": "Review and edit feedback before copying it; nothing is submitted automatically. Community also offers optional application update checks against GitHub. Downloaded updates install in a separate folder; close this version before starting the new version. All features are free."
     },
     {
       "page": "Backups / Help",
@@ -161,7 +161,7 @@
     "Show warnings and recovery events only": "Filter visible Companion events to likely errors, warnings and recovery messages.",
     "Copy visible events": "Copy the filtered or unfiltered session event text after confirmation. Review private information before sharing.",
     "Automation|Monitor player count and available names": "Poll the local Steam query socket every 30 seconds. Counts and names may be incomplete. No player data is sent to Companion services.",
-    "Automation|Enable scheduled backups for this Companion session": "Enable and apply a schedule. Backups only run when the dedicated server is fully stopped; the app must remain open. No existing saves are deleted.",
+    "Automation|Enable scheduled backups for this Companion session": "Enable and apply a schedule. Backups only run when the dedicated server is fully stopped; the app must remain open. Rotation is separately opt-in; original worlds are never deleted.",
     "Automation|Apply schedule": "Validate and arm the displayed interval and limits until Companion closes.",
     "Automation|Backup when offline": "Queue one verified backup, or bring an armed schedule forward. Never stops a running server.",
     "Automation|Pause schedule": "Cancel future backup work. A backup already copying files is allowed to finish.",
@@ -184,7 +184,13 @@
     "Community|Report bugs / suggest features": "Open GitHub Issues; review and redact your feedback before posting. Nothing is uploaded automatically.",
     "Community|Community discussions": "Open GitHub Discussions for community questions and ideas.",
     "Performance|Recheck hardware": "Read CPU core counts and installed memory from Windows. Does not change settings, run a benchmark or launch a server.",
-    "Performance|Official ICARUS game requirements": "Open the official Steam store page in your browser. Its requirements are for the game, not combined hosting and playing."
+    "Performance|Official ICARUS game requirements": "Open the official Steam store page in your browser. Its requirements are for the game, not combined hosting and playing.",
+    "Automation|Rotate oldest verified automatic backups (opt-in)": "Optional and off at startup. Delete only oldest verified automatic backups after replacement verification. Manual and incomplete backups are protected.",
+    "Community|Check GitHub automatically during this session (once every 6 hours)": "Opt in to checking the public GitHub releases during this session. No credentials or server data sent.",
+    "Community|Check for Companion update": "Look for compatible newer public release assets with a SHA-256 digest.",
+    "Community|Download and install update": "Ask before downloading and verifying a new app folder; no automatic execution or server update.",
+    "Community|Open new version folder": "Open the staged version in Explorer. Close this Companion before launching it.",
+    "Community|Support development (optional)": "Open the configured public Ko-fi page. No payment or login information is handled by Companion."
   },
   "fields": {
     "installField": "Folder containing the dedicated server executable, separate from your normal game installation.",
@@ -211,7 +217,7 @@
     "logView": "Read-only bounded server log preview; may contain private information.",
     "eventsView": "Read-only Companion session activity and warnings.",
     "autoInterval": "Minutes between eligible offline backup runs (5–10080).",
-    "autoCopies": "Maximum number of automatic backup folders, including partial folders (1–100). No automatic deletion.",
+    "autoCopies": "Maximum automatic folders, including partial folders (1–100). Default pauses; rotation is opt-in.",
     "autoCap": "Approximate automatic backup storage cap in GiB (1–1024). Does not include manual backups.",
     "autoHours": "Hours between reminders (1–168).",
     "autoHistory": "Bounded session history. May include local paths and player display names. Review before sharing.",
@@ -224,7 +230,9 @@
     "communityReport": "Editable local feedback text. Review before copying; never paste private information.",
     "readinessMode": "Select how you intend to use this PC. Changes only the advisory assessment, not server settings or CPU affinity.",
     "readinessAssessment": "Local CPU/RAM assessment using provisional beta guidelines. Not a hardware lockout, benchmark, or FPS guarantee.",
-    "readinessLive": "Read-only current resource advice from existing telemetry. GPU and per-core bottlenecks are not measured."
+    "readinessLive": "Read-only current resource advice from existing telemetry. GPU and per-core bottlenecks are not measured.",
+    "autoMin": "Minimum verified copies to retain when rotating (at least two).",
+    "updateStatus": "Update check status and release notes. Review before installing."
   },
   "dashboard": {
     "StartServer": "Back up existing worlds while offline, then launch the dedicated server using saved settings. Wait for the world to load.",

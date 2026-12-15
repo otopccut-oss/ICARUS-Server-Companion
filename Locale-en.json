@@ -1,0 +1,11 @@
+{
+  "rotate": "Rotate oldest verified automatic backups (opt-in)",
+  "minimum": "Minimum verified copies to keep (2 or more)",
+  "rotationSpace": "Needs space for a new copy before deletion. Cap may briefly be exceeded.",
+  "updateHeading": "COMPANION APPLICATION UPDATES (not Steam server updates)",
+  "autoCheck": "Check GitHub automatically during this session (once every 6 hours)",
+  "checkUpdate": "Check for Companion update",
+  "installUpdate": "Download and install update",
+  "openUpdate": "Open new version folder",
+  "support": "Support development (optional)"
+}

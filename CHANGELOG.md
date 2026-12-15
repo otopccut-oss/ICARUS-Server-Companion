@@ -1,3 +1,10 @@
+# v0.9.0.3 Public Beta — community update candidate
+
+- Opt-in verified oldest-first automatic backup rotation. Default remains pause; minimum two verified copies, no manual/incomplete deletion, temporary space needed.
+- Optional GitHub updater, SHA-256 verification and separate-folder install with manual launch and rollback by reopening the previous version.
+- English resource foundation for new controls; optional Ko-fi support button configured with the maintainer-provided public profile. Full language selection and translations are not implemented.
+- New regression fixtures and Windows test runner expanded to eleven suites. Published v0.9.0 passed its ten Windows suites; this candidate is not yet Windows-tested.
+
 # v0.9.0 Public Beta — final candidate
 
 - Normalize Steam library paths and deduplicate with ordinal case-insensitive comparison; retain distinct libraries.

@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1; fixtures only. Never queries a real server or touches real worlds.
+﻿# Windows PowerShell 5.1; fixtures only. Never queries a real server or touches real worlds.
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Core.ps1')
 . (Join-Path $PSScriptRoot 'Automation-Core.ps1')
@@ -39,5 +39,28 @@ try{
     Expect (Test-Path -LiteralPath $dest) 'Previous backup retained'
     Expect ((Get-FileHash -LiteralPath $file).Hash -eq $hash) 'World never modified'
     Expect-Throw {New-CappedAutoBackup $worlds (Join-Path $worlds 'Nested') 1 1MB} 'Nested backup destination rejected'
+    $plan=@([pscustomobject]@{Name='old';Bytes=100;Verified=$true},[pscustomobject]@{Name='new';Bytes=100;Verified=$true})
+    Expect ((@(Get-AutoRotationPlan $plan 100 10 200 2)).Count -eq 1) 'Storage cap rotates one verified copy'
+    Expect-Throw {Get-AutoRotationPlan $plan 100 10 150 2} 'Storage cap cannot override minimum verified copies'
+    # Rotation fixtures: preserve manual and incomplete folders, verify before deletion.
+    $rotateRoot=Join-Path $root 'Rotation';$first=New-CappedAutoBackup $worlds $rotateRoot 2 1MB
+    Start-Sleep -Milliseconds 20
+    $second=New-CappedAutoBackup $worlds $rotateRoot 2 1MB
+    $manual=Join-Path $rotateRoot 'Worlds_Manual';New-Item -ItemType Directory -Path $manual|Out-Null
+    Set-Content -LiteralPath (Join-Path $manual 'keep.txt') -Value 'manual'
+    Start-Sleep -Milliseconds 20
+    $third=New-CappedAutoBackup $worlds $rotateRoot 2 1MB $true 2
+    Expect (!(Test-Path -LiteralPath $first)) 'Oldest verified automatic backup rotated'
+    Expect ((Test-Path -LiteralPath $second) -and (Test-AutoRotationCandidate (Get-Item -LiteralPath $third))) 'Two verified backups retained'
+    Expect (Test-Path -LiteralPath (Join-Path $manual 'keep.txt')) 'Manual backup retained'
+    $partial=Join-Path $rotateRoot 'Worlds_Auto_fixture.partial';New-Item -ItemType Directory -Path $partial|Out-Null
+    Expect-Throw {New-CappedAutoBackup $worlds $rotateRoot 2 1MB $true 2} 'Partial consumes cap and cannot be deleted'
+    Expect (Test-Path -LiteralPath $partial) 'Partial retained'
+    Expect-Throw {New-CappedAutoBackup $worlds $rotateRoot 2 1MB $true 1} 'Unsafe minimum rejected'
+    Set-Content -LiteralPath (Join-Path $second 'Fixture.json') -Value 'changed'
+    Expect (!(Test-AutoRotationCandidate (Get-Item -LiteralPath $second))) 'Tampered backup ineligible'
+    Expect-Throw {New-CappedAutoBackup $worlds $rotateRoot 2 1MB $true 2} 'Cannot delete tampered copy to reach cap'
+    Expect (Test-Path -LiteralPath $second) 'Tampered copy retained'
+    Expect ((Get-FileHash -LiteralPath $file).Hash -eq $hash) 'Rotation never touches original world'
 }finally{if(Test-Path -LiteralPath $root){Remove-Item -LiteralPath $root -Recurse -Force}}
 Write-Host "Passed $script:passed assertions."

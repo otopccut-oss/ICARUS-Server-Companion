@@ -74,7 +74,7 @@ Restore a world or undo a world transfer only after closing the relevant game/se
 
 ## Optional automation (v0.7.0)
 
-Open Automation to enable local player monitoring. Reported names and counts can be missing or stale. To schedule an offline backup, choose an interval, copy and storage limits, enable the switch and click Apply schedule. The app must stay open; it waits until the server is stopped. Reaching a limit pauses copies without deleting anything. A restart reminder only records a notification; use the normal safe-stop procedure. These options are off by default at every launch.
+Open Automation to enable local player monitoring. Reported names and counts can be missing or stale. To schedule an offline backup, choose an interval, copy and storage limits, enable the switch and click Apply schedule. The app must stay open; it waits until the server is stopped. Reaching a limit pauses copies by default. Opt in to Rotate oldest verified automatic backups and set a minimum of at least two; approve the warning and apply the schedule. A new copy must be verified first, so allow extra space. Manual, incomplete and invalid backups remain protected. A restart reminder only records a notification; use the normal safe-stop procedure. These options are off by default at every launch.
 
 ## Advanced administration (optional)
 
@@ -84,4 +84,4 @@ Read saved policy before editing timers or launch permissions. Apply offline onl
 
 ## Community and feedback
 
-Use Community to prepare and edit a local bug report or feature suggestion. Nothing is uploaded automatically. Review before copying. Use [GitHub Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) for reproducible bugs or suggestions and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions. The Community buttons open these pages in your browser. No funding link is configured yet.
+Use Community to prepare and edit a local bug report or feature suggestion. Nothing is uploaded automatically. Review before copying. Use [GitHub Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) for reproducible bugs or suggestions and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions. The Community buttons open these pages in your browser. Use Check for Companion update to look for a new version. Download and install only after reviewing the notes. Open the separate version folder, close Companion including the tray, and run Start-Companion.bat there. To roll back, launch the old folder. The optional **Support development (optional)** button opens the [public Ko-fi page](https://ko-fi.com/otopccut) in your browser. No payment or login details are handled by Companion.

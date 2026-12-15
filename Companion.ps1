@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 . (Join-Path $PSScriptRoot 'Core.ps1')
 [Windows.Forms.Application]::EnableVisualStyles()
 $mutex=New-Object Threading.Mutex($false,'Local\IcarusServerCompanionBeta')
-if(!$mutex.WaitOne(0)){[void][Windows.Forms.MessageBox]::Show('Companion is already open (possibly an older version). Close it from its window or system tray, then launch v0.9.0 again.');$mutex.Dispose();exit}
+if(!$mutex.WaitOne(0)){[void][Windows.Forms.MessageBox]::Show('Companion is already open (possibly an older version). Close it from its window or system tray, then launch v0.9.0.3 again.');$mutex.Dispose();exit}
 $homeDir=Join-Path $env:LOCALAPPDATA 'IcarusServerCompanion'
 New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
 $profileFile=Join-Path $homeDir 'profile.json'
@@ -92,9 +92,9 @@ function Import-World($f){Assert-Idle;if(@(Get-Process -Name 'Icarus','Icarus-Wi
 function Start-Install($validate){Assert-Idle;if(Get-Process steamcmd -ErrorAction SilentlyContinue){throw 'Another SteamCMD process is running. Close it before installing.'};if(!(Ask 'Install or update the official ICARUS dedicated server using SteamCMD? The server must stay stopped until completion.')){return};[void](Backup);$stamp=Get-Date -Format 'yyyyMMdd_HHmmss_fff';$script:outLog=Join-Path $homeDir "install_$stamp.log";$script:errLog=Join-Path $homeDir "install_$stamp.err.log";$workerPath=Join-Path $PSScriptRoot 'Install-Worker.ps1';$arg='-NoProfile -ExecutionPolicy Bypass -File "'+$workerPath+'" -Install "'+$script:install+'" -Steam "'+$script:steam+'"';if($validate){$arg+=' -Validate'};$script:worker=Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList $arg -WindowStyle Hidden -RedirectStandardOutput $script:outLog -RedirectStandardError $script:errLog -PassThru;Log 'SteamCMD worker started.'}
 function Start-Server {Assert-Idle;if(Get-Process steamcmd -ErrorAction SilentlyContinue){throw 'SteamCMD is running. Finish installation/update first.'};if(!(Test-Path -LiteralPath $script:exe -PathType Leaf)){throw 'Install the server first.'};$cfg=Get-Settings $script:config;if(!$cfg.SessionName -or !$cfg.JoinPassword -or !$cfg.AdminPassword -or $cfg.JoinPassword -ceq $cfg.AdminPassword -or $cfg.SessionName -match '["\r\n]'){throw 'Save a server name and distinct passwords in Settings first.'};$p=Ports;if($p[0] -ne $script:savedPorts[0] -or $p[1] -ne $script:savedPorts[1]){throw 'Save Settings before starting with changed ports.'};[void](Backup);$arg='-Log "-UserDir='+$script:data+'" "-SteamServerName='+$cfg.SessionName+'" -PORT='+$p[0]+' -QueryPort='+$p[1];$launchTime=Get-Date;$launcher=Start-Process -FilePath $script:exe -ArgumentList $arg -WorkingDirectory $script:install -PassThru;$script:startingUntil=(Get-Date).AddSeconds(30);try{Register-ServerLaunch $launcher $launchTime}catch{Cancel-Recovery ('Launch tracking unavailable: '+$_.Exception.Message)}finally{$launcher.Dispose()};Log 'Server launch requested. Default scheduling unless explicitly opted in.'}
 function Stop-Server { $procs=@(Get-ServerProcesses);if(!$procs.Count){return};foreach($proc in $procs){try{$procPath=$proc.Path}catch{$procPath=$null};if(!$procPath -or !$procPath.StartsWith($script:install+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'A server process is outside the selected installation or inaccessible. Use its console to stop safely.'}};if(!(Ask "Only proceed after using /AdminLogin and /ReturnToLobbyWhenEmpty in game, everyone leaves, and the world has returned to lobby.`n`nHas this been done? A window-close request is not a guaranteed graceful shutdown.")){return};Cancel-Recovery 'Intentional stop requested';$sent=$false;foreach($p in ($procs|Sort-Object @{Expression={if($_.ProcessName -like '*Win64*'){0}else{1}}})){try{if($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.CloseMainWindow()){$sent=$true;break}}catch{}};$script:stopPending=$true;$script:stopSince=Get-Date;if(!$sent){Msg 'No closeable window found. Close the verified server console manually after saving. No force kill.'};Log 'Stop requested; monitoring actual process exit.' }
-$form=New-Object Windows.Forms.Form;$form.Text='ICARUS Server Companion | v0.9.0 Public Beta - Classic fallback';$form.ClientSize=New-Object Drawing.Size(1120,810);$form.StartPosition='CenterScreen';$form.BackColor=$bg;$form.ForeColor=$ink;$form.Font=New-Object Drawing.Font('Segoe UI',10);$form.FormBorderStyle='Sizable';$form.MaximizeBox=$true;$form.MinimumSize=New-Object Drawing.Size(880,750);$form.AutoScaleMode='Dpi'
+$form=New-Object Windows.Forms.Form;$form.Text='ICARUS Server Companion | v0.9.0.3 Public Beta - Classic fallback';$form.ClientSize=New-Object Drawing.Size(1120,810);$form.StartPosition='CenterScreen';$form.BackColor=$bg;$form.ForeColor=$ink;$form.Font=New-Object Drawing.Font('Segoe UI',10);$form.FormBorderStyle='Sizable';$form.MaximizeBox=$true;$form.MinimumSize=New-Object Drawing.Size(880,750);$form.AutoScaleMode='Dpi'
 [void](Label $form 'ICARUS  /  SERVER COMPANION' 20 10 720 44 25 $gold)
-[void](Label $form 'COMMAND CENTRE    /    v0.9.0    /    UNOFFICIAL BETA' 22 55 670 24 10 $muted)
+[void](Label $form 'COMMAND CENTRE    /    v0.9.0.3    /    UNOFFICIAL BETA' 22 55 670 24 10 $muted)
 $tabs=New-Object Windows.Forms.TabControl;$tabs.SetBounds(18,94,1084,580);$tabs.Anchor='Top, Bottom, Left, Right';$tabs.Multiline=$true;$tabs.Alignment='Left';$tabs.SizeMode='Fixed';$tabs.ItemSize=New-Object Drawing.Size(36,184);$tabs.DrawMode='OwnerDrawFixed';$tabs.AccessibleName='Companion sections';$form.Controls.Add($tabs)
 $tabs.Add_DrawItem({param($sender,$e)
     if($e.Index -lt 0 -or $e.Index -ge $sender.TabCount){return}
@@ -154,8 +154,10 @@ function Refresh-Net {try{$ips=@(Get-NetIPConfiguration|Where-Object{$_.IPv4Defa
 [void](Label $protect 'Select a transfer.json from the matching backup; choose local Steam account in Worlds first.' 18 351 812 35 10 $muted)
 $activityHeading=Label $form 'RECENT ACTIVITY  /  SESSION LOG' 20 679 650 23 10 $muted;$activityHeading.Anchor='Bottom, Left'
 $activity=New-Object Windows.Forms.TextBox;$activity.Multiline=$true;$activity.ReadOnly=$true;$activity.ScrollBars='Vertical';$activity.SetBounds(18,704,1084,90);$activity.Anchor='Bottom, Left, Right';$activity.BackColor=$panel;$activity.ForeColor=$ink;$activity.Font=New-Object Drawing.Font('Consolas',9);$form.Controls.Add($activity)
+. (Join-Path $PSScriptRoot 'Locale-Core.ps1')
 . (Join-Path $PSScriptRoot 'Automation-UI.ps1')
 . (Join-Path $PSScriptRoot 'Admin-UI.ps1')
+. (Join-Path $PSScriptRoot 'Update-UI.ps1')
 Initialize-DashboardUI
 $tabs.SelectedTab=$dash
 function Refresh-Status {
@@ -179,13 +181,14 @@ function Refresh-Status {
     try{Update-Admin $running $valid $cpu $mem $now}catch{Log 'Administration telemetry temporarily unavailable.'}
     try{Update-HardwareReadinessLive $now}catch{$readinessLive.Text='Current resource advice unavailable.'}
     try{Update-Automation $running ([bool]($installing -or $script:adminJob)) $now}catch{Log ('Automation monitor: '+$_.Exception.Message)}
+    try{Update-CompanionUpdater $now}catch{Log ('Updater: '+$_.Exception.Message)}
     if($script:autoBackupJob -or $script:adminJob){$startBtn.Enabled=$false}
 }
 Set-Paths $defaults.Install $defaults.Data $defaults.Steam
 Load-Config;Refresh-Worlds;Refresh-Accounts;try{Detect-ClientMods}catch{$modReport.Text="Auto-detection failed. Browse to the game folder. $($_.Exception.Message)"}
 $timer=New-Object Windows.Forms.Timer;$timer.Interval=5000;$timer.Add_Tick({try{Refresh-Status;if($script:modernWindow){Update-ModernDashboard}}catch{Log ('Monitor: '+$_.Exception.Message)}})
 $form.Add_Shown({try{Initialize-Performance;Refresh-Net;Refresh-Status}catch{Log ('Initial monitor: '+$_.Exception.Message)};Log 'Ready. Existing server settings have not been changed.';if(!(Test-Path -LiteralPath $script:exe)){$tabs.SelectedTab=$setup};$timer.Start()})
-$closeGuard={param($sender,$e)if($script:adminJob){Msg 'Wait for the Steam build check to finish before closing Companion.';$e.Cancel=$true;return};if($script:autoBackupJob){Msg 'A background backup is in progress. Wait for completion before closing Companion.';$e.Cancel=$true;return};if($script:worker -and !$script:worker.HasExited){Msg 'Wait until the installation finishes before closing the manager.';$e.Cancel=$true;return};Cancel-Recovery 'Companion closing';try{if($script:affinityRecords.Count){Restore-ServerAffinity}}catch{Log ('Affinity not restored: '+$_.Exception.Message);if($script:affinityRecords.Count){Msg 'Companion could not restore the original server affinity. Restart the server normally to reset its process affinity.'}}}
+$closeGuard={param($sender,$e)if($script:updateJob -and $script:updateMode -eq 'Install'){Msg 'Wait for Companion update installation to finish before closing.';$e.Cancel=$true;return};if($script:adminJob){Msg 'Wait for the Steam build check to finish before closing Companion.';$e.Cancel=$true;return};if($script:autoBackupJob){Msg 'A background backup is in progress. Wait for completion before closing Companion.';$e.Cancel=$true;return};if($script:worker -and !$script:worker.HasExited){Msg 'Wait until the installation finishes before closing the manager.';$e.Cancel=$true;return};Cancel-Recovery 'Companion closing';try{if($script:affinityRecords.Count){Restore-ServerAffinity}}catch{Log ('Affinity not restored: '+$_.Exception.Message);if($script:affinityRecords.Count){Msg 'Companion could not restore the original server affinity. Restart the server normally to reset its process affinity.'}}}
 $form.Add_FormClosing($closeGuard)
 try{
     if($Classic){[Windows.Forms.Application]::Run($form)}else{
@@ -199,5 +202,6 @@ try{
         try{if($script:nativeRefreshTimer){$script:nativeRefreshTimer.Stop()};if($script:modernNodes.NativeHost){$script:modernNodes.NativeHost.Content=$null}}catch{}
     }
     if($script:autoPlayerJob){try{Stop-Job $script:autoPlayerJob -ErrorAction SilentlyContinue;Remove-Job $script:autoPlayerJob -Force -ErrorAction SilentlyContinue}catch{}}
+    if($script:updateJob){try{Stop-Job $script:updateJob -ErrorAction SilentlyContinue;Remove-Job $script:updateJob -Force -ErrorAction SilentlyContinue}catch{}}
     Dispose-DashboardUI;$form.Dispose();$mutex.ReleaseMutex();$mutex.Dispose()
 }
