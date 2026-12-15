@@ -42,6 +42,20 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="CoffeeButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#FFDD00"/><Setter Property="Foreground" Value="#202020"/><Setter Property="BorderBrush" Value="#C8A900"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="CoffeeSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CoffeeSurface" Property="Background" Value="#FFE65B"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="CoffeeSurface" Property="Background" Value="#EAC700"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CoffeeSurface" Property="BorderBrush" Value="#202020"/><Setter TargetName="CoffeeSurface" Property="BorderThickness" Value="2"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="CoffeeSurface" Property="Opacity" Value="0.38"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="Padding" Value="11,8"/><Setter Property="Margin" Value="0,1,0,1"/><Setter Property="MinHeight" Value="35"/></Style>
     <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="HorizontalContentAlignment" Value="Center"/></Style>
     <Style x:Key="PageButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -117,16 +131,23 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="198"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
     <Grid Grid.ColumnSpan="2" Margin="0,0,0,14">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Grid VerticalAlignment="Center" Margin="0,0,10,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Border Width="44" Height="44" CornerRadius="11" Background="{DynamicResource ActiveNav}" Margin="0,0,12,0">
           <Image x:Name="BrandIcon" Width="31" Height="31"/>
         </Border>
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" Text="ICARUS  /  SERVER COMPANION"/>
-          <TextBlock Style="{StaticResource Muted}" Text="COMMAND CENTRE     /     v0.9.0.3     /     UNOFFICIAL BETA" Margin="0,2,0,0"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" Text="ICARUS  /  SERVER COMPANION" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Style="{StaticResource Muted}" Text="COMMAND CENTRE     /     v0.9.0.3     /     UNOFFICIAL BETA" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
-      </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="TutorialButton" Content="?  Tutorial" Margin="0,0,8,0" MinWidth="108"/><Button x:Name="ThemeToggle" Content="Light theme" MinWidth="108"/></StackPanel>
+      </Grid>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"><Button x:Name="TutorialButton" Content="?  Tutorial" Margin="0,0,8,0" MinWidth="108"/><Button x:Name="ThemeToggle" Content="Light theme" MinWidth="108" Margin="0,0,8,0"/>
+        <Button x:Name="HeaderSupport" Style="{StaticResource CoffeeButton}" MinWidth="170" IsEnabled="False" AutomationProperties.Name="Buy me a coffee on Ko-fi (optional)">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Viewbox Width="16" Height="16" Margin="0,0,7,0"><Canvas Width="24" Height="24"><Path Stroke="#202020" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 3,8 L 16,8 L 16,15 Q 16,19 12,19 L 7,19 Q 3,19 3,15 Z M 16,9 L 18,9 Q 22,9 22,12 Q 22,15 16,15 M 2,22 L 20,22 M 7,2 L 7,5 M 12,2 L 12,5"/></Canvas></Viewbox>
+            <TextBlock x:Name="HeaderCoffeeLabel" Text="Buy me a coffee" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button></StackPanel>
     </Grid>
     <Border Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource SidebarBg}" CornerRadius="12" Padding="10" Margin="0,0,12,0">
       <DockPanel LastChildFill="True">

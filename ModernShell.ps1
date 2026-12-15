@@ -12,7 +12,7 @@ $script:modernApp=New-Object System.Windows.Application
 $script:modernApp.ShutdownMode=[System.Windows.ShutdownMode]::OnMainWindowClose
 $reader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ModernShell.xaml'))
 try{$script:modernWindow=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
-foreach($id in @('BrandIcon','ThemeToggle','TutorialButton','Navigation','PageTitle','PageSubtitle','StateDot','HeaderState','DashboardView','AdvancedView','NativeHost','CpuValue','MemValue','RamValue','CpuLine','RamLine','GuardianValue','AgentValue','BackupValue','SaveValue','StartServer','StopServer','BackupServer','LogServer','InviteServer','TrayServer','SetupServer','FolderServer','ActivityView','ReadinessValue','ReadinessOpen')){
+foreach($id in @('BrandIcon','ThemeToggle','HeaderSupport','TutorialButton','Navigation','PageTitle','PageSubtitle','StateDot','HeaderState','DashboardView','AdvancedView','NativeHost','CpuValue','MemValue','RamValue','CpuLine','RamLine','GuardianValue','AgentValue','BackupValue','SaveValue','StartServer','StopServer','BackupServer','LogServer','InviteServer','TrayServer','SetupServer','FolderServer','ActivityView','ReadinessValue','ReadinessOpen')){
     $node=$script:modernWindow.FindName($id)
     if($null -eq $node){throw "Missing WPF control: $id"}
     $script:modernNodes[$id]=$node
@@ -228,6 +228,13 @@ $actions=@{
     ThemeToggle={if($script:dashTheme -eq 'Dark'){Set-DashboardTheme 'Light'}else{Set-DashboardTheme 'Dark'}}
 }
 foreach($key in $actions.Keys){$b=$script:modernNodes[$key];$b.Tag=$actions[$key];$b.Add_Click({param($sender,$eventArgs)try{$script:autoActionBusy=$true;& $sender.Tag}catch{Msg $_.Exception.Message}finally{$script:autoActionBusy=$false;Sync-ModernActivity}})}
+# Optional support is a user-initiated browser link, independent of all server actions.
+function Test-ModernSupportUrl([string]$Url){return ($Url -cmatch '^https://ko-fi\.com/[A-Za-z0-9_-]{1,80}/?$')}
+$script:modernNodes.HeaderSupport.IsEnabled=(Test-ModernSupportUrl $script:supportUrl)
+$script:modernNodes.HeaderSupport.Add_Click({param($sender,$eventArgs)
+    if(!$sender.IsEnabled -or !(Test-ModernSupportUrl $script:supportUrl)){return}
+    try{Start-Process -FilePath $script:supportUrl}catch{Msg ('Could not open Ko-fi: '+$_.Exception.Message)}
+})
 $tabs.Add_SelectedIndexChanged({try{Show-ModernPage $tabs.SelectedTab}catch{Log ('Navigation: '+$_.Exception.Message)}})
 # Keep help independent of the backend and let the original shell run if optional help fails.
 try{

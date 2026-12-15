@@ -31,6 +31,9 @@ $status=New-Object Windows.Forms.Label;$status.Text='SERVER STOPPED';$dashSessio
 $startBtn=New-Object Windows.Forms.Button;$stopBtn=New-Object Windows.Forms.Button;$stopBtn.Enabled=$false
 $timer=New-Object Windows.Forms.Timer;$closeGuard={}
 $script:fixtureAction=0
+$script:supportUrl='https://ko-fi.com/otopccut'
+$script:fixtureSupportOpens=0;$script:fixtureSupportTarget=''
+function Start-Process([string]$FilePath){$script:fixtureSupportOpens++;$script:fixtureSupportTarget=$FilePath}
 function Start-Server {$script:fixtureAction++}
 function Stop-Server {$script:fixtureAction--}
 function Refresh-DashboardLog([switch]$Force){}
@@ -39,7 +42,26 @@ function Log([string]$s){$activity.AppendText("`r`n$s")}
 function Msg([string]$s){throw $s}
 try{
     . (Join-Path $PSScriptRoot 'ModernShell.ps1')
-    Expect ($script:modernNodes.Count -eq 31) 'Every named WPF control resolves'
+    Expect ($script:modernNodes.Count -eq 32) 'Every named WPF control resolves'
+    $headerSupport=$script:modernNodes.HeaderSupport
+    Expect ($headerSupport.IsEnabled) 'Header support enabled for valid configured URL'
+    Expect ([object]::ReferenceEquals($headerSupport.Parent,$script:modernNodes.ThemeToggle.Parent) -and ($headerSupport.Parent.Children.IndexOf($headerSupport) -eq ($headerSupport.Parent.Children.IndexOf($script:modernNodes.ThemeToggle)+1))) 'Header support follows theme button'
+    Expect ($null -ne $headerSupport.ToolTip) 'Header support explains optional donation'
+    Expect ($script:modernWindow.FindName('HeaderCoffeeLabel').Text -ceq 'Buy me a coffee') 'Header uses full coffee label'
+    Expect ($script:fixtureSupportOpens -eq 0) 'No browser opens at startup'
+    $headerSupport.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureSupportOpens -eq 1 -and $script:fixtureSupportTarget -ceq 'https://ko-fi.com/otopccut') 'Header opens only configured public Ko-fi URL'
+    foreach($invalid in @('', 'http://ko-fi.com/otopccut','https://ko-fi.com.evil.example/otopccut','https://ko-fi.com/otopccut?x=1')){
+        $script:supportUrl=$invalid
+        Expect (!(Test-ModernSupportUrl $invalid)) 'Invalid or missing support URL rejected'
+        $headerSupport.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    }
+    Expect ($script:fixtureSupportOpens -eq 1) 'Invalid URLs never open a browser'
+    $script:supportUrl='https://ko-fi.com/otopccut';$headerSupport.IsEnabled=$false
+    $headerSupport.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureSupportOpens -eq 1) 'Disabled support button cannot open browser even if event is raised'
+    $headerSupport.IsEnabled=$true
+    Expect ($script:fixtureAction -eq 0) 'Support does not run server actions' 
     Expect ($script:modernNav.Count -eq 15) 'All 15 navigation destinations created'
     Expect ($null -ne $script:modernNodes.TutorialButton.ToolTip) 'Tutorial button has contextual tooltip'
     Expect ([Windows.Controls.ToolTipService]::GetShowOnDisabled($script:modernNodes.StopServer)) 'Disabled stop button still has help'
@@ -135,6 +157,7 @@ try{
     foreach($theme in @('Dark','Light','Dark')){
         Set-ModernTheme $theme
         $script:modernWindow.UpdateLayout()
+        Expect ($headerSupport.Background.Color.ToString() -eq '#FFFFDD00' -and $headerSupport.Foreground.Color.ToString() -eq '#FF202020') "$theme coffee button retains high contrast"
         $expected=if($theme -eq 'Dark'){@{App='#FF0C141D';Grid='#FF344657';Accent='#FF56DACC';Ram='#FF9CAAFB';Muted='#FFA7B7C7'}}else{@{App='#FFEDF2F6';Grid='#FFCFDBE6';Accent='#FF006E75';Ram='#FF6356A5';Muted='#FF52687B'}}
         Expect ($script:modernWindow.Background -is [Windows.Media.SolidColorBrush] -and $script:modernWindow.Background.Color.ToString() -eq $expected.App) "$theme actual window background"
         Expect ($gridLine.Stroke -is [Windows.Media.SolidColorBrush] -and $gridLine.Stroke.Color.ToString() -eq $expected.Grid) "$theme grid Stroke is a native brush"

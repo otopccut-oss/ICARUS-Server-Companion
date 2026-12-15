@@ -22,7 +22,7 @@ Keep v0.9.0 as a fallback. Close Companion and make an independent backup of val
 
 - [ ] On a disposable prospect, create two automatic backups, opt in to rotation, then create a third with a maximum of two. Confirm oldest verified automatic copy removed only after the third is verified; manual and incomplete copies survive. Test insufficient space, invalid limits, a corrupt manifest and server running. Confirm turning off rotation disarms future rotating backups.
 - [ ] Check updates offline and online, no update available, newer prerelease detected, missing digest, download failure and wrong hash. The fixture suite does not contact GitHub. For a full live test, use a private/local fixture or an intentionally published newer compatible test asset; do not create a misleading public release just to test. Check new version folder, launch after closing old version, settings reused and previous folder retained. Check no automatic install or server restart.
-- [ ] Confirm support button opens https://ko-fi.com/otopccut in the default browser only. Test blank/invalid URL in a disposable copy (button disabled). No credentials stored.
+- [ ] Confirm both the yellow header Buy me a coffee button (right of the theme toggle) and the Community support button open https://ko-fi.com/otopccut in the default browser only. Check both themes at normal and minimum window width and confirm the README badge opens the same profile. Test blank/invalid URL in a disposable copy (both buttons disabled). No credentials stored.
 
 ## Before publishing v0.9.0.3 Beta
 

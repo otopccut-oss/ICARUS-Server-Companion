@@ -244,6 +244,7 @@
     "SetupServer": "Open the existing quick setup checklist for paths, server and connectivity.",
     "FolderServer": "Open the server log folder in Explorer.",
     "ThemeToggle": "Switch between light and dark appearance without changing server settings.",
+    "HeaderSupport": "Open the optional public Ko-fi support page in your default browser. All features remain free; no payment details are handled here.",
     "TutorialButton": "Open the optional step-by-step beginner guide. Reading it does not perform server actions.",
     "CpuValue": "Server CPU utilization normalized to total logical processor capacity, not game FPS.",
     "MemValue": "Current server working-set memory in GB.",

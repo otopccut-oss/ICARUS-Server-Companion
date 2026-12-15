@@ -46,11 +46,21 @@ The most serious warning wins; unknown readings are labelled incomplete. CPU age
 - Optional local player queries, offline background backup schedules, maintenance reminders and health advisories.
 - Beginner tutorial, contextual tooltips and local privacy-conscious feedback preparation.
 
+## Optional support
+
+If Companion has made your life a little easier and you would like to support development, you're welcome to buy me a coffee. No pressure — every feature is free, whether you donate or not.
+
+[![Buy me a coffee on Ko-fi](kofi-support.svg)](https://ko-fi.com/otopccut)
+
+The same yellow **Buy me a coffee** button is available next to the theme selector in Companion.
+
+Thank you for using Companion!
+
 ## What's new in v0.9.0.3
 
 - Optional verified automatic backup rotation, with default pause behavior preserved.
 - In Community, check for Companion updates manually or opt in to a six-hour check during the current session. Review the release notes and explicitly approve installation. GitHub release asset SHA-256 and size are checked; a new separate folder under `%LOCALAPPDATA%\IcarusServerCompanion\Updates` is created. Close this Companion (including tray) before manually starting the new one. To roll back, close the new version and launch your old folder. No app update automatically starts, stops or updates the game server. The first upgrade from v0.9.0 must be downloaded manually. This is not a signed updater; the digest verifies against GitHub's release metadata, not an independent publisher signature.
-- English resource foundation for new maintenance controls and an optional Ko-fi support button. Full multilingual UI remains future work.
+- English resource foundation for new maintenance controls and optional Ko-fi support buttons in the header and Community page. Full multilingual UI remains future work.
 
 ## Important limitations and safety
 
@@ -66,10 +76,6 @@ The most serious warning wins; unknown readings are labelled incomplete. CPU age
 Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Eleven suites now include backup rotation and updater fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The new v0.9.0.3 candidate has not yet been executed on Windows; do not publish until all suites and manual checks pass. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
 
 Use [Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) to report problems or suggest improvements and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. 
-
-## Optional support
-
-If Companion has been useful and you would like to support its development, you can [buy me a coffee on Ko-fi](https://ko-fi.com/otopccut). Donations are entirely voluntary and never unlock features. Thank you for using Companion, whether you donate or not.
 
 ## Documentation
 
