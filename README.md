@@ -6,6 +6,8 @@ Formerly **ICARUS Server Companion**, DediDeck is an independent, unofficial des
 
 This is a beta, not a stable 1.0 release. Community feedback, usability suggestions and bug reports are welcome. It is not affiliated with RocketWerkz, Valve or Playit. All features are free; donations are entirely voluntary. No Companion ads, subscription or telemetry.
 
+**Join the community:** [r/DediDeck](https://www.reddit.com/r/DediDeck/) — share server setups, feedback, feature ideas and development updates.
+
 ## Supported games
 
 | Game | Availability |
@@ -196,7 +198,7 @@ This is a living roadmap, not a promise of release dates. Changes will be announ
 | Future investigation | Windows-to-Linux migration wizard: offline verified export of selected saves, server configuration and supported mods; portable manifest, path and case checks, destination dry run, verified import, no overwrite by default, new target installation and rollback to Windows. Credentials excluded by default; optional explicit secure transfer. Never delete the original Windows server. Actual Linux compatibility must be tested. See [migration design](LINUX-MIGRATION-ROADMAP.md). |
 | Long-term investigation | Shared game-server engine with separate adapters; potential candidates include Valheim, Palworld, Project Zomboid, 7 Days to Die, Satisfactory, Enshrouded, ARK and Minecraft. No additional game is supported or promised at present. |
 
-DediDeck Server Companion is an independent, free, open-source passion project developed in my spare time. Community suggestions are welcome, but not every request will be implemented. Development and support are voluntary and best-effort. The roadmap may change based on safety, feasibility and available time; there are no promised release dates. Please use GitHub Issues for reproducible bugs and Discussions for suggestions. The priority is reliable ICARUS support before any multi-game expansion.
+DediDeck Server Companion is an independent, free, open-source passion project developed in my spare time. Community suggestions are welcome, but not every request will be implemented. Development and support are voluntary and best-effort. The roadmap may change based on safety, feasibility and available time; there are no promised release dates. Join [r/DediDeck](https://www.reddit.com/r/DediDeck/) for general community discussion and setup sharing. Use GitHub Issues for reproducible bugs and Discussions for suggestions. The priority is reliable ICARUS support before any multi-game expansion.
 
 ## Important limitations and safety
 
