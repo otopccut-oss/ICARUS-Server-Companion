@@ -19,15 +19,32 @@ We plan built-in game selection and game-specific management inside DediDeck, wi
 
 ## Screenshots
 
-![Dashboard — dark theme](screenshot-dashboard.png)
+![DediDeck Advanced Mode dashboard](docs/screenshots/advanced-dashboard.webp)
 
-Historical Windows captures from v0.9.0.16, before the DediDeck rebrand. Private world and network identifiers have been redacted. The server is stopped in these captures; no live player readings have been simulated.
+Actual v0.9.1.0 Windows screenshots. Private world names, mod filenames and backup paths are masked where visible. The server is stopped; the performance history is a real captured reading.
 
 <details>
-<summary>View the interface and feature gallery</summary>
+<summary>See DediDeck Easy Mode, Mod Centre and light theme</summary>
+
+### Easy Mode dashboard
+![Easy Mode dashboard](docs/screenshots/easy-dashboard.webp)
+
+### Mod Centre
+![Local server mod library and recovery controls](docs/screenshots/mod-centre.webp)
+
+### Optional mod setup
+![Easy Mode optional mods step](docs/screenshots/optional-mod-setup.webp)
+
+### Installed mod inventory
+![A scanned mod inventory containing one enabled mod](docs/screenshots/mod-inventory.webp)
 
 ### Light theme
-![Dashboard — light theme](screenshot-light-theme.png)
+![Mod Centre in the light theme](docs/screenshots/light-theme-mod-centre.webp)
+
+</details>
+
+<details>
+<summary>Earlier v0.9.0.16 ICARUS Server Companion features (historical screenshots)</summary>
 
 ### Scheduled backups and optional rotation
 ![Automatic backup retention controls](screenshot-automation.png)
@@ -41,20 +58,15 @@ Historical Windows captures from v0.9.0.16, before the DediDeck rebrand. Private
 ### Community and application updater
 ![Community and updater](screenshot-community.png)
 
-This capture predates a cosmetic fix to the updater's displayed installed-version text; the update engine already uses v0.9.0.16.
-
 ### Language and high contrast preferences
 ![Language selection](screenshot-languages.png)
-
-### Mods
-![Mods — game installation detected](screenshot-mods.png)
 
 ### Live log with warning and error navigation markers
 ![Live log](screenshot-live-log.png)
 
 </details>
 
-The occupied-server shutdown prompt, player session duration display and Windows power-plan controls are not pictured in this gallery. See the feature notes below. The screenshots are hosted in the GitHub source repository, not bundled with the portable application.
+The occupied-server shutdown prompt, player session duration display and Windows power-plan controls are not pictured. The screenshots are hosted in the GitHub source repository, not bundled with the portable application.
 
 ## Getting started
 
