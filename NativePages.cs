@@ -68,7 +68,7 @@ public sealed class CompanionNativePage {
             case "Network": boundaries=new[]{100,240,440};break;
             case "Diagnostics": boundaries=new[]{110,168};break;
             case "Playit": boundaries=new[]{170,260};break;
-            case "Mods": boundaries=new[]{110,202};break;
+            case "Mods": boundaries=new[]{100,345,390,500,592};break;
             case "Performance": boundaries=new[]{450,638,763,910};break;
             case "Backups / Help": boundaries=new[]{128,307,397,455};break;
             case "Live log": boundaries=new[]{122};break;
@@ -89,7 +89,7 @@ public sealed class CompanionNativePage {
             case "Network": titles=new[]{"UDP configuration","Connectivity tools","Remote access guide","LAN address stability"};break;
             case "Diagnostics": titles=new[]{"Diagnostic options","Run checks","Diagnostic report"};break;
             case "Playit": titles=new[]{"Agent setup","Tunnel endpoint","Discovery report"};break;
-            case "Mods": titles=new[]{"Game installation","Synchronization","Comparison report"};break;
+            case "Mods": titles=new[]{"Local Mod Centre","Server mod library","Recovery and storage","Game installation","Synchronization","Comparison report"};break;
             case "Performance": titles=new[]{"Hardware readiness","Hardware & live telemetry","CPU scheduling","Guardian & recording","Windows power management"};break;
             case "Backups / Help": titles=new[]{"Backup actions","Safe operation","Transfer recovery","Help & files","Automated backups"};break;
             case "Live log": titles=new[]{"Log controls","Server output"};break;

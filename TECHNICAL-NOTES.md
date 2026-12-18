@@ -1,3 +1,9 @@
+# DediDeck v0.9.1.0 transition notes
+
+Public branding is DediDeck Server Companion. The legacy process mutex, LocalAppData/IcarusServerCompanion profile and GitHub API/release endpoint are intentionally unchanged. The existing verified updater only accepts ICARUS_Server_Companion_v<version>_Public_Beta.zip; keep that bridge asset until a later tested updater migration.
+
+ModCentre-Core.ps1 composes the existing transfer primitives. Operations validate paths, names, hashes and offline state; replan after confirmation; use separately verified transfers to copy then remove. A partial toggle can leave matching copies in both locations; a conflicting copy is never automatically overwritten. Files in the disabled library are not scanned by the ordinary active Paks comparison/export. Disabled storage lives under the applied server data, outside the Paks hierarchy. It is separate from automatic world backup rotation; include it in independent backups. Recovery uses the matching active or disabled-folder transfer manifest. Large scans and copies run synchronously in this initial version. This is not a sandbox or mod security/compatibility scanner.
+
 ## Intelligent Assistance (v0.9.0.24)
 
 The shared advisory core is read-only. Storage and log hints reuse the existing once-per-minute Admin refresh. Stale snapshots are unknown. Both WPF dashboards expose the same advice; no new background timer or online service. Explicit log patterns are hints, not confirmed root causes. Backup manifests are not rehashed automatically. Launch via `Start-Companion.bat`; version-specific launchers are removed. Built-in game selection is a future user-facing requirement, using internal adapters rather than manually installed plugins.

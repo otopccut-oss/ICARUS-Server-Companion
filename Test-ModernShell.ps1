@@ -238,11 +238,15 @@ try{
     $script:easyNodes.EasyBack.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     Expect ($script:easyStep -eq 0 -and $script:fixtureAction -eq $beforeEasy) 'Back is guidance only'
     $script:easyNodes.EasyFind.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
-    Expect ($script:easyStep -eq 6 -and $script:fixtureAction -eq $beforeEasy) 'Next task suggestion is read-only'
+    Expect ($script:easyStep -eq 7 -and $script:fixtureAction -eq $beforeEasy) 'Next task suggestion is read-only'
+    $script:easyNodes.EasyMods.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 6 -and $script:fixtureAction -eq $beforeEasy) 'Optional mod guidance opens without changing files'
+    $script:easyNodes.EasyNext.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:easyStep -eq 7 -and $script:fixtureAction -eq $beforeEasy) 'Optional mods can be skipped safely'
     Open-EasyTask 'Worlds'
     Expect ($script:modernPage -eq 'Worlds' -and $script:easyNodes.EasyView.Visibility -eq 'Collapsed') 'Easy task opens shared native page'
     Open-EasyTask 'Dashboard'
-    Expect ($script:easyNodes.EasyView.Visibility -eq 'Visible' -and $script:easyStep -eq 6) 'Dashboard returns to guide step'
+    Expect ($script:easyNodes.EasyView.Visibility -eq 'Visible' -and $script:easyStep -eq 7) 'Dashboard returns to guide step'
     $script:easyNodes.EasyStart.IsEnabled=$false
     $script:easyNodes.EasyStart.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     Expect ($script:fixtureAction -eq $beforeEasy) 'Disabled Easy start does not execute'

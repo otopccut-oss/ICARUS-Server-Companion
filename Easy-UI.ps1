@@ -70,7 +70,7 @@ function Update-EasyDashboard {
     $canStart=($check -and $check.Installed -and $check.Configured -and $check.WorldValid -and $startBtn.Enabled)
     $n.EasyStart.IsEnabled=[bool]$canStart;$n.EasyStop.IsEnabled=$stopBtn.Enabled
     $n.EasyBackup.IsEnabled=(!$script:worker -and $startBtn.Enabled)
-    $n.EasyStepAction.IsEnabled=($script:easyStep -ne 6 -or $canStart)
+    $n.EasyStepAction.IsEnabled=($script:easyStep -ne 7 -or $canStart)
     $n.EasyQuickInstall.IsEnabled=($check -and !$check.Installed -and $startBtn.Enabled -and !$script:worker)
     $n.EasyQuickConfig.IsEnabled=($script:config -and !(Test-Path -LiteralPath $script:config) -and $startBtn.Enabled -and !$script:worker)
     $n.EasyConfigPanel.Visibility=if($script:easyStep -eq 3 -and $n.EasyQuickConfig.IsEnabled){'Visible'}else{'Collapsed'}
@@ -127,7 +127,7 @@ Register-EasyAction EasyBackup {[void](Backup);$script:dashLastBackup=[datetime]
 Register-EasyAction EasyBack {$script:easyStep=[Math]::Max(0,($script:easyStep-1));Show-EasyStep}
 Register-EasyAction EasyNext {$script:easyStep=[Math]::Min(($script:easySteps.Count-1),($script:easyStep+1));Show-EasyStep}
 Register-EasyAction EasyFind {$script:easyStep=Get-EasyRecommendedStep (Get-EasyLiveChecks);Show-EasyStep}
-Register-EasyAction EasyStepAction {if($script:easyStep -eq 6){Invoke-EasyStart}else{Open-EasyTask $script:easySteps[$script:easyStep].Page}}
+Register-EasyAction EasyStepAction {if($script:easyStep -eq 7){Invoke-EasyStart}else{Open-EasyTask $script:easySteps[$script:easyStep].Page}}
 Register-EasyAction EasyQuickInstall {Invoke-EasyInstall}
 Register-EasyAction EasyQuickConfig {Invoke-EasyConfig}
 Register-EasyAction EasyHardware {Move-EasyToStep 0}
@@ -138,7 +138,7 @@ Register-EasyAction EasyWorlds {Move-EasyToStep 2}
 Register-EasyAction EasyFriends {Move-EasyToStep 5}
 Register-EasyAction EasyProtect {Move-EasyToStep 4}
 Register-EasyAction EasyFix {Update-IntelligenceDashboard;$script:intelligenceNodes.EasyHealthSummary.BringIntoView()}
-Register-EasyAction EasyMods {Open-EasyTask 'Mods'}
+Register-EasyAction EasyMods {Move-EasyToStep 6}
 Register-EasyAction EasyUpdate {Open-EasyTask 'Administration'}
 function Show-FirstCompanionMode {
     if(!$script:modePath -or (Test-Path -LiteralPath $script:modePath) -or $script:existingCompanionUser){return}

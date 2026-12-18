@@ -6,7 +6,7 @@
 </Window.Resources>
 <Grid Margin="20"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="0,0,10,0">
-<TextBlock Text="ICARUS / SERVER COMPANION" Foreground="{DynamicResource GoldBrush}" FontWeight="SemiBold"/>
+<TextBlock Text="DediDeck / SERVER COMPANION" Foreground="{DynamicResource GoldBrush}" FontWeight="SemiBold"/>
 <TextBlock x:Name="AppearanceTitle" Text="Choose your language" FontSize="23" FontWeight="SemiBold" Margin="0,9,0,12"/>
 <TextBlock x:Name="FirstHint" Text="Welcome! You can change these choices later in Settings. No server settings are changed here." Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,12"/>
 <TextBlock x:Name="LanguageLabel" Text="Language (preview)" FontWeight="SemiBold"/><ComboBox Foreground="#172839" Background="#EDF2F6" x:Name="LanguageChoice" Margin="0,5,0,12" MinHeight="30"><ComboBoxItem>English</ComboBoxItem><ComboBoxItem>Afrikaans — preview</ComboBoxItem><ComboBoxItem>Deutsch — Vorschau</ComboBoxItem><ComboBoxItem>Español — vista previa</ComboBoxItem><ComboBoxItem>Français — aperçu</ComboBoxItem></ComboBox>

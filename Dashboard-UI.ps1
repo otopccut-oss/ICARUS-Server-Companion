@@ -130,7 +130,7 @@ function Show-DashboardFromTray {if($script:dashTray){$script:dashTray.Visible=$
 function Hide-DashboardToTray {if(!$script:dashTray){throw 'Tray icon unavailable.'};$script:dashTray.Visible=$true;if($script:modernWindow){$script:modernWindow.Hide()}else{$form.Hide()}}
 function Initialize-DashboardUI {
     try{$iconPath=Join-Path $PSScriptRoot 'Companion.ico';$script:dashIcon=New-Object Drawing.Icon -ArgumentList $iconPath;$form.Icon=$script:dashIcon}catch{$script:dashIcon=[Drawing.SystemIcons]::Application.Clone()}
-    $script:dashTray=New-Object Windows.Forms.NotifyIcon;$script:dashTray.Icon=$script:dashIcon;$script:dashTray.Text='ICARUS Server Companion';$script:dashTray.Visible=$false
+    $script:dashTray=New-Object Windows.Forms.NotifyIcon;$script:dashTray.Icon=$script:dashIcon;$script:dashTray.Text='DediDeck Server Companion';$script:dashTray.Visible=$false
     $script:dashTrayMenu=New-Object Windows.Forms.ContextMenuStrip
     $open=$script:dashTrayMenu.Items.Add('Open Companion');$open.Add_Click({Show-DashboardFromTray})
     $exit=$script:dashTrayMenu.Items.Add('Exit Companion (leave server running)');$exit.Add_Click({Show-DashboardFromTray;if($script:modernWindow){$script:modernWindow.Close()}else{$form.Close()}})

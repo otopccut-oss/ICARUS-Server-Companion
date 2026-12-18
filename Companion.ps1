@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 . (Join-Path $PSScriptRoot 'Core.ps1')
 [Windows.Forms.Application]::EnableVisualStyles()
 $mutex=New-Object Threading.Mutex($false,'Local\IcarusServerCompanionBeta')
-if(!$mutex.WaitOne(0)){[void][Windows.Forms.MessageBox]::Show('Companion is already open (possibly an older version). Close it from its window or system tray, then launch v0.9.0.24 again.');$mutex.Dispose();exit}
+if(!$mutex.WaitOne(0)){[void][Windows.Forms.MessageBox]::Show('Companion is already open (possibly an older version). Close it from its window or system tray, then launch v0.9.1.0 again.');$mutex.Dispose();exit}
 $homeDir=Join-Path $env:LOCALAPPDATA 'IcarusServerCompanion'
 New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
 $profileFile=Join-Path $homeDir 'profile.json'
@@ -19,14 +19,14 @@ $bg=[Drawing.Color]::FromArgb(12,20,29);$panel=[Drawing.Color]::FromArgb(23,36,4
 function Msg([string]$s){
     if($script:modernWindow -and $script:modernWindow.IsVisible){
         try{[void](Show-NativeDialog $s);return}catch{}
-        [void][System.Windows.MessageBox]::Show($script:modernWindow,$s,'ICARUS Server Companion')
-    }else{[void][Windows.Forms.MessageBox]::Show($s,'ICARUS Server Companion')}
+        [void][System.Windows.MessageBox]::Show($script:modernWindow,$s,'DediDeck Server Companion')
+    }else{[void][Windows.Forms.MessageBox]::Show($s,'DediDeck Server Companion')}
 }
 function Ask([string]$s){
     if($script:modernWindow -and $script:modernWindow.IsVisible){
         try{return (Show-NativeDialog $s $true)}catch{}
-        return ([System.Windows.MessageBox]::Show($script:modernWindow,$s,'ICARUS Server Companion','YesNo','Warning','No') -eq 'Yes')
-    }else{return ([Windows.Forms.MessageBox]::Show($s,'ICARUS Server Companion','YesNo','Warning','Button2') -eq 'Yes')}
+        return ([System.Windows.MessageBox]::Show($script:modernWindow,$s,'DediDeck Server Companion','YesNo','Warning','No') -eq 'Yes')
+    }else{return ([Windows.Forms.MessageBox]::Show($s,'DediDeck Server Companion','YesNo','Warning','Button2') -eq 'Yes')}
 }
 function Log([string]$s){$activity.AppendText(('[{0:HH:mm:ss}] {1}' -f (Get-Date),$s)+[Environment]::NewLine);if($activity.TextLength -gt 20000){$activity.Text=$activity.Text.Substring($activity.TextLength-15000)}}
 function Label($p,$s,$x,$y,$w,$h,$size=10,$color=$ink){$c=New-Object Windows.Forms.Label;$c.Text=$s;$c.SetBounds($x,$y,$w,$h);$c.Font=New-Object Drawing.Font('Segoe UI',$size);$c.ForeColor=$color;$p.Controls.Add($c);return $c}
@@ -48,7 +48,7 @@ function Apply-Paths {
     @{Install=$i;Data=$d;Steam=$s;GamePort=$script:savedPorts[0];QueryPort=$script:savedPorts[1]}|ConvertTo-Json|Set-Content -LiteralPath $profileFile -Encoding UTF8
     Load-Config; Refresh-Worlds; Log 'Installation paths saved.'
 }
-function Set-Paths($i,$d,$s){$i=Normalize $i;$d=Normalize $d;$s=Normalize $s;$client=Join-Path $env:LOCALAPPDATA 'Icarus';foreach($folder in @($i,$d,$s)){if($folder -eq $client -or $folder.StartsWith($client+'\',[StringComparison]::OrdinalIgnoreCase) -or $client.StartsWith($folder+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Server folders must be separate from client data.'}};$script:install=$i;$script:data=$d;$script:steam=$s;$script:exe=Join-Path $i 'IcarusServer.exe';$script:config=Join-Path $d 'Saved\Config\WindowsServer\ServerSettings.ini';$script:worlds=Join-Path $d 'Saved\PlayerData\DedicatedServer\Prospects';$script:backups=Join-Path $d 'CompanionBackups';$script:profileReady=$true}
+function Set-Paths($i,$d,$s){$i=Normalize $i;$d=Normalize $d;$s=Normalize $s;$client=Join-Path $env:LOCALAPPDATA 'Icarus';foreach($folder in @($i,$d,$s)){if($folder -eq $client -or $folder.StartsWith($client+'\',[StringComparison]::OrdinalIgnoreCase) -or $client.StartsWith($folder+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Server folders must be separate from client data.'}};$script:install=$i;$script:data=$d;$script:steam=$s;$script:exe=Join-Path $i 'IcarusServer.exe';$script:config=Join-Path $d 'Saved\Config\WindowsServer\ServerSettings.ini';$script:worlds=Join-Path $d 'Saved\PlayerData\DedicatedServer\Prospects';$script:backups=Join-Path $d 'CompanionBackups';$script:profileReady=$true;if(Get-Command Reset-ModCentre -ErrorAction SilentlyContinue){Reset-ModCentre}}
 function Load-Config {
     $cfg=Get-Settings $script:config
     $nameField.Text=if($cfg.SessionName){$cfg.SessionName}else{'My ICARUS Server'}
@@ -104,9 +104,9 @@ function Stop-Server { $procs=@(Get-ServerProcesses);if(!$procs.Count){return};f
     Log ('Safe stop occupancy check: '+$occupancy)
     $stopKeys=@($procs|ForEach-Object{Get-ProcessKey $_}|Sort-Object)
     if(!(Ask "$occupancy`n`nOnly proceed after using /AdminLogin and /ReturnToLobbyWhenEmpty in game, everyone leaves, and the world has returned to lobby.`n`nHas this been done? A window-close request is not a guaranteed graceful shutdown.")){return};$currentKeys=@(Get-ServerProcesses|ForEach-Object{Get-ProcessKey $_}|Sort-Object);if(($stopKeys -join '|') -cne ($currentKeys -join '|')){Msg 'Server process changed during confirmation. Review the current server and try again.';return};Cancel-Recovery 'Intentional stop requested';$sent=$false;foreach($p in ($procs|Sort-Object @{Expression={if($_.ProcessName -like '*Win64*'){0}else{1}}})){try{if($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.CloseMainWindow()){$sent=$true;break}}catch{}};$script:stopPending=$true;$script:stopWarned=$false;$script:stopSince=Get-Date;if(!$sent){Msg 'No closeable window found. Close the verified server console manually after saving. No force kill.'};Log 'Stop requested; monitoring actual process exit.' }
-$form=New-Object Windows.Forms.Form;$form.Text='ICARUS Server Companion | v0.9.0.24 Public Beta - Classic fallback';$form.ClientSize=New-Object Drawing.Size(1120,810);$form.StartPosition='CenterScreen';$form.BackColor=$bg;$form.ForeColor=$ink;$form.Font=New-Object Drawing.Font('Segoe UI',10);$form.FormBorderStyle='Sizable';$form.MaximizeBox=$true;$form.MinimumSize=New-Object Drawing.Size(880,750);$form.AutoScaleMode='Dpi'
-[void](Label $form 'ICARUS  /  SERVER COMPANION' 20 10 720 44 25 $gold)
-[void](Label $form 'COMMAND CENTRE    /    v0.9.0.24    /    UNOFFICIAL BETA' 22 55 670 24 10 $muted)
+$form=New-Object Windows.Forms.Form;$form.Text='DediDeck Server Companion | v0.9.1.0 Public Beta - Classic fallback';$form.ClientSize=New-Object Drawing.Size(1120,810);$form.StartPosition='CenterScreen';$form.BackColor=$bg;$form.ForeColor=$ink;$form.Font=New-Object Drawing.Font('Segoe UI',10);$form.FormBorderStyle='Sizable';$form.MaximizeBox=$true;$form.MinimumSize=New-Object Drawing.Size(880,750);$form.AutoScaleMode='Dpi'
+[void](Label $form 'DediDeck / SERVER COMPANION' 20 10 720 44 25 $gold)
+[void](Label $form 'ICARUS    /    v0.9.1.0    /    UNOFFICIAL BETA' 22 55 670 24 10 $muted)
 $tabs=New-Object Windows.Forms.TabControl;$tabs.SetBounds(18,94,1084,580);$tabs.Anchor='Top, Bottom, Left, Right';$tabs.Multiline=$true;$tabs.Alignment='Left';$tabs.SizeMode='Fixed';$tabs.ItemSize=New-Object Drawing.Size(36,184);$tabs.DrawMode='OwnerDrawFixed';$tabs.AccessibleName='Companion sections';$form.Controls.Add($tabs)
 $tabs.Add_DrawItem({param($sender,$e)
     if($e.Index -lt 0 -or $e.Index -ge $sender.TabCount){return}

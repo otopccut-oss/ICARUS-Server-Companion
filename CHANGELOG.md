@@ -1,3 +1,11 @@
+# v0.9.1.0 Public Beta candidate — DediDeck & Mod Centre Foundation
+
+- Rename the application and public-facing product to DediDeck Server Companion (formerly ICARUS Server Companion). Current support remains ICARUS on Windows only.
+- Keep the legacy GitHub release endpoint, ZIP asset name, mutex, LocalAppData folder and server paths so existing users can update side by side.
+- Add offline local .pak inventory, trusted local import, enable/disable in a separate storage folder, backup-first removal and recovery. Keep existing synchronization and verified mod-pack export.
+- Add optional mod setup to Easy Mode. Add regression fixtures for local file safety and legacy updater compatibility.
+- Windows execution and WPF rendering must be validated before release. Online mod providers, additional games and Linux are not implemented.
+
 # v0.9.0.24 Public Beta — Intelligent Assistance
 
 - Wrap full Easy/Advanced switch labels in the sidebar without changing overall window scaling.

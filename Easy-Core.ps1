@@ -24,6 +24,7 @@ function Get-EasySetupSteps {
         [pscustomobject]@{Title='Name your server';Page='Settings';Action='Review existing settings or passwords';Body='Choose a name and a player limit for a new server. Companion already creates separate passwords for friends and administrators. Share only the join password with friends.'}
         [pscustomobject]@{Title='Protect your progress';Page='Backups / Help';Action='Review backup options';Body='Make an offline backup before modifying an existing world. Use Open automated backup settings to schedule offline copies. The default pauses at the storage limit; automatic rotation is optional. No files are deleted by this guide.'}
         [pscustomobject]@{Title='Connect your friends';Page='Playit';Action='Help friends outside my home connect';Body='Playing on this PC? Use the local connection address shown below. Friends on your home network use your PC address. Friends outside your home may need Playit or router setup. The helper explains what to do; test with a real friend.'}
+        [pscustomobject]@{Title='Optional: add mods';Page='Mods';Action='Open Mod Centre';Body='Playing without mods? Press Next to skip. If you use mods, close ICARUS and the server. Open Mod Centre to import trusted local .pak files, compare with your game, or enable and disable server mods. Back up your world first and check that friends have compatible mods.'}
         [pscustomobject]@{Title='Start and check the server';Page='Dashboard';Action='Start my server';Body='Start the server only after saving settings. Wait for the green discovery indicator, then join from ICARUS. A local query response is not proof of remote connectivity. If anything fails, open Fix a problem to run diagnostics.'}
     )
 }
@@ -31,7 +32,7 @@ function Get-EasyRecommendedStep($Check){
     if(!$Check -or !$Check.Installed){return 1}
     if(!$Check.WorldValid){return 2}
     if(!$Check.Configured){return 3}
-    return 6
+    return 7
 }
 function Get-EasyReadinessText($Check,[string]$State){
     if($State -ceq 'SERVER RUNNING'){return 'Server discovery is responding. Verify gameplay and remote access with a real player join.'}

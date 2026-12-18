@@ -1,16 +1,27 @@
-# ICARUS Server Companion
+# DediDeck Server Companion
 
-**v0.9.0.24 Public Beta · Windows 10/11 · Free and open source**
+**v0.9.1.0 Public Beta candidate · Windows 10/11 · Free and open source**
 
-An independent, unofficial desktop companion for hosting the ICARUS dedicated server on your own Windows PC. Built by a player with AI-assisted development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
+Formerly **ICARUS Server Companion**, DediDeck is an independent, unofficial desktop companion for hosting dedicated game servers on your own PC. **ICARUS on Windows is the only currently supported game.** Built by a player with AI-assisted development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
 
 This is a beta, not a stable 1.0 release. Community feedback, usability suggestions and bug reports are welcome. It is not affiliated with RocketWerkz, Valve or Playit. All features are free; donations are entirely voluntary. No Companion ads, subscription or telemetry.
+
+## Supported games
+
+| Game | Availability |
+|---|---|
+| ICARUS | Supported — Windows public beta |
+| Valheim · Satisfactory · Palworld | Possible future support — not available |
+| 7 Days to Die · Project Zomboid · Enshrouded | Possible future support — not available |
+| ARK · Minecraft | Research candidates — not available |
+
+We plan built-in game selection and game-specific management inside DediDeck, with no manual plugin installation. Linux and Windows-to-Linux server migration remain roadmap items. Additional games and dates are not guaranteed.
 
 ## Screenshots
 
 ![Dashboard — dark theme](screenshot-dashboard.png)
 
-Actual Windows captures from v0.9.0.16. Private world and network identifiers have been redacted. The server is stopped in these captures; no live player readings have been simulated.
+Historical Windows captures from v0.9.0.16, before the DediDeck rebrand. Private world and network identifiers have been redacted. The server is stopped in these captures; no live player readings have been simulated.
 
 <details>
 <summary>View the interface and feature gallery</summary>
@@ -87,6 +98,15 @@ The same yellow **Buy me a coffee** button is available next to the theme select
 
 Thank you for using Companion!
 
+## What's new in v0.9.1.0 — DediDeck & Mod Centre Foundation
+
+- New name and updated application branding, while retaining the ICARUS engine and all prior Windows functionality. Existing installations, saved settings, backups, and world locations remain unchanged.
+- Local Mod Centre: refresh the server inventory, import a trusted local top-level .pak without overwriting, enable or disable a selected mod, remove with a verified backup, restore prior changes. Disabled mods are kept outside the game's Paks folder under the configured server data folder in `CompanionDisabledMods`. No automatic mod installation or deletion.
+- Easy Mode offers an optional mod step before starting the server. Press Next if you play without mods. Existing client/server comparison, synchronization and export tools remain below the new server mod library.
+- Keep game, dedicated server and SteamCMD closed for changes; back up important worlds independently. Removing or updating mods can damage mod-dependent worlds. SHA-256 verifies file integrity, not malware safety or gameplay compatibility. Large mod scans or copies can temporarily block the UI.
+- No online mod browsing, automatic dependency detection, or second game integration in this candidate. This is a local foundation; Nexus integration needs policy/API review and testing.
+- **Compatibility bridge:** existing versions still discover the same repository and exact legacy-named release ZIP. Do not rename the repository, package, shared settings folder or mutex during this transition. Windows release-gate tests are required before publishing.
+
 ## What's new in v0.9.0.24 — Intelligent Assistance
 
 - Both dashboards display local health advice for setup, discovery, backup presence, drive free space, resource pressure and a bounded log sample. Unknown and transitional states remain explicit. Manifest presence is not fresh integrity verification.
@@ -156,13 +176,15 @@ This is a living roadmap, not a promise of release dates. Changes will be announ
 | Planned | Full multilingual UI and community translation contributions |
 | Planned | Backup and restore centre with integrity checks and restore preview |
 | Planned | Improved troubleshooting and privacy-friendly diagnostic reports |
-| Planned | Client/server version and mod compatibility warnings where reliable |
+| Candidate v0.9.1.0 | Local Mod Centre: inventory, trusted .pak import, enable/disable, backup-first removal and restore |
+| Planned v0.9.2.x | Optional online mod browsing and downloads via authorized provider APIs, subject to policy, permissions and testing |
+| Planned v0.9.3.x | Mod compatibility/dependency advice where reliable, verified rollback, and client/server version warnings |
 | Under consideration | Multiple server profiles, performance history, safe maintenance scheduling |
 | Future investigation | Native Linux Companion interface and separate Wine/container server management; not supported by this Windows release |
 | Future investigation | Windows-to-Linux migration wizard: offline verified export of selected saves, server configuration and supported mods; portable manifest, path and case checks, destination dry run, verified import, no overwrite by default, new target installation and rollback to Windows. Credentials excluded by default; optional explicit secure transfer. Never delete the original Windows server. Actual Linux compatibility must be tested. See [migration design](LINUX-MIGRATION-ROADMAP.md). |
 | Long-term investigation | Shared game-server engine with separate adapters; potential candidates include Valheim, Palworld, Project Zomboid, 7 Days to Die, Satisfactory, Enshrouded, ARK and Minecraft. No additional game is supported or promised at present. |
 
-ICARUS Server Companion is an independent, free, open-source passion project developed in my spare time. Community suggestions are welcome, but not every request will be implemented. Development and support are voluntary and best-effort. The roadmap may change based on safety, feasibility and available time; there are no promised release dates. Please use GitHub Issues for reproducible bugs and Discussions for suggestions. The priority is reliable ICARUS support before any multi-game expansion.
+DediDeck Server Companion is an independent, free, open-source passion project developed in my spare time. Community suggestions are welcome, but not every request will be implemented. Development and support are voluntary and best-effort. The roadmap may change based on safety, feasibility and available time; there are no promised release dates. Please use GitHub Issues for reproducible bugs and Discussions for suggestions. The priority is reliable ICARUS support before any multi-game expansion.
 
 ## Important limitations and safety
 
@@ -175,7 +197,7 @@ ICARUS Server Companion is an independent, free, open-source passion project dev
 
 ## Beta testing and feedback
 
-Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Sixteen suites now include backup rotation, updater, session intelligence, quality-of-life, accessibility, Easy Mode and intelligent assistance fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. The new candidate includes Easy Mode and intelligent assistance; all sixteen suites and the remaining manual checks, including occupied-server shutdown and updater installation, must be validated. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
+Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Seventeen suites cover the existing Windows features plus local Mod Centre fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. All seventeen suites and the remaining manual checks must pass before publication. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
 
 Use [Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) to report problems or suggest improvements and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. 
 

@@ -53,7 +53,7 @@ function Restore-Transfer([string]$Kind,[string]$Destination){
     $preview=($changes|ForEach-Object {"$($_.Action): $($_.Name)"}) -join "`r`n"
     if(!(Ask "Restore previous files to $Destination?`r`n`r`n$preview`r`n`r`nThis replaces current progress/mods for the listed files and creates a fresh backup first.")){return}
     Transfer-Ready;if($Kind -eq 'Mods'){[void](Backup)};$b=With-TransferCursor {Invoke-Transfer $plan $Destination (Transfer-Backups) $Kind}
-    Refresh-Worlds;Refresh-Accounts;Log ('Transfer restored; new backup: '+$b);Msg "Restore verified. New backup: $b"
+    Refresh-Worlds;Refresh-Accounts;if($Kind -eq 'Mods'){Reset-ModCentre};Log ('Transfer restored; new backup: '+$b);Msg "Restore verified. New backup: $b"
 }
 function Get-ClientMods {
     $i=Normalize $clientInstallField.Text
@@ -89,13 +89,13 @@ function Sync-Mods([bool]$Apply){
     $changes=@($plan|Where-Object {$_.Old -ne $_.New})
     if(!$changes.Count){Msg 'No changes needed.';return}
     $preview=($changes|ForEach-Object {"$($_.Action): $($_.Name)"}) -join "`r`n"
-    if(!(Ask "Synchronize client mods to the dedicated server?`r`n`r`n$preview`r`n`r`nClient files stay unchanged. Server changes are backed up. Removing mods can damage mod-dependent worlds; make a world backup first.")){return}
+    if(!(Ask "Synchronize client mods to the dedicated server?`r`n`r`n$preview`r`n`r`nClient files stay unchanged. Server changes are backed up. Synchronization may re-enable a previously disabled mod if a client copy is present. Removing mods can damage mod-dependent worlds; make a world backup first.")){return}
     Transfer-Ready
     [void](Backup)
     $fresh=@(Get-ModPlan $src $dst $mirrorCheck.Checked)
     if(($fresh|ConvertTo-Json -Depth 4 -Compress) -cne ($plan|ConvertTo-Json -Depth 4 -Compress)){throw 'Mod inventory changed since preview. Compare and retry.'}
     $b=With-TransferCursor {Invoke-Transfer $plan $dst (Transfer-Backups) 'Mods'}
-    Log ('Mods synchronized; backup: '+$b);Show-ModPlan @(Get-ModPlan $src $dst $mirrorCheck.Checked)
+    Reset-ModCentre;Log ('Mods synchronized; backup: '+$b);Show-ModPlan @(Get-ModPlan $src $dst $mirrorCheck.Checked)
     Msg "Mod synchronization verified. Backup: $b`r`nMatching hashes do not guarantee compatibility with the current game version."
 }
 function Save-ModZip {
@@ -125,3 +125,6 @@ $mirrorCheck=Check $mods 'Exact mirror: remove server-only .pak files (off by de
 $modReport=New-ReportBox $mods 18 202 812 178
 [void](Label $mods 'Only top-level .pak files. Other files are not copied/deleted. No mod merging or compatibility checks.' 18 389 812 24 10 $muted)
 [void](Label $mods 'Close game/server before transfers. Keep a separate world backup. Large files can temporarily block the UI.' 18 415 812 25 10 $muted)
+
+# DediDeck Mod Centre; existing synchronization controls remain intact.
+. (Join-Path $PSScriptRoot 'ModCentre-UI.ps1')

@@ -6,7 +6,7 @@
 
 > v0.9.0.17: Choose a language before the optional tutorial. English is complete; Afrikaans, German, Spanish and French are partial navigation previews. Change choices in Settings → Appearance and language settings. Custom interface scaling is temporarily deferred; high contrast remains available. Stop Server checks the current local player count and warns if players are connected or occupancy is unknown. Always confirm safe lobby and save state before stopping.
 
-# ICARUS Server Companion — optional beginner guide
+# DediDeck Server Companion — optional beginner guide
 
 This is the offline copy of the in-app tutorial. Nothing here performs actions automatically.
 
@@ -109,3 +109,8 @@ The larger server status light is red when stopped, yellow while starting/stoppi
 In Network, use LAN address stability to see IPv4, MAC, DHCP and gateway. Keep Windows automatic and reserve an unused IP for your network adapter in your router. If an address changes, check forwarding and Playit targets and then accept the current addresses as the new local baseline. Companion never modifies the router. Do not post raw MAC or IP details.
 
 Scrollbars follow your theme; the arrow beside the status indicator returns to the top. The Live log warning/error rail marks recognized severity lines in the current preview; select a marker to jump to its line.
+
+
+## DediDeck Mod Centre (v0.9.1.0 candidate)
+
+ICARUS remains the only supported game. For vanilla gameplay, skip the optional mods step. If using mods, close the game, server and SteamCMD first. Open Mod Centre (Mods in classic fallback), then Refresh installed mods. Import a trusted .pak to add it to the server, or select a mod and Enable, Disable or Remove (backup first). Confirm each change. Disabled files remain in the dedicated server data folder, under CompanionDisabledMods, outside Paks. If a change is interrupted, Refresh; matching copies may exist in both folders and conflicting files are never overwritten. Use Restore previous mods for the active folder or Restore disabled backup for disabled storage; select the matching transfer.json from a recovery folder. Mod changes can make worlds incompatible, so keep separate backups and test on a disposable world. No online downloads or compatibility checks yet.

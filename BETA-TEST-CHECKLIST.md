@@ -1,3 +1,12 @@
+# v0.9.1.0 DediDeck transition — additional release gate
+
+- Keep a copy of v0.9.0.24. Extract to a new folder. Verify existing profile paths, appearance, mode, settings, backup paths and worlds remain unchanged; old and new Companion must not run simultaneously.
+- Confirm DediDeck title, header, dialogs, tray, classic fallback and Mod Centre navigation in both themes and preview languages. Maximize/restore and resize to minimum. Check the donation link.
+- On a disposable server with a backed-up test world, refresh empty inventory, import a trusted local .pak, refresh, disable, enable, remove and restore via the matching transfer manifest. Verify hashes, that originals in the chosen download folder are unchanged, and disabled copies are outside Paks. Test duplicate names, stale selections, unsupported files and cancellation. With server/game/SteamCMD running, file-changing actions must be refused. No template or sample mod is installed automatically.
+- Try Easy Mode's optional mod step, open the page, skip with Next and verify no changes just from navigation. Existing sync and export should still work. Check Classic fallback scrolls to the older synchronization controls.
+- Run all 17 suites via Run-Beta-Tests.bat with ICARUS, server and SteamCMD closed. Test the old updater with an appropriately staged official release; preserve the legacy asset filename, endpoint, SHA-256 checks and rollback. Do not publish on failures.
+- Retake screenshots after Windows verification. The supplied website and GitHub overlay are candidates; existing screenshot assets are historical until replaced.
+
 # v0.9.0.24 Intelligent Assistance — additional release gate
 
 - Check the full mode-switch label at normal, maximized and minimum window sizes in both themes. Confirm mode changes do not modify server settings.

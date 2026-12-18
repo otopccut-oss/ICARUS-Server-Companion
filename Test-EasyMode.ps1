@@ -20,8 +20,8 @@ try{
     Set-Content -LiteralPath $file -Value '{"Mode":"easy"}'
     Expect ((Read-CompanionMode $file) -ceq 'Advanced') 'Noncanonical preference rejected'
     $steps=@(Get-EasySetupSteps)
-    Expect ($steps.Count -eq 7) 'Seven guide steps'
-    Expect (($steps.Page -join '|') -ceq 'Performance|Install|Worlds|Settings|Backups / Help|Playit|Dashboard') 'All guide destinations defined'
+    Expect ($steps.Count -eq 8) 'Eight guide steps, including optional mods'
+    Expect (($steps.Page -join '|') -ceq 'Performance|Install|Worlds|Settings|Backups / Help|Playit|Mods|Dashboard') 'All guide destinations defined'
     Expect ((Get-EasyRecommendedStep $null) -eq 1) 'Unavailable checks suggest installation review'
     $check=[pscustomobject]@{Installed=$false;Configured=$false;WorldValid=$true}
     Expect ((Get-EasyRecommendedStep $check) -eq 1) 'Missing install first'
@@ -30,7 +30,7 @@ try{
     $check.WorldValid=$true
     Expect ((Get-EasyRecommendedStep $check) -eq 3) 'Missing settings next'
     $check.Configured=$true
-    Expect ((Get-EasyRecommendedStep $check) -eq 6) 'Basic checks suggest start, not a remote-ready claim'
+    Expect ((Get-EasyRecommendedStep $check) -eq 7) 'Basic checks suggest start, not a remote-ready claim'
     Expect ((Get-EasyReadinessText $check 'SERVER STOPPED') -match 'still need verification') 'Basic checks never claim remote readiness'
     Expect ((Get-EasyReadinessText $null 'SERVER STOPPED') -match 'unavailable') 'Unknown checks explicitly labelled'
     Expect ((Get-EasyReadinessText $check 'SERVER RUNNING') -match 'real player join') 'Green still requires gameplay test'

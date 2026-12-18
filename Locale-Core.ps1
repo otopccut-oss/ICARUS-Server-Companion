@@ -15,6 +15,7 @@ function Get-CompanionLocale([string]$Code){
     return $map
 }
 function Get-CompanionText([string]$English){
+    if($English -ceq 'Mods'){$English='Mod Centre'}
     if($script:companionLocale -and $script:companionLocale.ContainsKey($English)){return [string]$script:companionLocale[$English]}
     return $English
 }
