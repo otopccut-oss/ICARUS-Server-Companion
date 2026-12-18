@@ -1,3 +1,12 @@
+# v0.9.1.1 Community & Startup Experience — release gate
+
+- Extract to a fresh folder; leave the older version available for rollback. Fully close earlier Companion (including tray). Stop the server safely and close ICARUS/SteamCMD. Run all 18 suites using Run-Beta-Tests.bat. Do not publish if any suite fails.
+- Check the new gold/turquoise emblem in header, taskbar and tray; both themes, Easy/Advanced, minimum and maximized window. Use the sidebar and Community Reddit links and verify the exact subreddit opens only when clicked. Donation and theme buttons remain intact.
+- Use a disposable, backed-up test world. Start the server in Advanced and Easy modes. Observe the panel after preflight/backup and launch, live process and local query milestones. The console stays independent. Check that hiding the panel does not stop the server; start again and confirm it appears. Verify Live log navigation while the panel is present.
+- On a disposable test instance, test no process after launch, missing/blocked query, process replacement, delayed response (>3 min), and actual local query success, with no real players relying on it. No elapsed-time-only completion. Header must stay yellow when readiness is unknown; only a verified local reply results in green. Safe stop remains available under the existing safety rules. Do not intentionally alter production server firewall or network settings to make fixtures fail.
+- Check Administration -> Check Steam builds with working internet and with network temporarily unavailable on a disposable test setup; verify diagnostic wording, known installed build retention, jobs finish/cleanup, no server files changed. Use Update server offline and verify SteamCMD reports success for app 2089300. Exercise failed update on a disposable installation; an existing executable alone must not produce a success message. Confirm paths/world backups are preserved. Steam metadata is not proof of client/mod compatibility.
+- After Windows validation, publish the candidate to main and release tag v0.9.1.1-beta, legacy ZIP filename. Test actual upgrade from v0.9.1.0 using the verified GitHub release asset. Retake screenshots of startup pending/ready and Community once verified.
+
 # v0.9.1.0 DediDeck transition — additional release gate
 
 - Keep a copy of v0.9.0.24. Extract to a new folder. Verify existing profile paths, appearance, mode, settings, backup paths and worlds remain unchanged; old and new Companion must not run simultaneously.

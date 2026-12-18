@@ -1,4 +1,4 @@
-# Isolated state/plan/LAN fixtures. No powercfg, network traffic, or real profile writes.
+﻿# Isolated state/plan/LAN fixtures. No powercfg, network traffic, or real profile writes.
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Quality-Core.ps1')
 $script:passed=0
@@ -16,6 +16,16 @@ Expect ((Get-QualityStateBrush 'SERVER RUNNING') -eq 'StatusGreen') 'Running gre
 Expect ((Get-QualityStateBrush 'SERVER STOPPED') -eq 'StatusRed') 'Stopped red'
 Expect ((Get-QualityStateBrush 'SHUTTING DOWN') -eq 'StatusYellow') 'Stopping yellow'
 Expect ((Get-QualityStateBrush 'PROCESS UP / QUERY UNKNOWN') -eq 'StatusYellow') 'Unknown yellow'
+$when=Get-Date;$server=[pscustomobject]@{Key='2:100'}
+$bound=[pscustomobject]@{Key='2:100';Install='C:\Fixture';Port=27015;Bound=$true;Ready=$false;At=$when}
+Expect (Test-CompanionReadinessSample $bound $server 'C:\Fixture' 27015 $when) 'Owned socket observation valid'
+Expect (!(Test-CompanionReadinessSample $bound $server 'C:\Fixture' 27015 $when -RequireReady)) 'Socket without discovery never means ready'
+$bound.Ready=$true
+Expect (Test-CompanionReadinessSample $bound $server 'C:\Fixture' 27015 $when -RequireReady) 'Current query response is ready'
+Expect (!(Test-CompanionReadinessSample $bound $server 'C:\Fixture' 27015 ($when.AddSeconds(46)) -RequireReady)) 'Stale sample refused'
+Expect (!(Test-CompanionReadinessSample $bound $server 'C:\Fixture' 27016 $when -RequireReady)) 'Wrong port refused'
+$server.Key='3:200'
+Expect (!(Test-CompanionReadinessSample $bound $server 'C:\Fixture' 27015 $when -RequireReady)) 'Different process cannot inherit readiness' 
 $text=@'
 Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced) *
 Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c (High performance)

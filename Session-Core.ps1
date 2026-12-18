@@ -15,7 +15,7 @@ function Get-SessionServer($Processes,[string]$Install,[datetime]$Now){
     }
     $workers=@($candidates|Where-Object{$_.ProcessName -match '^IcarusServer-Win64-(Shipping|Development|Test)$'})
     if($workers.Count -eq 1){$p=$workers[0]}elseif($workers.Count -eq 0 -and $candidates.Count -eq 1){$p=$candidates[0]}else{return $null}
-    try{$start=[datetime]$p.StartTime;$seconds=($Now.ToUniversalTime()-$start.ToUniversalTime()).TotalSeconds;if($seconds -lt 0){return $null};return [pscustomobject]@{Key=('{0}:{1}' -f $p.Id,$start.ToUniversalTime().Ticks);Start=$start;Seconds=$seconds}}catch{return $null}
+    try{$start=[datetime]$p.StartTime;$seconds=($Now.ToUniversalTime()-$start.ToUniversalTime()).TotalSeconds;if($seconds -lt 0){return $null};return [pscustomobject]@{Key=('{0}:{1}' -f $p.Id,$start.ToUniversalTime().Ticks);Start=$start;Seconds=$seconds;IsWorker=($p.ProcessName -match '^IcarusServer-Win64-(Shipping|Development|Test)$')}}catch{return $null}
 }
 function Get-SessionPlayerText($Sample,[datetime]$Now){
     if(!$Sample -or !$Sample.Complete){return 'Connection durations unavailable: player names are incomplete.'}

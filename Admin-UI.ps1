@@ -4,8 +4,8 @@ $script:intelligenceDisk=$null;$script:intelligenceHints=@();$script:intelligenc
 $script:adminJob=$null;$script:adminCpuSince=$null;$script:adminHealthAt=[datetime]::MinValue;$script:adminErrorCount=-1;$script:adminIssueCount=-1;$script:adminDisk=-1;$script:adminContext='';$script:adminLastFlags=''
 $adminTab=Tab 'Administration'
 [void](Label $adminTab 'STEAM BUILD INFORMATION / PUBLIC BRANCH' 18 12 810 30 15 $gold)
-[void](Button $adminTab 'Check Steam builds' 18 48 250 {Start-AdminCheck});[void](Button $adminTab 'Update server offline' 282 48 250 {Start-Install $false})
-$adminBuild=Field $adminTab 'Click Check Steam builds. Requires installed SteamCMD and internet.' 18 94 810;$adminBuild.Multiline=$true;$adminBuild.ReadOnly=$true;$adminBuild.Height=125;$adminBuild.ScrollBars='Vertical'
+[void](Button $adminTab 'Check Steam builds' 18 48 250 {Start-AdminCheck});[void](Button $adminTab 'Update server offline' 282 48 250 {$previous=$script:worker;Start-Install $false;if($script:worker -and ![object]::ReferenceEquals($previous,$script:worker)){$tabs.SelectedTab=$setup}})
+$adminBuild=Field $adminTab 'Check Steam builds to compare installed and public server metadata. If unavailable, use Update server offline.' 18 94 810;$adminBuild.Multiline=$true;$adminBuild.ReadOnly=$true;$adminBuild.Height=125;$adminBuild.ScrollBars='Vertical'
 [void](Label $adminTab 'ADVANCED SESSION POLICY / OFFLINE ONLY' 18 240 810 30 15 $gold)
 [void](Label $adminTab 'No one joins: seconds (-1 = disabled)' 18 278 430 27);$adminJoin=Field $adminTab '-1' 465 278 160
 [void](Label $adminTab 'After last player leaves: seconds (-1 = disabled)' 18 314 430 27);$adminEmpty=Field $adminTab '-1' 465 314 160
@@ -20,12 +20,12 @@ $adminHealth=Field $adminTab 'Waiting for telemetry.' 18 680 810;$adminHealth.Mu
 $adminTab.AutoScrollMinSize=New-Object Drawing.Size(842,910)
 $communityTab=Tab 'Community'
 [void](Label $communityTab 'COMMUNITY & FEEDBACK / BETA' 18 12 810 30 15 $gold)
-[void](Label $communityTab 'Independent, unofficial community project. All features are free. Public Beta v0.9.1.0 - feedback welcome.' 18 52 810 60 11)
+[void](Label $communityTab 'Independent, unofficial community project. All features are free. Public Beta v0.9.1.1 - feedback welcome.' 18 52 810 60 11)
 [void](Button $communityTab 'Prepare bug report' 18 124 250 {Make-CommunityReport});[void](Button $communityTab 'Prepare feature suggestion' 282 124 250 {$communityReport.Text="Feature suggestion`r`nWhat would you like to do?`r`nWhat is difficult today?`r`nWhat would improve it?"})
 $communityReport=Field $communityTab 'Prepare a report or suggestion, then edit and review it before sharing.' 18 174 810;$communityReport.Multiline=$true;$communityReport.Height=260;$communityReport.ScrollBars='Vertical'
-[void](Button $communityTab 'Copy reviewed text' 18 450 250 {if($communityReport.Text){[Windows.Forms.Clipboard]::SetText($communityReport.Text);Msg 'Copied to clipboard. Nothing submitted.'}});[void](Button $communityTab 'Official ICARUS wiki' 282 450 250 {Start-Process 'https://github.com/RocketWerkz/IcarusDedicatedServer/wiki'})
+[void](Button $communityTab 'Copy reviewed text' 18 450 250 {if($communityReport.Text){[Windows.Forms.Clipboard]::SetText($communityReport.Text);Msg 'Copied to clipboard. Nothing submitted.'}});[void](Button $communityTab 'Official ICARUS wiki' 282 450 250 {Start-Process 'https://github.com/RocketWerkz/IcarusDedicatedServer/wiki'});[void](Button $communityTab 'Join r/DediDeck' 546 450 250 {Start-Process 'https://www.reddit.com/r/DediDeck/'})
 [void](Button $communityTab 'GitHub project' 18 506 250 {Start-Process 'https://github.com/otopccut-oss/ICARUS-Server-Companion'});[void](Button $communityTab 'Report bugs / suggest features' 282 506 250 {Start-Process 'https://github.com/otopccut-oss/ICARUS-Server-Companion/issues'});[void](Button $communityTab 'Community discussions' 546 506 250 {Start-Process 'https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions'})
-[void](Label $communityTab 'Review your report before sharing it. Links open GitHub in your browser; nothing is submitted automatically. No donations required, no advertisements, no subscriptions.' 18 560 810 80 11 $muted)
+[void](Label $communityTab 'Review your report before sharing it. Links open your browser; nothing is submitted automatically. No donations required, no advertisements, no subscriptions.' 18 560 810 80 11 $muted)
 $communityTab.AutoScrollMinSize=New-Object Drawing.Size(842,660)
 function Read-AdminUI {
     $cfg=Get-Settings $script:config
@@ -63,7 +63,7 @@ function Validate-AdminUI {
 function Start-AdminCheck {
     Assert-Idle
     if(Get-Process steamcmd -ErrorAction SilentlyContinue){throw 'Close other SteamCMD processes first.'}
-    $exe=Join-Path $script:steam 'steamcmd.exe';if(!(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Install SteamCMD using Install first.'}
+    $exe=Join-Path $script:steam 'steamcmd.exe';if(!(Test-Path -LiteralPath $exe -PathType Leaf)){$adminBuild.Text='SteamCMD not found at the applied path. Open Install, apply the correct SteamCMD folder or use Install / Update to download it.';return}
     if(!(Ask 'Contact Steam anonymously to refresh public build metadata? SteamCMD may update itself, but this does not download ICARUS or change server files.')){return}
     Assert-Idle
     if(Get-Process steamcmd -ErrorAction SilentlyContinue){throw 'Another SteamCMD process started. Retry after it exits.'}
@@ -73,23 +73,36 @@ function Start-AdminCheck {
         param($root,$exe,$install,$clientRoot)
         $ErrorActionPreference='Stop';. (Join-Path $root 'Admin-Core.ps1')
         $tmp=Join-Path ([IO.Path]::GetTempPath()) ('IcarusBuild_'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $tmp|Out-Null
-        $process=$null
+        $process=$null;$installed=$null;$client=$null;$public=$null;$why=''
         try{
+            try{$installed=Get-InstalledBuild $install '2089300'}catch{}
+            try{$client=Get-InstalledBuild $clientRoot '1149460'}catch{}
             $stdout=Join-Path $tmp 'out.txt';$stderr=Join-Path $tmp 'err.txt'
             $process=Start-Process -FilePath $exe -ArgumentList '+login anonymous +app_info_update 1 +app_info_print 2089300 +quit' -WorkingDirectory (Split-Path -Parent $exe) -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
-            if(!$process.WaitForExit(120000)){try{$process.Kill();[void]$process.WaitForExit(5000)}catch{};throw 'Steam metadata check timed out.'}
-            if($process.ExitCode -ne 0){throw 'SteamCMD metadata request failed.'}
-            $raw=[IO.File]::ReadAllText($stdout);$public=Get-PublicBuild $raw
-            $client=$null;try{$client=Get-InstalledBuild $clientRoot '1149460'}catch{}
-            [pscustomobject]@{Installed=(Get-InstalledBuild $install '2089300');Public=$public;Client=$client}
-        }finally{if($process){$process.Dispose()};Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue}
+            $timeout=!$process.WaitForExit(120000)
+            if($timeout){try{$process.Kill();[void]$process.WaitForExit(5000)}catch{}}
+            $raw='';$err=''
+            if((Test-Path -LiteralPath $stdout -PathType Leaf) -and (Get-Item -LiteralPath $stdout).Length -le 8MB){$raw=[IO.File]::ReadAllText($stdout)}
+            if((Test-Path -LiteralPath $stderr -PathType Leaf) -and (Get-Item -LiteralPath $stderr).Length -le 1MB){$err=[IO.File]::ReadAllText($stderr)}
+            $exitCode=if(!$timeout){$process.ExitCode}else{-1}
+            if(!$timeout -and $exitCode -eq 0){$public=Get-PublicBuild $raw}
+            if(!$public){$why=Get-SteamMetadataDiagnostic $raw $err $exitCode $timeout}
+        }catch{$why='Could not start or read SteamCMD metadata. Verify the applied SteamCMD path and folder access; retry.'}
+        finally{if($process){$process.Dispose()};Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue}
+        [pscustomobject]@{Installed=$installed;Public=$public;Client=$client;Diagnostic=$why}
     }
     $adminBuild.Text='Checking Steam metadata in background. Server start and offline maintenance are paused until completion.'
 }
 function Update-Admin([bool]$Running,[bool]$Valid,[double]$Cpu,[double]$Memory,[datetime]$Now){
     if($script:adminJob -and $script:adminJob.State -in @('Completed','Failed','Stopped')){
         $job=$script:adminJob;$script:adminJob=$null
-        try{$r=Receive-Job $job -ErrorAction Stop;if(!$r -or $job.State -ne 'Completed'){throw 'No build result.'};if($script:adminBuildContext -ne ($script:install+'|'+$script:steam)){throw 'Installation paths changed; check again.'};$i=if($r.Installed){$r.Installed}else{'Unknown'};$p=if($r.Public){$r.Public}else{'Unknown'};$c=if($r.Client){$r.Client}else{'Unknown'};$adminBuild.Text="Installed server: $i`r`nPublic server: $p`r`n$(Get-BuildStatus $r.Installed $r.Public)`r`nInstalled client: $c (different Steam app; IDs are not comparable).`r`nMetadata only; does not verify binary or mod compatibility.";Log 'Steam build metadata check completed.'}catch{$adminBuild.Text='Build check unavailable. Retry or use Install / Update offline.';Log 'Steam build metadata check failed.'}finally{Remove-Job $job -Force -ErrorAction SilentlyContinue}
+        try{
+            $r=Receive-Job $job -ErrorAction Stop
+            if(!$r -or $job.State -ne 'Completed'){throw 'No build result.'}
+            if($script:adminBuildContext -ne ($script:install+'|'+$script:steam)){$adminBuild.Text='Installation paths changed while checking. Apply paths and check again.'}
+            else{$adminBuild.Text=Get-SteamBuildSummary $r;Log $(if($r.Public){'Steam public server build metadata received.'}else{'Steam public build unknown: '+$r.Diagnostic})}
+        }catch{$adminBuild.Text='Steam metadata worker did not complete. Retry or use Update server offline. No server update was performed.';Log 'Steam metadata worker did not complete.'}
+        finally{Remove-Job $job -Force -ErrorAction SilentlyContinue}
     }
     $context=$script:install+'|'+$script:data
     if($context -ne $script:adminContext){$script:adminContext=$context;$script:intelligenceDisk=$null;$script:intelligenceHints=@();$script:intelligenceAt=[datetime]::MinValue;$script:adminCpuSince=$null;$script:adminHealthAt=[datetime]::MinValue;$script:adminIssueCount=-1;$script:adminErrorCount=-1;$script:adminDisk=-1;Read-AdminUI}

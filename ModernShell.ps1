@@ -16,7 +16,7 @@ $script:modernApp=New-Object System.Windows.Application
 $script:modernApp.ShutdownMode=[System.Windows.ShutdownMode]::OnMainWindowClose
 $reader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ModernShell.xaml'))
 try{$script:modernWindow=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
-foreach($id in @('BrandIcon','ThemeToggle','HeaderSupport','TutorialButton','Navigation','PageTitle','PageSubtitle','StateDot','HeaderState','DashboardView','AdvancedView','NativeHost','CpuValue','MemValue','RamValue','CpuLine','RamLine','GuardianValue','AgentValue','BackupValue','SaveValue','StartServer','StopServer','BackupServer','LogServer','InviteServer','TrayServer','SetupServer','FolderServer','ActivityView','ReadinessValue','ReadinessOpen')){
+foreach($id in @('BrandIcon','ThemeToggle','HeaderSupport','TutorialButton','Navigation','PageTitle','PageSubtitle','StateDot','HeaderState','DashboardView','AdvancedView','NativeHost','CpuValue','MemValue','RamValue','CpuLine','RamLine','GuardianValue','AgentValue','BackupValue','SaveValue','StartServer','StopServer','BackupServer','LogServer','InviteServer','TrayServer','SetupServer','FolderServer','ActivityView','ReadinessValue','ReadinessOpen','StartupPanel','StartupTitle','StartupGauge','StartupDetail','StartupBody','StartupDismiss','StartupLog','RedditCommunity')){
     $node=$script:modernWindow.FindName($id)
     if($null -eq $node){throw "Missing WPF control: $id"}
     $script:modernNodes[$id]=$node
@@ -25,7 +25,8 @@ $script:modernWindow.Width=[Math]::Min($script:modernWindow.Width,[System.Window
 $script:modernWindow.Height=[Math]::Min($script:modernWindow.Height,[System.Windows.SystemParameters]::WorkArea.Height)
 try{
     $uri=[Uri](Join-Path $PSScriptRoot 'Companion.ico')
-    $img=[Windows.Media.Imaging.BitmapFrame]::Create($uri,[Windows.Media.Imaging.BitmapCreateOptions]::None,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad);$img.Freeze()
+    $decoder=[Windows.Media.Imaging.BitmapDecoder]::Create($uri,[Windows.Media.Imaging.BitmapCreateOptions]::None,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+    $img=$decoder.Frames|Sort-Object PixelWidth -Descending|Select-Object -First 1;$img.Freeze()
     $script:modernWindow.Icon=$img;$script:modernNodes.BrandIcon.Source=$img
 }catch{}
 # Optional native title-bar dark mode. The WPF content does not depend on DWM.
@@ -204,6 +205,16 @@ function Get-ModernGraphGeometry($Samples){
     }finally{$ctx.Close()}
     $geo.Freeze();return $geo
 }
+function Update-StartupPanel {
+    if(!$script:modernWindow){return}
+    $n=$script:modernNodes;$state=$script:startupMilestones
+    if(!$state -or $state.Dismissed -or $state.State -eq 'Cancelled' -or ($state.State -eq 'Ready' -and ((Get-Date)-$state.Changed).TotalSeconds -gt 12)){$n.StartupPanel.Visibility='Collapsed';return}
+    $view=Get-StartupMilestoneText $state (Get-Date)
+    $n.StartupPanel.Visibility='Visible';$n.StartupTitle.Text=$view.Title;$n.StartupBody.Text=$view.Body;$n.StartupDetail.Text=$view.Detail;$n.StartupGauge.Value=$view.Stage
+    $brush=switch($view.State){'Ready'{'StatusGreen'} 'Exited'{'StatusRed'} 'Unconfirmed'{'StatusYellow'} default{'AccentBrush'}}
+    $n.StartupGauge.SetResourceReference([Windows.Controls.Control]::ForegroundProperty,$brush)
+    $n.StartupTitle.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty,$brush)
+}
 function Update-ModernDashboard {
     if(!$script:modernWindow){return}
     if($tabs.SelectedTab -and $tabs.SelectedTab.Text -cne $script:modernPage){Show-ModernPage $tabs.SelectedTab}
@@ -230,6 +241,7 @@ function Update-ModernDashboard {
     Sync-NativePages
     Update-EasyDashboard
     try{Update-IntelligenceDashboard $ratio}catch{Log 'Server health advice temporarily unavailable.'}
+    Update-StartupPanel
     Sync-ModernActivity
 }
 function Sync-ModernActivity {
@@ -254,6 +266,9 @@ $script:modernNodes.HeaderSupport.Add_Click({param($sender,$eventArgs)
     if(!$sender.IsEnabled -or !(Test-ModernSupportUrl $script:supportUrl)){return}
     try{Start-Process -FilePath $script:supportUrl}catch{Msg ('Could not open Ko-fi: '+$_.Exception.Message)}
 })
+$script:modernNodes.StartupDismiss.Add_Click({if($script:startupMilestones){$script:startupMilestones.Dismissed=$true};Update-StartupPanel})
+$script:modernNodes.StartupLog.Add_Click({try{$tabs.SelectedTab=$logTab;Show-ModernPage $logTab;Refresh-DashboardLog -Force}catch{Msg $_.Exception.Message}})
+$script:modernNodes.RedditCommunity.Add_Click({try{Start-Process -FilePath 'https://www.reddit.com/r/DediDeck/'}catch{Msg 'Could not open Reddit in your browser.'}})
 $tabs.Add_SelectedIndexChanged({try{Show-ModernPage $tabs.SelectedTab}catch{Log ('Navigation: '+$_.Exception.Message)}})
 # Keep help independent of the backend and let the original shell run if optional help fails.
 try{

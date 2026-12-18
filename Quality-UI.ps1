@@ -137,7 +137,7 @@ function Update-QualityReadiness($Server,[datetime]$Now){
         elseif(($Now-$script:qualityReadyStarted).TotalSeconds -gt 20){Stop-QualityReadyJob;$script:qualityReadySample=$null}
     }
     if(!$script:qualityReadyJob -and $Now -ge $script:qualityReadyDue){$script:qualityReadyDue=$Now.AddSeconds(20);$script:qualityReadyStarted=$Now;try{$script:qualityReadyJob=Start-Job -ArgumentList $PSScriptRoot,$script:install,$script:savedPorts[1] -ScriptBlock {param($root,$install,$port)$ErrorActionPreference='Stop';foreach($file in @('Core.ps1','Automation-Core.ps1','Session-Core.ps1','Quality-Core.ps1')){. (Join-Path $root $file)};Get-CompanionLocalReadiness $install $port}}catch{$script:qualityReadySample=$null}}
-    return ([bool]$script:qualityReadySample -and ($Now-[datetime]$script:qualityReadySample.At).TotalSeconds -ge -5 -and ($Now-[datetime]$script:qualityReadySample.At).TotalSeconds -le 45)
+    return (Test-CompanionReadinessSample $script:qualityReadySample $Server $script:install $script:savedPorts[1] $Now -RequireReady)
 }
 function Initialize-QualityUI {
     if(Test-Path -LiteralPath $script:qualityLanFile){try{$script:qualityLanBaseline=@(Get-Content -LiteralPath $script:qualityLanFile -Raw|ConvertFrom-Json)}catch{$script:qualityLanBaseline=@()}}

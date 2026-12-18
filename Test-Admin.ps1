@@ -18,6 +18,36 @@ $sample=@'
 }
 '@
 Expect ((Get-PublicBuild $sample) -eq '12345') 'Public branch selected, not experimental'
+$nested=@'
+Steam Console Client
+"2089300"
+{
+  "common" { "name" "ICARUS Dedicated Server" "description" "braces { } inside text" }
+  "depots"
+  {
+    "2089301" { "manifests" { "public" { "gid" "9999" } } }
+    "branches"
+    {
+      "experimental" { "buildid" "99999" "nested" { "buildid" "666" } }
+      "public" { "buildid" "123456" "meta" { "buildid" "000" } }
+    }
+  }
+}
+Steam>quit
+'@
+Expect ((Get-PublicBuild $nested) -eq '123456') 'Nested depot and branch scopes parsed'
+Expect (!(Get-PublicBuild ($nested.Replace('"2089300"','"1149460"')))) 'Wrong app rejected'
+Expect (!(Get-PublicBuild ($nested.Replace('"buildid" "123456"','"buildid" "123456" "buildid" "999"')))) 'Duplicate public build ID rejected'
+Expect (!(Get-PublicBuild ($nested.Substring(0,$nested.LastIndexOf('}'))))) 'Incomplete root metadata rejected'
+Expect ((Get-SteamMetadataDiagnostic '' '' 0 $true) -match '120 seconds') 'Timeout diagnostic'
+Expect ((Get-SteamMetadataDiagnostic 'FAILED to connect' '' 1 $false) -match 'connectivity') 'Network diagnostic'
+Expect ((Get-SteamMetadataDiagnostic 'Login failed' '' 1 $false) -match 'anonymous login') 'Login diagnostic'
+Expect ((Get-SteamMetadataDiagnostic '' '' 7 $false) -match 'code 7') 'Exit code diagnostic'
+Expect ((Get-SteamBuildSummary ([pscustomobject]@{Installed='123';Public=$null;Client=$null;Diagnostic='Steam unavailable.'})) -match 'Installed server: 123') 'Local installed build retained if remote check fails'
+Expect (Test-SteamInstallSuccessLine "Success! App '2089300' fully installed.") 'Steam success for dedicated server'
+Expect (Test-SteamInstallSuccessLine "Success! App '2089300' already up to date.") 'Steam up-to-date success'
+Expect (!(Test-SteamInstallSuccessLine "Success! App '1149460' fully installed.")) 'Wrong app success does not confirm server'
+Expect (!(Test-SteamInstallSuccessLine "ERROR! Failed to install app '2089300'")) 'Failure is not success' 
 Expect (!(Get-PublicBuild '"branches" { "experimental" { "buildid" "888" } }')) 'Missing public metadata is unknown'
 Expect ((Get-BuildStatus '12345' '12345') -like 'Matches*') 'Equal public and installed IDs'
 Expect ((Get-BuildStatus '12345' '12346') -like 'Different*') 'Different IDs reported without assuming update direction'

@@ -1,4 +1,4 @@
-# Local-only helpers. No GUI, no power changes unless invoked by explicit UI action.
+﻿# Local-only helpers. No GUI, no power changes unless invoked by explicit UI action.
 function Get-QualityServerState([bool]$Running,[bool]$Verified,[bool]$Starting,[bool]$Stopping,[bool]$Installing,[bool]$Recovery,[bool]$Ready){
     if($Stopping -and $Running){return 'SHUTTING DOWN'}
     if($Installing){return 'INSTALLING / UPDATING'}
@@ -78,6 +78,12 @@ function Compare-CompanionLanSnapshot($Baseline,$Current){
         }
     }
 }
+function Test-CompanionReadinessSample($Sample,$Server,[string]$Install,[int]$Port,[datetime]$Now,[switch]$RequireReady){
+    if(!$Sample -or !$Server -or $Sample.Key -ne $Server.Key -or $Sample.Port -ne $Port -or $Sample.Install -ne $Install -or $Sample.Bound -ne $true){return $false}
+    try{$age=($Now-[datetime]$Sample.At).TotalSeconds}catch{return $false}
+    if($age -lt -5 -or $age -gt 45){return $false}
+    return (!$RequireReady -or $Sample.Ready -eq $true)
+}
 # Info-only discovery probe: verify socket ownership first; never query an arbitrary remote host.
 function Get-CompanionLocalReadiness([string]$Install,[int]$Port){
     $server=Get-SessionServer @(Get-ServerProcesses) $Install (Get-Date)
@@ -87,8 +93,8 @@ function Get-CompanionLocalReadiness([string]$Install,[int]$Port){
     $ep=@($endpoints|Where-Object {$_.LocalAddress -in @('0.0.0.0','127.0.0.1')}|Select-Object -First 1)
     if(!$ep.Count){if($endpoints.Count -ne 1){return $null};$ep=@($endpoints[0])}
     $address=if($ep[0].LocalAddress -eq '0.0.0.0'){'127.0.0.1'}else{$ep[0].LocalAddress}
-    $info=Invoke-AutoQuery $address $Port 'Info'
-    if(($info.Folder+' '+$info.Game) -notmatch 'icarus'){return $null}
+    $ready=$false
+    try{$info=Invoke-AutoQuery $address $Port 'Info';$ready=(($info.Folder+' '+$info.Game) -match 'icarus')}catch{}
     $check=Get-SessionServer @(Get-ServerProcesses) $Install (Get-Date)
-    if($check -and $check.Key -eq $server.Key){return [pscustomobject]@{Key=$server.Key;At=Get-Date;Port=$Port;Install=$Install}}
+    if($check -and $check.Key -eq $server.Key){return [pscustomobject]@{Key=$server.Key;At=Get-Date;Port=$Port;Install=$Install;Bound=$true;Ready=[bool]$ready}}
 }

@@ -1,3 +1,11 @@
+# v0.9.1.1 quick changes
+
+After selecting **Start server** or **Start my server**, DediDeck monitors the dedicated server in the main app. The gauge counts observed milestones (not estimated download or loading percentages). The original console remains available. If Steam discovery is not verified, open **Live log**; hiding the panel does not stop the server. Once local discovery responds, try joining via your usual address. This does not prove remote access.
+
+If the game reports a version mismatch, ask everyone to leave, return the world to lobby and safely stop the server. In **Easy Mode -> Update my server**, or **Advanced Mode -> Administration**, check Steam builds; the same page has **Update server offline**. You can update even if the public build metadata is unavailable. Confirm the backup and official SteamCMD update, inspect the result, and restart. Client and server Steam build IDs differ by app and cannot establish game protocol or mod compatibility. Update the client through Steam if needed.
+
+Use **Join r/DediDeck** to open the community in your browser, or use GitHub Issues for reproducible bugs. No browser opens automatically.
+
 > Beginner First: Choose **Can my PC handle it?** in Easy Mode. Compare server-only and playing-and-hosting ratings, choose your intended use and optionally stage a suggested player limit for a new server. Use **Set up my server** for the guide. No existing settings or power plans are changed by the recommendation.
 
 > v0.9.0.24: Open **Something is not working** in Easy Mode to see local health advice and links to connection help, backups and logs. Start using `Start-Companion.bat`. Advice never repairs or deletes files automatically.

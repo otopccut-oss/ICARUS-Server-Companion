@@ -15,13 +15,74 @@ function Get-InstalledBuild([string]$Install,[string]$AppId){
     $unique=@($found|Select-Object -Unique);if($unique.Count -eq 1){return [string]$unique[0]};return $null
 }
 function Get-PublicBuild([string]$Text){
-    # Match the public branch under the branches object, not another branch's build ID.
-    $m=[regex]::Match($Text,'(?s)"branches"\s*\{((?:[^{}]|\{[^{}]*\})*)\}')
-    if(!$m.Success){return $null}
-    $p=[regex]::Match($m.Groups[1].Value,'(?s)"public"\s*\{([^{}]*)\}')
-    if(!$p.Success){return $null}
-    $id=[regex]::Match($p.Groups[1].Value,'"buildid"\s+"([0-9]+)"')
-    if($id.Success){return $id.Groups[1].Value};return $null
+    # Steam app_info_print is VDF, not a flat regex structure. Scan quoted tokens,
+    # comments and scopes; never use another app or branch's build ID.
+    if(!$Text -or $Text.Length -gt 8MB){return $null}
+    $roots=[regex]::Matches($Text,'(?m)^\s*"2089300"\s*\{')
+    if($roots.Count -ne 1){return $null}
+    $pos=$roots[0].Index+$roots[0].Length
+    $token=[regex]::new('\G(?:\s+|//[^\r\n]*|(?<quoted>"(?:\\.|[^"\\])*")|(?<brace>[{}]))')
+    $scopes=New-Object 'System.Collections.Generic.List[string]'
+    $pending=$null;$build=$null;$depots=0;$branches=0;$public=0;$ids=0;$count=0
+    while($pos -lt $Text.Length){
+        $m=$token.Match($Text,$pos)
+        $count++
+        if(!$m.Success -or $m.Length -eq 0 -or $count -gt 500000){return $null}
+        $pos+=$m.Length
+        if($m.Groups['quoted'].Success){
+            $v=$m.Value.Substring(1,$m.Length-2)
+            if($null -eq $pending){$pending=$v}
+            else{
+                if($scopes.Count -eq 3 -and ($scopes -join '/') -ceq 'depots/branches/public' -and $pending -ieq 'buildid'){
+                    $ids++
+                    if($v -match '^[0-9]+$'){$build=$v}
+                }
+                $pending=$null
+            }
+        }elseif($m.Groups['brace'].Success){
+            if($m.Value -eq '{'){
+                if($null -eq $pending -or $scopes.Count -ge 64){return $null}
+                $scopes.Add($pending.ToLowerInvariant());$pending=$null
+                switch($scopes -join '/'){
+                    'depots'{if($scopes.Count -eq 1){$depots++}}
+                    'depots/branches'{if($scopes.Count -eq 2){$branches++}}
+                    'depots/branches/public'{if($scopes.Count -eq 3){$public++}}
+                }
+            }else{
+                if($null -ne $pending){return $null}
+                if($scopes.Count -eq 0){
+                    if($depots -eq 1 -and $branches -eq 1 -and $public -eq 1 -and $ids -eq 1 -and $build){return $build}
+                    return $null
+                }
+                $scopes.RemoveAt($scopes.Count-1)
+            }
+        }
+    }
+    return $null
+}
+function Get-SteamMetadataDiagnostic([string]$Output,[string]$Errors,[int]$ExitCode,[bool]$TimedOut){
+    # Return sanitized categories rather than arbitrary Steam output/private paths.
+    if($TimedOut){return 'SteamCMD did not finish within 120 seconds. Check your internet connection; retry after SteamCMD finishes updating.'}
+    $combined=$Output+"`n"+$Errors
+    if($combined -match '(?i)(no connection|not connected|connection (?:failed|timed out)|failed to connect|network is unreachable|timeout|timed out|no network)'){return 'Steam connectivity failed or timed out. Check internet access and retry.'}
+    if($combined -match '(?i)(login failure|login failed|failed to log (?:in|on)|invalid password|account logon denied|failed to login|not logged (?:in|on))'){return 'Steam anonymous login failed. Retry when Steam is available.'}
+    if($combined -match '(?i)(unknown command.*app_info_|unrecognized command.*app_info_)'){return 'SteamCMD did not recognize the metadata command. Update SteamCMD and retry.'}
+    if($ExitCode -ne 0){return "SteamCMD exited with code $ExitCode. Check connectivity and SteamCMD installation; retry."}
+    if([string]::IsNullOrWhiteSpace($Output)){return 'SteamCMD returned no app metadata. It may need to complete its own first-run update.'}
+    if($combined -match '(?i)(access denied|no subscription|no app info|app info[^\r\n]*not found)'){return 'Steam did not provide public metadata for dedicated server app 2089300.'}
+    return 'Steam responded, but the public branch build ID was missing or incomplete. Do not assume the installed server is current.'
+}
+function Test-SteamInstallSuccessLine([string]$Line){
+    # An old executable plus exit code zero is not sufficient to assert Steam installed the app.
+    return ($Line -match '(?i)^\s*Success!\s+App\s+[''"]?2089300[''"]?\s+(?:fully installed|already up to date)\b')
+}
+function Get-SteamBuildSummary($Result){
+    $i=if($Result.Installed){$Result.Installed}else{'Unknown (no complete installed manifest)'}
+    $p=if($Result.Public){$Result.Public}else{'Unknown'}
+    $c=if($Result.Client){$Result.Client}else{'Unknown'}
+    $diagnostic=if($Result.Public){Get-BuildStatus $Result.Installed $Result.Public}else{$Result.Diagnostic}
+    if(!$diagnostic){$diagnostic='Build check did not return usable metadata. Retry or update offline.'}
+    return "Installed server: $i`r`nPublic server: $p`r`n$diagnostic`r`nInstalled client: $c (different Steam app; IDs are not comparable).`r`nIf unsure, stop the server and use Update server offline; existing world backup and safety checks still apply."
 }
 function Get-BuildStatus($Installed,$Available){
     if(!$Installed -or !$Available){return 'Unknown - missing or incomplete build metadata.'}
@@ -69,5 +130,5 @@ function Get-AdminHealthFlags([bool]$Running,[double]$CpuSeconds,[double]$Memory
 }
 function New-CommunityReport([bool]$Running,[int]$Logical,[bool]$Installed,[string]$Build,[bool]$Playit,[int]$ErrorCount,[int]$IssueCount){
     if($Build -notmatch '^[0-9]+$'){$Build='Unknown'}
-    @('DediDeck Server Companion v0.9.1.0 Beta','Diagnostic summary (generated locally)',('Windows version: '+[Environment]::OSVersion.Version.ToString()),('Logical CPUs: '+$Logical),('Server executable detected: '+$Installed),('Server process detected: '+$Running),('Installed server build: '+$Build),('Playit process detected (not connectivity): '+$Playit),('Recent error-line count (-1 unknown): '+$ErrorCount),('Saved configuration issue count (-1 unknown): '+$IssueCount),'No raw logs, passwords, names, paths, IPs, or tunnel addresses are included.','Review before sharing.','', 'Describe the problem:', 'Steps to reproduce:', 'Expected result:', 'Actual result:') -join "`r`n"
+    @('DediDeck Server Companion v0.9.1.1 Beta','Diagnostic summary (generated locally)',('Windows version: '+[Environment]::OSVersion.Version.ToString()),('Logical CPUs: '+$Logical),('Server executable detected: '+$Installed),('Server process detected: '+$Running),('Installed server build: '+$Build),('Playit process detected (not connectivity): '+$Playit),('Recent error-line count (-1 unknown): '+$ErrorCount),('Saved configuration issue count (-1 unknown): '+$IssueCount),'No raw logs, passwords, names, paths, IPs, or tunnel addresses are included.','Review before sharing.','', 'Describe the problem:', 'Steps to reproduce:', 'Expected result:', 'Actual result:') -join "`r`n"
 }

@@ -1,6 +1,7 @@
 ﻿# Windows-only, isolated WPF smoke test. No real server paths, saves or profiles are read/written.
 # Run: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\Test-ModernShell.ps1
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'Startup-Core.ps1')
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 $script:passed=0
 function Expect($condition,[string]$message){if(!$condition){throw "FAIL: $message"};$script:passed++;Write-Host "PASS: $message"}
@@ -55,7 +56,7 @@ try{
         $root.Arrange([Windows.Rect]::new(0.0,0.0,$w,760.0))
         Expect ([Math]::Abs($root.ActualWidth-($w-28.0)) -lt 2.0) ("Main layout fills available width $w")
     }
-    Expect ($script:modernNodes.Count -eq 32) 'Every named WPF control resolves'
+    Expect ($script:modernNodes.Count -eq 40) 'Every named WPF control resolves'
     Expect ($script:modernNodes.StateDot.Width -eq 16 -and $script:modernNodes.StateDot.Height -eq 16) 'Larger state indicator'
     Expect ($null -ne $script:modernWindow.FindName('ScrollTop')) 'Scroll to top action present'
     $scrollStyle=$script:modernWindow.FindResource([Windows.Controls.Primitives.ScrollBar])
@@ -89,7 +90,18 @@ try{
     $headerSupport.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     Expect ($script:fixtureSupportOpens -eq 1) 'Disabled support button cannot open browser even if event is raised'
     $headerSupport.IsEnabled=$true
-    Expect ($script:fixtureAction -eq 0) 'Support does not run server actions' 
+    Expect ($script:fixtureAction -eq 0) 'Support does not run server actions'
+    $script:modernNodes.RedditCommunity.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:fixtureSupportOpens -eq 2 -and $script:fixtureSupportTarget -ceq 'https://www.reddit.com/r/DediDeck/') 'Reddit only opens the fixed community URL'
+    Expect ($script:modernNodes.StartupPanel.Visibility -eq 'Collapsed') 'Startup panel hidden until launch'
+    $script:startupMilestones=New-StartupMilestones (Get-Date) 'C:\Fixture\Server' 27015
+    Update-StartupPanel
+    Expect ($script:modernNodes.StartupPanel.Visibility -eq 'Visible' -and $script:modernNodes.StartupGauge.Value -eq 2) 'Observed startup gauge appears'
+    $script:startupMilestones.Stage=4;Update-StartupPanel
+    Expect ($script:modernNodes.StartupGauge.Value -eq 4 -and $script:modernNodes.StartupBody.Text -match 'query port') 'Gauge renders actual milestones'
+    $script:modernNodes.StartupDismiss.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Expect ($script:modernNodes.StartupPanel.Visibility -eq 'Collapsed' -and $script:startupMilestones.Dismissed -and $script:fixtureAction -eq 0) 'Hide is display-only, not shutdown'
+    $script:startupMilestones=$null
     Expect ($script:modernNav.Count -eq 15) 'All 15 navigation destinations created'
     Expect ($null -ne $script:modernNodes.TutorialButton.ToolTip) 'Tutorial button has contextual tooltip'
     Expect ([Windows.Controls.ToolTipService]::GetShowOnDisabled($script:modernNodes.StopServer)) 'Disabled stop button still has help'

@@ -1,6 +1,8 @@
 # DediDeck Server Companion
 
-**v0.9.1.0 Public Beta candidate · Windows 10/11 · Free and open source**
+![DediDeck — Less configuring. More gaming.](docs/branding/dedideck-banner.webp)
+
+**v0.9.1.1 Public Beta candidate · Windows 10/11 · Free and open source**
 
 Formerly **ICARUS Server Companion**, DediDeck is an independent, unofficial desktop companion for hosting dedicated game servers on your own PC. **ICARUS on Windows is the only currently supported game.** Built by a player with AI-assisted development after experiencing poor performance hosting multiplayer inside the game. The goal is to simplify setup, world migration, mods and troubleshooting without requiring command-line knowledge.
 
@@ -112,6 +114,13 @@ The same yellow **Buy me a coffee** button is available next to the theme select
 
 Thank you for using Companion!
 
+## What's new in v0.9.1.1 — Community & Startup Experience
+
+- **Startup milestone monitor (Easy and Advanced):** after the pre-start backup step and accepted launcher request, DediDeck shows the observed dedicated-server worker, its owned local Steam query port, and a verified ICARUS discovery response. Five observed checkpoints, not an estimated engine loading percentage. The non-modal panel works across pages and can be hidden without affecting the server. It provides elapsed time and a Live log shortcut; after three minutes of unverified readiness it explains the delay and continues monitoring. Failed or ambiguous startup never shows completion. The original server console is untouched.
+- **Steam build diagnostics:** parses the dedicated server app 2089300 public branch from nested Steam VDF metadata, retains known installed build information when the remote check fails, explains common timeout/login/network/metadata failures, and shows an actionable offline update route. SteamCMD update completion requires a successful app-specific result, not merely a pre-existing executable. Client and server build IDs are not comparable. Local Steam discovery does not guarantee remote connectivity or gameplay compatibility.
+- **Community and identity:** new theme-matched DediDeck emblem in the WPF header, application/tray icon and classic fallback; direct r/DediDeck community link in the sidebar and Community page. Browser opens only on request. Free and local-first; no additional telemetry.
+- **Upgrade compatibility:** repository, profile location, mutex, verified release asset filename convention and extraction constraints are unchanged. Existing settings and worlds remain in their current locations.
+
 ## What's new in v0.9.1.0 — DediDeck & Mod Centre Foundation
 
 - New name and updated application branding, while retaining the ICARUS engine and all prior Windows functionality. Existing installations, saved settings, backups, and world locations remain unchanged.
@@ -190,7 +199,8 @@ This is a living roadmap, not a promise of release dates. Changes will be announ
 | Planned | Full multilingual UI and community translation contributions |
 | Planned | Backup and restore centre with integrity checks and restore preview |
 | Planned | Improved troubleshooting and privacy-friendly diagnostic reports |
-| Candidate v0.9.1.0 | Local Mod Centre: inventory, trusted .pak import, enable/disable, backup-first removal and restore |
+| Candidate v0.9.1.1 | Startup milestone monitor, Steam build diagnostics, DediDeck branding and Reddit community access |
+| v0.9.1.0 | Local Mod Centre: inventory, trusted .pak import, enable/disable, backup-first removal and restore |
 | Planned v0.9.2.x | Optional online mod browsing and downloads via authorized provider APIs, subject to policy, permissions and testing |
 | Planned v0.9.3.x | Mod compatibility/dependency advice where reliable, verified rollback, and client/server version warnings |
 | Under consideration | Multiple server profiles, performance history, safe maintenance scheduling |
@@ -211,7 +221,7 @@ DediDeck Server Companion is an independent, free, open-source passion project d
 
 ## Beta testing and feedback
 
-Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Seventeen suites cover the existing Windows features plus local Mod Centre fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. All seventeen suites and the remaining manual checks must pass before publication. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
+Run `Run-Beta-Tests.bat` with ICARUS, SteamCMD and Companion closed. Eighteen suites cover the existing Windows features, local Mod Centre and startup milestone fixtures. The published v0.9.0 passed all ten Windows suites on the maintainer’s PC. The maintainer reports the v0.9.0.16 window layout works correctly on Windows. All eighteen suites and the remaining manual checks must pass before publication. See [BETA-TEST-CHECKLIST.md](BETA-TEST-CHECKLIST.md).
 
 Use [Issues](https://github.com/otopccut-oss/ICARUS-Server-Companion/issues) to report problems or suggest improvements and [Discussions](https://github.com/otopccut-oss/ICARUS-Server-Companion/discussions) for questions; see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities use private reporting per [SECURITY.md](SECURITY.md). The Community page creates an editable draft locally and never sends it automatically. Please remove passwords, IPs, world/player names, paths and private logs. 
 

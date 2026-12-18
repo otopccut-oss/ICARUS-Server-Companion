@@ -1,3 +1,12 @@
+# v0.9.1.1 Public Beta candidate — Community & Startup Experience
+
+- Add a dismissible startup monitor in the WPF shell, visible in both modes and across pages. Tracks five observed milestones including locally verified query response; no artificial percent, countdown, or automatic stop. Existing console and safety checks unchanged.
+- Stop hiding Steam build check failures behind a single unavailable message. Scope nested VDF metadata to app 2089300, depots/branches/public; identify timeout, anonymous login, network, missing metadata and exit-code failure. Preserve known local build data. Do not compare game client and dedicated server build IDs.
+- Offline Install / Update now requires SteamCMD's explicit app-specific success line in addition to a successful process exit and server executable. Show the installer outcome instead of silently treating an existing executable as success.
+- New DediDeck emblem matched to the application palette; direct opt-in subreddit links.
+- Preserve existing legacy updater package name, URL, SHA-256 validation, flat archive constraints and side-by-side settings.
+- Add startup milestone test suite and extend admin, readiness, updater and native shell fixtures. Windows/SteamCMD live verification is required before publication.
+
 # v0.9.1.0 Public Beta candidate — DediDeck & Mod Centre Foundation
 
 - Rename the application and public-facing product to DediDeck Server Companion (formerly ICARUS Server Companion). Current support remains ICARUS on Windows only.

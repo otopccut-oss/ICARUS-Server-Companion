@@ -1,3 +1,11 @@
+# v0.9.1.1 technical notes
+
+Startup-Core.ps1 is a read-only, launch-scoped milestone state machine. It observes local process identity and the existing bounded asynchronous UDP discovery check (process key, applied installation path, query port and freshness). The shipping/worker process must be new to this launch. Owned socket detection only advances the intermediate milestone, never readiness. Panel progress is the count of observed events, not an engine progress estimate. Backup completes before the launch request is shown. The existing 30-second launch/safety guard remains in place; unanswered discovery after three minutes becomes unconfirmed, not failure or success, and polling continues. The server console is not injected into or hidden. No automatic stop/download is added.
+
+Admin-Core.ps1 now scans VDF tokens with bounded length/depth/count; it only extracts app 2089300's depots/branches/public buildid, requiring a complete structure and unique target. Diagnostics classify bounded Steam output and do not paste raw content into the UI. Metadata failure retains local manifest readings when available. Installer output streams to the existing install log and requires an explicit app-specific SteamCMD success message plus exit zero and expected executable. SteamCMD wording can vary; unrecognized success is treated as unconfirmed, so inspect the log. This is not a binary or mod compatibility test. Live Windows/SteamCMD testing is required.
+
+Build packaging and updater schema remain flat and backward compatible; the emblem is distributed as the existing Companion.ico (no new PNG entries in the portable ZIP). GitHub Pages contains the new artwork and historical v0.9.1.0 screenshots.
+
 # DediDeck v0.9.1.0 transition notes
 
 Public branding is DediDeck Server Companion. The legacy process mutex, LocalAppData/IcarusServerCompanion profile and GitHub API/release endpoint are intentionally unchanged. The existing verified updater only accepts ICARUS_Server_Companion_v<version>_Public_Beta.zip; keep that bridge asset until a later tested updater migration.

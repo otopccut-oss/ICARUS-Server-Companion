@@ -1,9 +1,9 @@
-# DediDeck v0.9.1.0 candidate release instructions
+# DediDeck v0.9.1.1 candidate release instructions
 
-1. Keep the current repository name and GitHub Pages URL. The application is rebranded but the legacy updater only accepts the old repo and release naming convention. Do not rename the repository until a separately tested migration has been shipped and old website links have a replacement.
-2. Extract the portable archive to a fresh folder. Close earlier Companion including tray, ICARUS and SteamCMD and the server; run Run-Beta-Tests.bat and the manual BETA-TEST-CHECKLIST.md. Do not publish on failure. Confirm Support.json points to https://ko-fi.com/otopccut.
-3. After verification, update main using the candidate source overlay (keep existing screenshots, LICENSE, .github templates/funding). The included docs/index.html replaces the current Pages entry point; existing site configuration stays intact. Retake new screenshots and replace the historical ones only after successful testing.
-4. Create tag v0.9.1.0-beta on main, mark pre-release, and upload the exact full application file ICARUS_Server_Companion_v0.9.1.0_Public_Beta.zip, NOT the source overlay. GitHub asset SHA-256 must match the local hash. Preserve older releases.
-5. Test in-app upgrade from v0.9.0.24, close old Companion and launch the newly extracted folder. Verify settings and worlds remain unchanged. No automatic server stop/start, no forced update, no telemetry, no required donation.
-6. Update repository display description to: "DediDeck Server Companion — free, open-source dedicated game server management. ICARUS on Windows available now; more games planned." Keep both old and new branding in announcements for discoverability.
-7. Additional game support, native Linux and authorized online mod provider connections are future work. No claims of current availability. Best-effort volunteer development; no support or dates guaranteed.
+1. Keep the existing repository name and GitHub Pages URL; the verified updater requires legacy release asset names.
+2. Extract the portable ZIP into a new folder. Safely stop the server, close previous Companion including its tray icon, ICARUS and SteamCMD. Run Run-Beta-Tests.bat (18 suites) and the manual release gate in BETA-TEST-CHECKLIST.md.
+3. After Windows verification, extract the source overlay and commit its contents to main in the repository root, preserving directory paths. Existing templates, funding metadata and prior release history remain unchanged. The website and screenshots are included; screenshots are real v0.9.1.0 captures until replaced with new ones.
+4. Create the **v0.9.1.1-beta** tag targeting **main**. Title: **DediDeck v0.9.1.1 Public Beta - Community & Startup Experience**. Mark as prerelease, not draft after testing. Upload the exact portable asset **ICARUS_Server_Companion_v0.9.1.1_Public_Beta.zip**, and optionally SHA256.txt as a separate reference. Do not upload the source overlay as the application asset. Verify GitHub's asset SHA-256 matches SHA256.txt. A published nondraft release with a matching digest/name is required for in-app update discovery.
+5. Test updater from v0.9.1.0. Close the old manager from its tray before starting the new folder; it remains available for rollback. Do not change repository name, profile folder, or asset filename. No automatic server stop/start, no forced update, no additional telemetry.
+6. Development remains voluntary and best-effort. ICARUS/Windows is the only current game/platform support.
+
