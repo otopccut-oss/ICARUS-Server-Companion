@@ -153,6 +153,7 @@ function Update-Guardian([bool]$running,[bool]$installing,[datetime]$now){
         if($running -or $installing -or !$guardianCheck.Checked -or !(Test-LaunchContext)){Cancel-Recovery 'Recovery cancelled: server/settings/state changed.';return}
         $left=[Math]::Ceiling(($script:recoveryDue-$now).TotalSeconds)
         if($left -gt 0){$guardianLabel.Text="Guardian: restart in $left s (Cancel recovery to stop).";return}
+        if((Get-Command Get-DediDeckFleetTransition -ErrorAction SilentlyContinue) -and (Get-DediDeckFleetTransition 'icarus')){$guardianLabel.Text='Guardian: waiting for another workspace operation to finish.';return}
         $script:recoveryAttempts++;$script:recoveryDue=$null;$script:recovering=$true
         try{Log "Guardian recovery attempt $script:recoveryAttempts of 2; normal offline backup and startup.";Start-Server}catch{Cancel-Recovery ('Recovery failed: '+$_.Exception.Message);$guardianCheck.Checked=$false}finally{$script:recovering=$false};return
     }

@@ -1,4 +1,5 @@
-﻿# Optional read-only beginner assistance for the native WPF shell.
+﻿if(!(Get-Command Initialize-ContextTips -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'ContextTips.ps1')}
+# Optional read-only beginner assistance for the native WPF shell.
 $script:beginnerHelp = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'BeginnerHelp.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 function Get-HelpEntry($Map,[string]$Key){
     $entry=$Map.PSObject.Properties[$Key]
@@ -12,7 +13,8 @@ function Initialize-BeginnerTips {
     $data=$script:beginnerHelp
     foreach($key in $script:modernNav.Keys){Set-CompanionTip $script:modernNav[$key].Button (Get-HelpEntry $data.navigation $key)}
     foreach($item in $data.dashboard.PSObject.Properties){
-        if($script:modernNodes.ContainsKey($item.Name)){Set-CompanionTip $script:modernNodes[$item.Name] ([string]$item.Value)}
+        $element=if($script:modernNodes.ContainsKey($item.Name)){$script:modernNodes[$item.Name]}else{$script:modernWindow.FindName($item.Name)}
+        if($element){Set-CompanionTip $element ([string]$item.Value)}
     }
     # Match input controls by their original object identity, never by a password or value.
     $fieldMap=@{}
@@ -61,6 +63,7 @@ function New-BeginnerWindow {
     foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','AccentBrush','GoldBrush','ButtonBg','HoverBg','BorderBrushSoft','ScrollTrack','ScrollThumb')){
         [CompanionThemeResources]::SetBrush($dialog.Resources,$key,$script:modernWindow.Resources[$key].Color.ToString())
     }
+    Initialize-DediDeckWindowPresentation $dialog
     $dialog.Tag=[pscustomobject]@{Index=0;GoPage=''}
     $dialog.FindName('BackStep').Add_Click({param($sender,$e)$w=[Windows.Window]::GetWindow($sender);if($w.Tag.Index -gt 0){$w.Tag.Index--;Update-BeginnerStep $w}})
     $dialog.FindName('NextStep').Add_Click({param($sender,$e)$w=[Windows.Window]::GetWindow($sender);if($w.Tag.Index -ge $script:beginnerHelp.steps.Count-1){$w.DialogResult=$true}else{$w.Tag.Index++;Update-BeginnerStep $w}})

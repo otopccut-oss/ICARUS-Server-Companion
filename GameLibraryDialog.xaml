@@ -1,0 +1,142 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DediDeck | Game Library" Width="1050" Height="760" MinWidth="680" MinHeight="500"
+        Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Resources>
+    <SolidColorBrush x:Key="AppBg" Color="#0C141D"/>
+    <SolidColorBrush x:Key="CardBg" Color="#172430"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#E6EEF5"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#A7B7C7"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#56DACC"/>
+    <SolidColorBrush x:Key="GoldBrush" Color="#E1B464"/>
+    <SolidColorBrush x:Key="ActiveNav" Color="#1B424C"/>
+    <SolidColorBrush x:Key="ButtonBg" Color="#243A4A"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#375268"/>
+    <SolidColorBrush x:Key="BorderBrushSoft" Color="#263847"/>
+    <SolidColorBrush x:Key="StatusGreen" Color="#42DF83"/>
+    <SolidColorBrush x:Key="ScrollTrack" Color="#1B2C39"/>
+    <SolidColorBrush x:Key="ScrollThumb" Color="#58798B"/>
+    <Style x:Key="HelpToolTip" TargetType="ToolTip">
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Padding" Value="12"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+        <Border CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"><ContentPresenter/></Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource ButtonBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="15,11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.78"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Margin" Value="0,0,0,9"/>
+      <Setter Property="Padding" Value="13,15"/>
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Surface" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+          <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource ActiveNav}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource GoldBrush}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,18">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="Game Library" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}"/>
+        <TextBlock Text="Choose a supported game or explore upcoming integrations." TextWrapping="Wrap" Margin="0,5,0,0" Foreground="{DynamicResource MutedBrush}"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+      <Button x:Name="ResearchToggle" Content="Research candidates" Margin="10,0,0,0" ToolTip="View the user-supplied research list. These games are not verified or supported and cannot launch servers." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="View the user-supplied research list. These games are not verified or supported and cannot launch servers."/>
+      <Button x:Name="CloseWindow" Content="Close" IsCancel="True" VerticalAlignment="Center" Margin="12,0,0,0"
+              ToolTip="Close the game library and return to your current server dashboard or page." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Close the game library and return to your current server dashboard or page."/>
+      </StackPanel>
+    </Grid>
+    <Grid x:Name="CataloguePanel" Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="315"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel><TextBlock Text="Search games" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,3"/><TextBox x:Name="GameSearch" Background="{DynamicResource CardBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="9" Margin="0,0,0,5" AutomationProperties.Name="Search supported games" ToolTip="Filter games by name, genre or availability. Browsing does not change any server." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Filter games by name, genre or availability. Browsing does not change any server."/></StackPanel>
+        <TextBlock x:Name="GameCount" Grid.Row="1" Foreground="{DynamicResource MutedBrush}" Text="5 games" Margin="0,0,0,7"/>
+      <ListBox x:Name="GameList" Grid.Row="2" SelectionMode="Single" Background="{DynamicResource AppBg}" BorderThickness="0" Padding="0"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Games"
+               ToolTip="Select a game to see its current support status and features. Selection never changes server files or starts a server."
+               ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Select a game to see its current support status and features. Selection never changes server files or starts a server."/>
+      </Grid>
+      <Border x:Name="DetailsPane" Grid.Column="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="12" Padding="20,17">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,4">
+              <Border DockPanel.Dock="Left" Width="190" Height="125" CornerRadius="9" ClipToBounds="True" Margin="0,0,14,0" Background="{DynamicResource AppBg}">
+                <Image x:Name="DetailArtwork" Stretch="UniformToFill" AutomationProperties.Name="Game thumbnail"/>
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="DetailGenre" Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap"/>
+            <TextBlock x:Name="DetailName" Foreground="{DynamicResource TextBrush}" FontSize="29" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,4"/>
+            <TextBlock x:Name="DetailStatus" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            </StackPanel></DockPanel>
+            <TextBlock x:Name="ArtworkNote" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,6"/>
+            <WrapPanel Margin="0,0,0,3">
+              <Button x:Name="ChooseArtwork" Content="Choose artwork" Margin="0,0,5,0" ToolTip="Use a local PNG or JPEG you have permission to display. Stored only on this PC, not uploaded." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Use a local PNG or JPEG you have permission to display. Stored only on this PC, not uploaded."/>
+              <Button x:Name="ResetArtwork" Content="Reset artwork" Margin="5,0,5,0" ToolTip="Remove the local thumbnail override and use DediDeck’s original game-themed image." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Remove the local thumbnail override and use DediDeck’s original game-themed image."/>
+              <Button x:Name="MediaKit" Content="Official media kit" Margin="5,0,0,0" ToolTip="Open the publisher’s official media resources in your browser. Check usage permission before adding or distributing artwork." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Open the publisher’s official media resources in your browser. Check usage permission before adding or distributing artwork."/>
+            </WrapPanel>
+            <TextBlock x:Name="DetailOverview" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,18,0,16"/>
+            <TextBlock x:Name="FeatureHeading" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" Margin="0,0,0,7"/>
+            <StackPanel x:Name="FeatureList"/>
+            <Border Background="{DynamicResource AppBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,16,0,0">
+              <TextBlock x:Name="DetailNote" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <Border x:Name="ResearchPanel" Grid.Row="1" Visibility="Collapsed" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="12" Padding="16">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel>
+          <TextBlock Text="Future game research" Foreground="{DynamicResource GoldBrush}" FontSize="20" FontWeight="SemiBold"/>
+          <TextBlock Text="Candidate titles supplied by the community. Dedicated-server availability, licensing and setup must be verified before integration." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,9"/>
+        </StackPanel>
+        <TextBox x:Name="ResearchSearch" Grid.Row="1" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="10" AutomationProperties.Name="Search research game names or genres" ToolTip="Filter research candidates by game name or genre. This does not download or activate any game." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Filter research candidates by game name or genre. This does not download or activate any game."/>
+        <TextBlock x:Name="ResearchCount" Grid.Row="2" Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,5"/>
+        <ListBox x:Name="ResearchList" Grid.Row="3" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip="Unverified research titles only. Selecting a title has no server action." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Unverified research titles only. Selecting a title has no server action."/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="0,16,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="ActiveSummary" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <Button x:Name="ContinueGame" Grid.Column="1" Content="Continue with ICARUS" Background="{DynamicResource ActiveNav}" BorderBrush="{DynamicResource AccentBrush}" IsEnabled="False"
+              ToolTip="Open the selected supported game workspace. Planned and research-only games cannot be activated."
+              ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the selected supported game workspace. Planned and research-only games cannot be activated."/>
+    </Grid>
+  </Grid>
+</Window>

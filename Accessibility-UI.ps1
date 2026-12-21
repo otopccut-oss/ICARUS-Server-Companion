@@ -1,4 +1,5 @@
-﻿# WPF appearance and preview languages; custom zoom intentionally deferred.
+﻿if(!(Get-Command Initialize-ContextTips -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'ContextTips.ps1')}
+# WPF appearance and preview languages; custom zoom intentionally deferred.
 function Update-CompanionSettingsLabels {
     if($script:modernPage -ne 'Settings'){return}
     foreach($binding in $script:modernPanels['Settings'].Bindings){
@@ -32,8 +33,9 @@ function Show-CompanionAppearance([switch]$FirstLaunch){
     $reader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'AppearanceDialog.xaml'))
     try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
     $w.Owner=$script:modernWindow
-    foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','GoldBrush','ButtonBg','BorderBrushSoft','ScrollTrack','ScrollThumb','AccentBrush','HoverBg')){[CompanionThemeResources]::SetBrush($w.Resources,$key,$script:modernWindow.Resources[$key].Color.ToString())}
+    foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','GoldBrush','ButtonBg','BorderBrushSoft','ScrollTrack','ScrollThumb','AccentBrush','HoverBg','ActiveNav')){[CompanionThemeResources]::SetBrush($w.Resources,$key,$script:modernWindow.Resources[$key].Color.ToString())}
     [CompanionThemeResources]::CopyScrollStyle($script:modernWindow.Resources,$w.Resources)
+    Initialize-DediDeckWindowPresentation $w
     $codes=@('en','af','de','es','fr')
     $lang=$w.FindName('LanguageChoice');$contrast=$w.FindName('ContrastChoice')
     $lang.SelectedIndex=[array]::IndexOf($codes,$script:appearance.Language);$contrast.IsChecked=$script:appearance.HighContrast

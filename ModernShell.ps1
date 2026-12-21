@@ -1,4 +1,5 @@
-﻿# Native WPF shell. Hidden legacy controls retain their engine bindings.
+﻿if(!(Get-Command Initialize-ContextTips -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'ContextTips.ps1')}
+# Native WPF shell. Hidden legacy controls retain their engine bindings.
 # All visible management pages use native WPF controls.
 Add-Type -AssemblyName WindowsBase,PresentationCore,PresentationFramework,System.Xaml
 if([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA'){throw 'Launch Companion through the supplied STA batch file.'}
@@ -16,7 +17,7 @@ $script:modernApp=New-Object System.Windows.Application
 $script:modernApp.ShutdownMode=[System.Windows.ShutdownMode]::OnMainWindowClose
 $reader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ModernShell.xaml'))
 try{$script:modernWindow=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
-foreach($id in @('BrandIcon','ThemeToggle','HeaderSupport','TutorialButton','Navigation','PageTitle','PageSubtitle','StateDot','HeaderState','DashboardView','AdvancedView','NativeHost','CpuValue','MemValue','RamValue','CpuLine','RamLine','GuardianValue','AgentValue','BackupValue','SaveValue','StartServer','StopServer','BackupServer','LogServer','InviteServer','TrayServer','SetupServer','FolderServer','ActivityView','ReadinessValue','ReadinessOpen','StartupPanel','StartupTitle','StartupGauge','StartupDetail','StartupBody','StartupDismiss','StartupLog','RedditCommunity')){
+foreach($id in @('BrandIcon','GameLibraryButton','EasyGameLibraryButton','ThemeToggle','HeaderSupport','TutorialButton','Navigation','PageTitle','PageSubtitle','StateDot','HeaderState','DashboardView','AdvancedView','NativeHost','CpuValue','MemValue','RamValue','CpuLine','RamLine','GuardianValue','AgentValue','BackupValue','SaveValue','StartServer','StopServer','BackupServer','LogServer','InviteServer','TrayServer','SetupServer','FolderServer','ActivityView','ReadinessValue','ReadinessOpen','StartupPanel','StartupTitle','StartupGauge','StartupDetail','StartupBody','StartupDismiss','StartupLog','RedditCommunity')){
     $node=$script:modernWindow.FindName($id)
     if($null -eq $node){throw "Missing WPF control: $id"}
     $script:modernNodes[$id]=$node
@@ -29,23 +30,8 @@ try{
     $img=$decoder.Frames|Sort-Object PixelWidth -Descending|Select-Object -First 1;$img.Freeze()
     $script:modernWindow.Icon=$img;$script:modernNodes.BrandIcon.Source=$img
 }catch{}
-# Optional native title-bar dark mode. The WPF content does not depend on DWM.
-try{
-    Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class CompanionWindowChrome {
- [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
- public static void Apply(IntPtr hwnd,bool dark) {
-  int v=dark?1:0;
-  if(DwmSetWindowAttribute(hwnd,20,ref v,4)!=0) DwmSetWindowAttribute(hwnd,19,ref v,4);
- }
-}
-'@
-}catch{}
-function Set-ModernTitleBar {
-    try{$helper=New-Object Windows.Interop.WindowInteropHelper($script:modernWindow);if($helper.Handle -ne [IntPtr]::Zero){[CompanionWindowChrome]::Apply($helper.Handle,($script:dashTheme -eq 'Dark'))}}catch{}
-}
+# Shared native theme handling for the main window and our modal windows.
+function Set-ModernTitleBar {Set-DediDeckWindowChrome $script:modernWindow}
 # Write native WPF brushes inside CLR code. ResourceDictionary accepts object values;
 # assigning a PowerShell-wrapped brush through its indexer can invalidate a DynamicResource.
 # Resolve compiler references from the actual WPF assemblies loaded on this machine.
@@ -86,6 +72,7 @@ function Set-ModernTheme([string]$Theme){
     foreach($key in $colors.Keys){[CompanionThemeResources]::SetBrush($script:modernWindow.Resources,[string]$key,[string]$colors[$key])}
     $script:modernNodes.ThemeToggle.Content=if($Theme -eq 'Dark'){Get-CompanionText 'Light theme'}else{Get-CompanionText 'Dark theme'}
     Set-ModernTitleBar
+    if(Get-Command Sync-DediDeckFleetTheme -ErrorAction SilentlyContinue){try{Sync-DediDeckFleetTheme}catch{Log ('Fleet theme refresh: '+$_.Exception.Message)}}
     if($script:beginnerHelp){try{Initialize-BeginnerTips}catch{Log ('Help refresh: '+$_.Exception.Message)}}
 }
 # Compile typed view adapter using framework assemblies already present on Windows.
@@ -144,7 +131,7 @@ $icons=@{
     'Events'='M 5,17 H 19 L 17,14 V 9 A 5,5 0 0 0 7,9 V 14 Z M 10,20 Q 12,23 14,20'
 }
 $script:modernDescriptions=@{
-    'Dashboard'='Live overview / server telemetry';'Install'='Server binaries, data paths and SteamCMD';'Worlds'='Compare, migrate and protect your prospects';'Settings'='Server name, passwords and session configuration';'Network'='Local access, ports and firewall assistance';'Diagnostics'='Read-only connectivity checks';'Playit'='Optional discovery tunnel';'Mods'='Mod Centre / local installation, activation and synchronization';'Performance'='Hardware readiness, CPU allocation, monitoring and Guardian';'Backups / Help'='Verified offline backups and recovery';'Live log'='Bounded read-only server log';'Events'='Recent Companion notifications';'Automation'='Session uptime, optional player monitoring, offline backups and reminders';'Administration'='Steam builds, advanced session policy and health advisories';'Community'='Private diagnostic summaries and feedback drafts'
+    'Dashboard'='Live overview / server telemetry';'Install'='Server binaries, data paths and SteamCMD';'Worlds'='Compare, migrate and protect your prospects';'Settings'='Server name, passwords and session configuration';'Network'='Local access, ports and firewall assistance';'Diagnostics'='Read-only connectivity checks';'Playit'='Optional discovery tunnel';'Mods'='Mod Centre / install, enable and copy mods';'Performance'='Hardware readiness, CPU allocation, monitoring and Guardian';'Backups / Help'='Verified offline backups and recovery';'Live log'='Bounded read-only server log';'Events'='Recent Companion notifications';'Automation'='Session uptime, optional player monitoring, offline backups and reminders';'Administration'='Steam builds, advanced session policy and health advisories';'Community'='Private diagnostic summaries and feedback drafts'
 }
 function New-ModernNav([string]$Caption,$Page){
     $b=New-Object Windows.Controls.Button;$b.Style=$script:modernWindow.FindResource('NavButton');$b.Tag=$Page;$b.ToolTip=$Caption
@@ -242,6 +229,7 @@ function Update-ModernDashboard {
     Update-EasyDashboard
     try{Update-IntelligenceDashboard $ratio}catch{Log 'Server health advice temporarily unavailable.'}
     Update-StartupPanel
+    if(Get-Command Update-DediDeckFleetSummary -ErrorAction SilentlyContinue){try{Update-DediDeckFleetSummary}catch{}}
     Sync-ModernActivity
 }
 function Sync-ModernActivity {
@@ -270,6 +258,18 @@ $script:modernNodes.StartupDismiss.Add_Click({if($script:startupMilestones){$scr
 $script:modernNodes.StartupLog.Add_Click({try{$tabs.SelectedTab=$logTab;Show-ModernPage $logTab;Refresh-DashboardLog -Force}catch{Msg $_.Exception.Message}})
 $script:modernNodes.RedditCommunity.Add_Click({try{Start-Process -FilePath 'https://www.reddit.com/r/DediDeck/'}catch{Msg 'Could not open Reddit in your browser.'}})
 $tabs.Add_SelectedIndexChanged({try{Show-ModernPage $tabs.SelectedTab}catch{Log ('Navigation: '+$_.Exception.Message)}})
+# The catalogue is a read-only modal; opening or selecting a preview does not call any server action.
+try{
+    . (Join-Path $PSScriptRoot 'GameLibrary-UI.ps1')
+    . (Join-Path $PSScriptRoot 'Valheim-UI.ps1')
+    . (Join-Path $PSScriptRoot 'Windrose-UI.ps1')
+    . (Join-Path $PSScriptRoot 'Minecraft-UI.ps1')
+    . (Join-Path $PSScriptRoot 'Bedrock-UI.ps1')
+    . (Join-Path $PSScriptRoot 'Fleet-UI.ps1')
+    foreach($id in @('GameLibraryButton','EasyGameLibraryButton')){
+        $script:modernNodes[$id].Add_Click({try{Show-GameLibrary}catch{Msg ('Game library unavailable: '+$_.Exception.Message)}})
+    }
+}catch{foreach($id in @('GameLibraryButton','EasyGameLibraryButton')){$script:modernNodes[$id].IsEnabled=$false};Log ('Game library unavailable: '+$_.Exception.Message)}
 # Keep help independent of the backend and let the original shell run if optional help fails.
 try{
     . (Join-Path $PSScriptRoot 'BeginnerHelp.ps1')
@@ -283,7 +283,7 @@ Set-CompanionMode $script:companionMode
 Apply-CompanionAppearance
 $scrollTop=$script:modernWindow.FindName('ScrollTop')
 $scrollTop.Add_Click({if($script:modernPage -eq 'Dashboard'){if($script:companionMode -ceq 'Easy'){$script:easyNodes.EasyView.ScrollToTop()}else{$script:modernNodes.DashboardView.ScrollToTop()}}else{$script:modernNodes.AdvancedView.ScrollToTop()}})
-$script:modernWindow.Add_SourceInitialized({Set-ModernTitleBar})
+Register-DediDeckWindowChrome $script:modernWindow
 $script:modernWindow.Add_ContentRendered({
     if($script:modernReady){return};$script:modernReady=$true
     if(!$script:appearance.Chosen -and $script:appearancePath){try{Show-CompanionAppearance -FirstLaunch}catch{Log ('Appearance chooser: '+$_.Exception.Message)}}
@@ -304,15 +304,16 @@ $script:modernWindow.Add_Closed({$script:nativeRefreshTimer.Stop()})
 $script:nativeRefreshTimer.Start()
 
 # Themed modal notice/confirmation. If initialization fails, callers use the standard WPF dialog.
-function Show-NativeDialog([string]$Message,[bool]$Confirm=$false,[string]$Heading='', [string]$AcceptLabel='Yes, continue', [string]$CancelLabel='No, cancel'){
+function Show-NativeDialog([string]$Message,[bool]$Confirm=$false,[string]$Heading='', [string]$AcceptLabel='Yes, continue', [string]$CancelLabel='No, cancel',$Owner=$script:modernWindow){
     $dialogReader=[System.Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ModernDialog.xaml'))
     try{$dialog=[Windows.Markup.XamlReader]::Load($dialogReader)}finally{$dialogReader.Dispose()}
-    $dialog.Owner=$script:modernWindow
-    [CompanionThemeResources]::CopyScrollStyle($script:modernWindow.Resources,$dialog.Resources)
+    $dialog.Owner=$Owner
+    [CompanionThemeResources]::CopyScrollStyle($Owner.Resources,$dialog.Resources)
     foreach($key in @('AppBg','CardBg','TextBrush','MutedBrush','AccentBrush','GoldBrush','ButtonBg','HoverBg','BorderBrushSoft','ScrollTrack','ScrollThumb')){
-        $hex=$script:modernWindow.Resources[$key].Color.ToString()
+        $hex=$Owner.Resources[$key].Color.ToString()
         [CompanionThemeResources]::SetBrush($dialog.Resources,$key,$hex)
     }
+    Initialize-DediDeckWindowPresentation $dialog
     $dialog.FindName('DialogHeading').Text=if($Heading){$Heading}elseif($Confirm -and $Message.StartsWith('WARNING:')){'Players may be connected'}elseif($Confirm){'Confirm action'}else{'Notice'}
     $dialog.FindName('DialogBody').Text=$Message
     $yes=$dialog.FindName('AcceptAction');$no=$dialog.FindName('CancelAction')

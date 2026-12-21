@@ -1,0 +1,269 @@
+﻿{
+  "Source": "User-supplied dedicated server research spreadsheet; not verified",
+  "Candidates": [
+    {
+      "Name": "7 Days to Die",
+      "Genre": "Survival / Voxel Crafting"
+    },
+    {
+      "Name": "American Truck Simulator",
+      "Genre": "Simulation / Driving"
+    },
+    {
+      "Name": "ARK: Survival Ascended",
+      "Genre": "Survival / Dinosaurs"
+    },
+    {
+      "Name": "ARK: Survival Evolved",
+      "Genre": "Survival / Dinosaurs"
+    },
+    {
+      "Name": "Arma 3",
+      "Genre": "MilSim / Tactical Shooter"
+    },
+    {
+      "Name": "Arma Reforger",
+      "Genre": "MilSim / Tactical Shooter"
+    },
+    {
+      "Name": "Assetto Corsa",
+      "Genre": "Racing Sim"
+    },
+    {
+      "Name": "Assetto Corsa Competizione",
+      "Genre": "Racing Sim"
+    },
+    {
+      "Name": "Astroneer",
+      "Genre": "Sandbox / Exploration"
+    },
+    {
+      "Name": "Automobilista 2",
+      "Genre": "Racing Sim"
+    },
+    {
+      "Name": "Avorion",
+      "Genre": "Space Sandbox / Strategy"
+    },
+    {
+      "Name": "Baldur's Gate 3",
+      "Genre": "CRPG"
+    },
+    {
+      "Name": "Barotrauma",
+      "Genre": "Survival / Submarine Co-op"
+    },
+    {
+      "Name": "BeamMP (BeamNG.drive Mod)",
+      "Genre": "Vehicle Physics Sim"
+    },
+    {
+      "Name": "Chivalry: Medieval Warfare",
+      "Genre": "Medieval Slasher"
+    },
+    {
+      "Name": "Conan Exiles",
+      "Genre": "Survival / Sandbox"
+    },
+    {
+      "Name": "Core Keeper",
+      "Genre": "Survival / Sandbox"
+    },
+    {
+      "Name": "Counter-Strike 1.6 / Half-Life",
+      "Genre": "Classic FPS"
+    },
+    {
+      "Name": "Counter-Strike 2",
+      "Genre": "Tactical FPS"
+    },
+    {
+      "Name": "Counter-Strike: Source",
+      "Genre": "Tactical FPS"
+    },
+    {
+      "Name": "DayZ",
+      "Genre": "Survival / Hardcore MilSim"
+    },
+    {
+      "Name": "Dead Matter / Miscreated",
+      "Genre": "Survival"
+    },
+    {
+      "Name": "Don't Starve Together",
+      "Genre": "Survival / Roguelike"
+    },
+    {
+      "Name": "Eco",
+      "Genre": "Survival / Civilization Sim"
+    },
+    {
+      "Name": "Empyrion - Galactic Survival",
+      "Genre": "Sandbox / Space Survival"
+    },
+    {
+      "Name": "Enshrouded",
+      "Genre": "Survival / Action RPG"
+    },
+    {
+      "Name": "Euro Truck Simulator 2",
+      "Genre": "Simulation / Driving"
+    },
+    {
+      "Name": "Factorio",
+      "Genre": "Automation / Factory Sim"
+    },
+    {
+      "Name": "Farming Simulator 22 / 25",
+      "Genre": "Simulation / Agriculture"
+    },
+    {
+      "Name": "Garry's Mod",
+      "Genre": "Physics Sandbox"
+    },
+    {
+      "Name": "Green Hell",
+      "Genre": "Survival / Rainforest"
+    },
+    {
+      "Name": "Hurtworld",
+      "Genre": "Survival FPS"
+    },
+    {
+      "Name": "Insurgency (2014)",
+      "Genre": "Tactical FPS"
+    },
+    {
+      "Name": "Insurgency: Sandstorm",
+      "Genre": "Tactical FPS"
+    },
+    {
+      "Name": "Killing Floor 2",
+      "Genre": "Co-op Wave FPS"
+    },
+    {
+      "Name": "Left 4 Dead 2",
+      "Genre": "Co-op Zombie FPS"
+    },
+    {
+      "Name": "Mordhau",
+      "Genre": "Medieval Slasher"
+    },
+    {
+      "Name": "Myth of Empires",
+      "Genre": "Survival / Warfare"
+    },
+    {
+      "Name": "Necesse",
+      "Genre": "Survival / Colony Sandbox"
+    },
+    {
+      "Name": "No More Room in Hell",
+      "Genre": "Co-op Zombie FPS"
+    },
+    {
+      "Name": "OpenTTD",
+      "Genre": "Transport Tycoon Sim"
+    },
+    {
+      "Name": "Palworld",
+      "Genre": "Survival / Creature Collection"
+    },
+    {
+      "Name": "Pavlov VR",
+      "Genre": "VR Tactical FPS"
+    },
+    {
+      "Name": "Project Zomboid",
+      "Genre": "Survival / Zombie Sim"
+    },
+    {
+      "Name": "Quake III Arena / Quake Live",
+      "Genre": "Arena FPS"
+    },
+    {
+      "Name": "rFactor 2",
+      "Genre": "Racing Sim"
+    },
+    {
+      "Name": "Risk of Rain 2",
+      "Genre": "Roguelike TPS"
+    },
+    {
+      "Name": "Rust",
+      "Genre": "Survival / PvP Sandbox"
+    },
+    {
+      "Name": "Satisfactory",
+      "Genre": "Automation / Factory Sim"
+    },
+    {
+      "Name": "SCP: Secret Laboratory",
+      "Genre": "Multiplayer Horror"
+    },
+    {
+      "Name": "SCUM",
+      "Genre": "Hardcore Survival"
+    },
+    {
+      "Name": "Sons of the Forest",
+      "Genre": "Survival / Horror"
+    },
+    {
+      "Name": "Soulmask",
+      "Genre": "Survival / Tribe Sandbox"
+    },
+    {
+      "Name": "Space Engineers",
+      "Genre": "Sandbox / Engineering"
+    },
+    {
+      "Name": "Squad",
+      "Genre": "Tactical MilSim FPS"
+    },
+    {
+      "Name": "Starbound",
+      "Genre": "Sandbox / 2D Sci-Fi"
+    },
+    {
+      "Name": "Stationeers",
+      "Genre": "Sandbox / Hardcore Engineering"
+    },
+    {
+      "Name": "Subnautica (Nitrox Mod)",
+      "Genre": "Survival / Underwater"
+    },
+    {
+      "Name": "Sven Co-op",
+      "Genre": "Co-op Classic FPS"
+    },
+    {
+      "Name": "Team Fortress 2",
+      "Genre": "Arena / Class FPS"
+    },
+    {
+      "Name": "Terraria",
+      "Genre": "Sandbox / 2D Adventure"
+    },
+    {
+      "Name": "The Forest",
+      "Genre": "Survival / Horror"
+    },
+    {
+      "Name": "Unreal Tournament (UT99 / UT2004)",
+      "Genre": "Arena FPS"
+    },
+    {
+      "Name": "Unturned",
+      "Genre": "Survival / Low-Poly FPS"
+    },
+    {
+      "Name": "V Rising",
+      "Genre": "Survival / Vampire Action"
+    },
+    {
+      "Name": "Wreckfest",
+      "Genre": "Arcade Demolition Racing"
+    }
+  ]
+}

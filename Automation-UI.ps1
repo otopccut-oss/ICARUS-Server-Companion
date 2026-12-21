@@ -103,7 +103,8 @@ function Update-Automation([bool]$Running,[bool]$Installing,[datetime]$Now){
     if($script:autoArmed -and $script:autoLimits.Data -ne $script:data){Disable-AutoSchedule;Add-AutoNote 'Data path changed; reapply schedule.'}
     # Do not start a backup in a modal dialog or while the shell is unavailable (tray monitoring is allowed).
     $active=if($script:modernWindow){($script:modernWindow.IsActive -and $script:modernWindow.IsVisible) -or (!$script:modernWindow.IsVisible -and $script:dashTray.Visible)}else{[Windows.Forms.Form]::ActiveForm -eq $form}
-    $busy=$Installing -or $script:autoBackupJob -or $script:stopPending -or $script:launchInfo -or $script:recoveryDue -or ($Now -lt $script:startingUntil) -or !$active -or $script:autoActionBusy
+    $fleetBusy=if(Get-Command Get-DediDeckFleetTransition -ErrorAction SilentlyContinue){Get-DediDeckFleetTransition 'icarus'}else{''}
+    $busy=$fleetBusy -or $Installing -or $script:autoBackupJob -or $script:stopPending -or $script:launchInfo -or $script:recoveryDue -or ($Now -lt $script:startingUntil) -or !$active -or $script:autoActionBusy
     $decision=Get-AutoBackupDecision $script:autoArmed $Now $script:autoDue ([bool]$busy) $Running
     if($decision -eq 'Ready'){
         try{Assert-Idle;$script:autoBackupJob=Start-Job -ArgumentList $PSScriptRoot,$script:worlds,$script:backups,$script:autoLimits.Copies,$script:autoLimits.Bytes,$script:autoLimits.Rotate,$script:autoLimits.Min -ScriptBlock {param($root,$worlds,$backups,$copies,$bytes,$rotate,$min)$ErrorActionPreference='Stop';. (Join-Path $root 'Core.ps1');. (Join-Path $root 'Automation-Core.ps1');New-CappedAutoBackup $worlds $backups $copies $bytes $rotate $min};Add-AutoNote 'Background offline backup started.'}catch{Add-AutoNote ('Could not start backup: '+$_.Exception.Message);$script:autoArmed=$false;$autoBackup.Checked=$false}

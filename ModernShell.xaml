@@ -1,6 +1,6 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DediDeck Server Companion | v0.9.1.1 Public Beta - Modern WPF" Width="1190" Height="830" MinWidth="880" MinHeight="650"
+        Title="DediDeck Server Companion | v0.9.5.0 Public Beta - Modern WPF" Width="1190" Height="830" MinWidth="880" MinHeight="650"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True"
         Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}">
   <Window.Resources>
@@ -145,21 +145,24 @@
     </Style>
     <Style x:Key="PageComboItem" TargetType="ComboBoxItem">
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="Padding" Value="10,8"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="ComboItemSurface" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ComboItemSurface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="ComboItemSurface" Property="Background" Value="{DynamicResource ActiveNav}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="ComboItemSurface" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="ComboItemSurface" Property="Background" Value="{DynamicResource ActiveNav}"/></Trigger><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ComboItemSurface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="PageCombo" TargetType="ComboBox">
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="Background" Value="{DynamicResource AppBg}"/><Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="MinHeight" Value="38"/><Setter Property="ItemContainerStyle" Value="{StaticResource PageComboItem}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
-        <Grid>
+        <Grid x:Name="ComboRoot">
           <ToggleButton x:Name="DropToggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
             <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="ComboSurface" Background="{DynamicResource AppBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7"><Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Data="M 0,0 L 5,5 L 10,0" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.8"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
           </ToggleButton>
-          <ContentPresenter IsHitTestVisible="False" Margin="10,6,30,6" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+          <ContentPresenter x:Name="SelectedDisplay" IsHitTestVisible="False" Margin="10,6,30,6" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+          <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Visibility="Collapsed" Margin="3,2,30,2" Padding="7,4" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}" SelectionBrush="{DynamicResource ActiveNav}" IsReadOnly="{TemplateBinding IsReadOnly}" VerticalContentAlignment="Center" BorderThickness="0">
+            <TextBox.Template><ControlTemplate TargetType="TextBox"><Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/></Border></ControlTemplate></TextBox.Template>
+          </TextBox>
           <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="300" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7" Padding="4"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></Border>
+            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7" Padding="4"><ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True"><ItemsPresenter/></ScrollViewer></Border>
           </Popup>
         </Grid>
-        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="DropToggle" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="DropToggle" Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
+        <ControlTemplate.Triggers><Trigger Property="IsEditable" Value="True"><Setter TargetName="SelectedDisplay" Property="Visibility" Value="Collapsed"/><Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="DropToggle" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ComboRoot" Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
   </Window.Resources>
@@ -175,11 +178,11 @@
         </Border>
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
           <TextBlock FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" Text="DediDeck" TextTrimming="CharacterEllipsis"/>
-          <TextBlock Style="{StaticResource Muted}" Text="SERVER COMPANION  /  ICARUS  /  v0.9.1.1 BETA" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Style="{StaticResource Muted}" Text="SERVER COMPANION  /  ICARUS  /  v0.9.5.0 PUBLIC BETA" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </Grid>
-      <WrapPanel Grid.Column="1" VerticalAlignment="Center"><Button x:Name="TutorialButton" Content="?  Tutorial" Margin="0,0,8,0" MinWidth="108"/><Button x:Name="ThemeToggle" Content="Light theme" MinWidth="108" Margin="0,0,8,0"/>
-        <Button x:Name="HeaderSupport" Style="{StaticResource CoffeeButton}" MinWidth="170" IsEnabled="False" AutomationProperties.Name="Buy me a coffee on Ko-fi (optional)">
+      <WrapPanel Grid.Column="1" VerticalAlignment="Center"><Button x:Name="TutorialButton" Content="?  Tutorial" Margin="0,0,8,0" MinWidth="108" ToolTip="Open the optional step-by-step beginner guide. Reading it does not perform server actions." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the optional step-by-step beginner guide. Reading it does not perform server actions."/><Button x:Name="ThemeToggle" Content="Light theme" MinWidth="108" Margin="0,0,8,0" ToolTip="Switch between light and dark appearance without changing server settings." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Switch between light and dark appearance without changing server settings."/>
+        <Button x:Name="HeaderSupport" Style="{StaticResource CoffeeButton}" MinWidth="170" IsEnabled="False" AutomationProperties.Name="Buy me a coffee on Ko-fi (optional)" ToolTip="Open the optional public Ko-fi support page in your default browser. All features remain free; no payment details are handled here." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the optional public Ko-fi support page in your default browser. All features remain free; no payment details are handled here.">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Viewbox Width="16" Height="16" Margin="0,0,7,0"><Canvas Width="24" Height="24"><Path Stroke="#202020" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 3,8 L 16,8 L 16,15 Q 16,19 12,19 L 7,19 Q 3,19 3,15 Z M 16,9 L 18,9 Q 22,9 22,12 Q 22,15 16,15 M 2,22 L 20,22 M 7,2 L 7,5 M 12,2 L 12,5"/></Canvas></Viewbox>
             <TextBlock x:Name="HeaderCoffeeLabel" Text="Buy me a coffee" VerticalAlignment="Center"/>
@@ -188,14 +191,14 @@
     </Grid>
     <Border Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource SidebarBg}" CornerRadius="12" Padding="10" Margin="0,0,12,0">
       <DockPanel LastChildFill="True">
-        <Button x:Name="ModeSwitch" DockPanel.Dock="Top" Content="Switch to Easy Mode" Margin="0,0,0,8" Padding="6,9" HorizontalContentAlignment="Stretch" ToolTip="Change interface only; server settings remain unchanged.">
+        <Button x:Name="ModeSwitch" DockPanel.Dock="Top" Content="Switch to Easy Mode" Margin="0,0,0,8" Padding="6,9" HorizontalContentAlignment="Stretch" ToolTip="Switch between Easy and Advanced Mode. This changes only the interface; your server settings stay the same." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Switch between Easy and Advanced Mode. This changes only the interface; your server settings stay the same.">
           <Button.ContentTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/></DataTemplate></Button.ContentTemplate>
         </Button>
         <StackPanel DockPanel.Dock="Bottom" Margin="6,12,0,2">
           <TextBlock Style="{StaticResource Eyebrow}" Text="LOCAL FIRST"/>
           <TextBlock Style="{StaticResource Muted}" Text="No Companion telemetry" TextWrapping="Wrap" Margin="0,3,0,0"/>
           <TextBlock Style="{StaticResource Muted}" Text="Community beta" Margin="0,3,0,0"/>
-          <Button x:Name="RedditCommunity" Content="Join r/DediDeck" Margin="0,9,0,0" Padding="6,7" ToolTip="Open the official DediDeck subreddit in your browser."/>
+          <Button x:Name="RedditCommunity" Content="Join r/DediDeck" Margin="0,9,0,0" Padding="6,7" ToolTip="Open the official r/DediDeck community in your browser to share ideas, setups and feedback." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the official r/DediDeck community in your browser to share ideas, setups and feedback."/>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="Navigation"/></ScrollViewer>
       </DockPanel>
@@ -209,7 +212,7 @@
           <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="18" Padding="13,9" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal"><Ellipse x:Name="StateDot" Width="16" Height="16" Fill="{DynamicResource StatusYellow}" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="HeaderState" Text="CHECKING" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="215" TextWrapping="Wrap"/></StackPanel>
           </Border>
-          <Button x:Name="ScrollTop" Content="↑" FontSize="18" Margin="6,0,0,0" Padding="9,5" ToolTip="Scroll this page to the top" AutomationProperties.Name="Scroll page to top"/>
+          <Button x:Name="ScrollTop" Content="↑" FontSize="18" Margin="6,0,0,0" Padding="9,5" AutomationProperties.Name="Scroll page to top" ToolTip="Scroll the current page back to the top." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Scroll the current page back to the top."/>
         </StackPanel>
       </Grid>
       <Border x:Name="StartupPanel" Grid.Row="1" Style="{StaticResource Card}" Visibility="Collapsed" BorderBrush="{DynamicResource AccentBrush}" Padding="13,10" Margin="0,0,3,10">
@@ -217,14 +220,14 @@
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBlock x:Name="StartupTitle" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" x:Name="StartupDismiss" Content="Hide" ToolTip="Hide this monitor only. Does not stop the server." Margin="8,0,0,0" Padding="10,5"/>
+            <Button Grid.Column="1" x:Name="StartupDismiss" Content="Hide" Margin="8,0,0,0" Padding="10,5" ToolTip="Hide the startup monitor only. The server keeps starting or running in the background." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Hide the startup monitor only. The server keeps starting or running in the background."/>
           </Grid>
           <ProgressBar x:Name="StartupGauge" Minimum="0" Maximum="5" Value="0" Height="11" Margin="0,8,0,5" Background="{DynamicResource ScrollTrack}" Foreground="{DynamicResource AccentBrush}" AutomationProperties.Name="Observed server startup milestones"/>
           <TextBlock x:Name="StartupDetail" Style="{StaticResource Muted}" TextWrapping="Wrap"/>
           <TextBlock x:Name="StartupBody" TextWrapping="Wrap" Margin="0,5,0,4"/>
           <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBlock Style="{StaticResource Muted}" Text="Observed milestones, not a loading percentage. Remote access and gameplay are not verified." TextWrapping="Wrap" VerticalAlignment="Center"/>
-            <Button x:Name="StartupLog" Grid.Column="1" Content="Live log" Margin="8,0,0,0" Padding="10,5"/>
+            <Button x:Name="StartupLog" Grid.Column="1" Content="Live log" Margin="8,0,0,0" Padding="10,5" ToolTip="Open the live server log to see startup activity and possible errors without stopping the server." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the live server log to see startup activity and possible errors without stopping the server."/>
           </Grid>
         </StackPanel>
       </Border>
@@ -232,14 +235,14 @@
         <StackPanel>
           <Border Style="{StaticResource Card}" Padding="12,9" Margin="0,0,0,11">
             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <StackPanel Margin="0,0,12,0"><TextBlock Style="{StaticResource Eyebrow}" Text="HARDWARE READINESS / ADVISORY"/><TextBlock x:Name="ReadinessValue" Text="Checking hardware..." TextWrapping="Wrap" Margin="0,4,0,0"/></StackPanel>
-              <Button Grid.Column="1" x:Name="ReadinessOpen" Style="{StaticResource PageButton}" Content="View guidance" VerticalAlignment="Center"/>
+              <StackPanel Margin="0,0,12,0"><TextBlock Style="{StaticResource Eyebrow}" Text="HARDWARE READINESS / ADVISORY"/><TextBlock x:Name="ReadinessValue" Text="Checking hardware..." TextWrapping="Wrap" Margin="0,4,0,0" ToolTip="Summary of local CPU and RAM suitability for the selected use mode. Advisory only; missing readings remain unknown." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Summary of local CPU and RAM suitability for the selected use mode. Advisory only; missing readings remain unknown."/></StackPanel>
+              <Button Grid.Column="1" x:Name="ReadinessOpen" Style="{StaticResource PageButton}" Content="View guidance" VerticalAlignment="Center" ToolTip="Open the Performance page to change the assessment mode, recheck hardware or read advice." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the Performance page to change the assessment mode, recheck hardware or read advice."/>
             </Grid>
           </Border>
           <UniformGrid Columns="3" Margin="0,0,0,11">
-            <Border Style="{StaticResource Card}" Margin="0,0,9,0"><StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="SERVER CPU"/><TextBlock x:Name="CpuValue" Style="{StaticResource ValueText}" Text="--" Margin="0,6,0,3"/><TextBlock Style="{StaticResource Muted}" Text="Total machine capacity" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,9,0"><StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="SERVER RAM"/><TextBlock x:Name="MemValue" Style="{StaticResource ValueText}" Text="--" Margin="0,6,0,3"/><TextBlock Style="{StaticResource Muted}" Text="Combined working set" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
-            <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="SYSTEM RAM"/><TextBlock x:Name="RamValue" Style="{StaticResource ValueText}" Text="--" Margin="0,6,0,3"/><TextBlock Style="{StaticResource Muted}" Text="Used / total memory" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,9,0"><StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="SERVER CPU"/><TextBlock x:Name="CpuValue" Style="{StaticResource ValueText}" Text="--" Margin="0,6,0,3" ToolTip="Server CPU utilization normalized to total logical processor capacity, not game FPS." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Server CPU utilization normalized to total logical processor capacity, not game FPS."/><TextBlock Style="{StaticResource Muted}" Text="Total machine capacity" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,9,0"><StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="SERVER RAM"/><TextBlock x:Name="MemValue" Style="{StaticResource ValueText}" Text="--" Margin="0,6,0,3" ToolTip="Current server working-set memory in GB." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Current server working-set memory in GB."/><TextBlock Style="{StaticResource Muted}" Text="Combined working set" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="SYSTEM RAM"/><TextBlock x:Name="RamValue" Style="{StaticResource ValueText}" Text="--" Margin="0,6,0,3" ToolTip="Total system memory usage, including the game and other apps." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Total system memory usage, including the game and other apps."/><TextBlock Style="{StaticResource Muted}" Text="Used / total memory" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
           </UniformGrid>
           <Grid Margin="0,0,0,10">
             <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
@@ -267,22 +270,32 @@
             <Border Grid.Column="1" Style="{StaticResource Card}">
               <StackPanel>
                 <TextBlock Text="Session &amp; protection" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,13"/>
-                <TextBlock Style="{StaticResource Eyebrow}" Text="SERVER GUARDIAN"/><TextBlock x:Name="GuardianValue" Text="Checking..." TextWrapping="Wrap" Margin="0,3,0,11"/>
-                <TextBlock Style="{StaticResource Eyebrow}" Text="PLAYIT CONNECTIVITY"/><TextBlock x:Name="AgentValue" Text="Checking..." TextWrapping="Wrap" Margin="0,3,0,11"/>
-                <TextBlock Style="{StaticResource Eyebrow}" Text="OFFLINE BACKUP"/><TextBlock x:Name="BackupValue" Text="Not checked" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                <TextBlock Style="{StaticResource Eyebrow}" Text="SERVER GUARDIAN"/><TextBlock x:Name="GuardianValue" Text="Checking..." TextWrapping="Wrap" Margin="0,3,0,11" ToolTip="Current server and Guardian monitoring status; process running does not prove online access." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Current server and Guardian monitoring status; process running does not prove online access."/>
+                <TextBlock Style="{StaticResource Eyebrow}" Text="PLAYIT CONNECTIVITY"/><TextBlock x:Name="AgentValue" Text="Checking..." TextWrapping="Wrap" Margin="0,3,0,11" ToolTip="Whether a Playit process is detected; this is not proof the tunnel is online." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Whether a Playit process is detected; this is not proof the tunnel is online."/>
+                <TextBlock Style="{StaticResource Eyebrow}" Text="OFFLINE BACKUP"/><TextBlock x:Name="BackupValue" Text="Not checked" TextWrapping="Wrap" Margin="0,3,0,0" ToolTip="Information about the latest offline backup manifest; not a fresh integrity check." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Information about the latest offline backup manifest; not a fresh integrity check."/>
               </StackPanel>
             </Border>
           </Grid>
-          <Border Style="{StaticResource Card}" Padding="12,9" Margin="0,0,0,11"><TextBlock x:Name="SaveValue" Style="{StaticResource Muted}" Text="Latest save: checking..." TextWrapping="Wrap"/></Border>
+          <Border Style="{StaticResource Card}" Padding="12,9" Margin="0,0,0,11"><TextBlock x:Name="SaveValue" Style="{StaticResource Muted}" Text="Latest save: checking..." TextWrapping="Wrap" ToolTip="Latest detected dedicated world save and modification time." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Latest detected dedicated world save and modification time."/></Border>
+          <Border Style="{StaticResource Card}" Padding="12,9,12,0" Margin="0,0,0,10">
+            <Grid Margin="0,0,0,10">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Eyebrow}" Text="CURRENT GAME"/>
+                <TextBlock Text="ICARUS" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/><TextBlock x:Name="FleetSummary" Text="Server fleet: checking..." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+              </StackPanel>
+              <Button x:Name="GameLibraryButton" Grid.Column="1" Style="{StaticResource PageButton}" Content="Choose game" Background="{DynamicResource ActiveNav}" BorderBrush="{DynamicResource AccentBrush}" VerticalAlignment="Center" ToolTip="Browse supported and planned games. Your current ICARUS server and settings remain unchanged while browsing." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Browse supported and planned games. Your current ICARUS server and settings remain unchanged while browsing."/>
+            </Grid>
+          </Border>
           <UniformGrid Columns="3">
-            <Button x:Name="StartServer" Style="{StaticResource Action}" Background="{DynamicResource StartBg}" Foreground="{DynamicResource ActionText}" Content="Start server" IsEnabled="False"/>
-            <Button x:Name="StopServer" Style="{StaticResource Action}" Background="{DynamicResource StopBg}" Foreground="{DynamicResource ActionText}" Content="Safe stop" IsEnabled="False"/>
-            <Button x:Name="BackupServer" Style="{StaticResource Action}" Content="Back up offline" Margin="0,0,0,8"/>
-            <Button x:Name="LogServer" Style="{StaticResource Action}" Content="Live log"/>
-            <Button x:Name="InviteServer" Style="{StaticResource Action}" Content="Copy invite"/>
-            <Button x:Name="TrayServer" Style="{StaticResource Action}" Content="Minimize to tray" Margin="0,0,0,8"/>
-            <Button x:Name="SetupServer" Style="{StaticResource Action}" Content="Setup checklist"/>
-            <Button x:Name="FolderServer" Style="{StaticResource Action}" Content="Open log folder"/>
+            <Button x:Name="StartServer" Style="{StaticResource Action}" Background="{DynamicResource StartBg}" Foreground="{DynamicResource ActionText}" Content="Start server" IsEnabled="False" ToolTip="Back up existing worlds while offline, then launch the dedicated server using saved settings. Wait for the world to load." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Back up existing worlds while offline, then launch the dedicated server using saved settings. Wait for the world to load."/>
+            <Button x:Name="StopServer" Style="{StaticResource Action}" Background="{DynamicResource StopBg}" Foreground="{DynamicResource ActionText}" Content="Safe stop" IsEnabled="False" ToolTip="After everyone leaves and the world returns to lobby, request normal server window close. Never force kills." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="After everyone leaves and the world returns to lobby, request normal server window close. Never force kills."/>
+            <Button x:Name="BackupServer" Style="{StaticResource Action}" Content="Back up offline" Margin="0,0,0,8" ToolTip="Create a hash-verified offline world backup. Server must be stopped." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Create a hash-verified offline world backup. Server must be stopped."/>
+            <Button x:Name="LogServer" Style="{StaticResource Action}" Content="Live log" ToolTip="Open the live read-only server log page." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the live read-only server log page."/>
+            <Button x:Name="InviteServer" Style="{StaticResource Action}" Content="Copy invite" ToolTip="Copy the Playit host:port for Steam Favorites; share the join password separately." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Copy the Playit host:port for Steam Favorites; share the join password separately."/>
+            <Button x:Name="TrayServer" Style="{StaticResource Action}" Content="Minimize to tray" Margin="0,0,0,8" ToolTip="Hide Companion in the system tray while monitoring continues. The server keeps running." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Hide Companion in the system tray while monitoring continues. The server keeps running."/>
+            <Button x:Name="SetupServer" Style="{StaticResource Action}" Content="Setup checklist" ToolTip="Open the existing quick setup checklist for paths, server and connectivity." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the existing quick setup checklist for paths, server and connectivity."/>
+            <Button x:Name="FolderServer" Style="{StaticResource Action}" Content="Open log folder" ToolTip="Open the server log folder in Explorer." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the server log folder in Explorer."/>
           </UniformGrid>
           <Border Style="{StaticResource Card}" Margin="0,0,0,12">
             <StackPanel>
@@ -290,9 +303,9 @@
               <TextBlock x:Name="AdvancedHealthSummary" FontSize="18" FontWeight="SemiBold" Text="Waiting for checks" TextWrapping="Wrap" Margin="0,8,0,8"/>
               <TextBlock x:Name="AdvancedHealthBody" Text="Local advisory only. No settings are changed." TextWrapping="Wrap" Margin="0,0,0,12"/>
               <WrapPanel>
-                <Button x:Name="AdvancedHealthDiagnostics" Style="{StaticResource Action}" Content="Connection help"/>
-                <Button x:Name="AdvancedHealthBackups" Style="{StaticResource Action}" Content="Backup options"/>
-                <Button x:Name="AdvancedHealthLog" Style="{StaticResource Action}" Content="View server log"/>
+                <Button x:Name="AdvancedHealthDiagnostics" Style="{StaticResource Action}" Content="Connection help" ToolTip="Open connection diagnostics to investigate local ports, network and tunnel problems." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open connection diagnostics to investigate local ports, network and tunnel problems."/>
+                <Button x:Name="AdvancedHealthBackups" Style="{StaticResource Action}" Content="Backup options" ToolTip="Open Backups / Help to protect or recover your worlds while the server is stopped." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open Backups / Help to protect or recover your worlds while the server is stopped."/>
+                <Button x:Name="AdvancedHealthLog" Style="{StaticResource Action}" Content="View server log" ToolTip="Open the read-only server log to investigate recent warnings and errors." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the read-only server log to investigate recent warnings and errors."/>
               </WrapPanel>
               <TextBlock Style="{StaticResource Muted}" Text="Local, read-only advice. Not a full health test. Log hints may reflect past events." TextWrapping="Wrap"/>
             </StackPanel>
@@ -306,25 +319,33 @@
               <TextBlock Style="{StaticResource Eyebrow}" Text="YOUR SERVER / EASY MODE"/>
               <TextBlock x:Name="EasyStatus" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Text="Checking server..." TextWrapping="Wrap" Margin="0,8,0,5"/>
               <TextBlock x:Name="EasyReadiness" Text="Checking setup..." TextWrapping="Wrap" Margin="0,0,0,12"/>
+              <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                  <TextBlock Style="{StaticResource Eyebrow}" Text="CURRENT GAME"/>
+                  <TextBlock Text="ICARUS" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/><TextBlock x:Name="EasyFleetSummary" Text="Server fleet: checking..." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Button x:Name="EasyGameLibraryButton" Grid.Column="1" Style="{StaticResource PageButton}" Content="Choose game" Background="{DynamicResource ActiveNav}" BorderBrush="{DynamicResource AccentBrush}" VerticalAlignment="Center" ToolTip="Browse supported and planned games. Your current ICARUS server and settings remain unchanged while browsing." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Browse supported and planned games. Your current ICARUS server and settings remain unchanged while browsing."/>
+              </Grid>
               <UniformGrid Columns="2">
-                <Button x:Name="EasyStart" Style="{StaticResource Action}" Background="{DynamicResource StartBg}" Foreground="{DynamicResource ActionText}" Content="Start my server" IsEnabled="False"/>
-                <Button x:Name="EasyStop" Style="{StaticResource Action}" Background="{DynamicResource StopBg}" Foreground="{DynamicResource ActionText}" Content="Safe stop" IsEnabled="False"/>
+                <Button x:Name="EasyStart" Style="{StaticResource Action}" Background="{DynamicResource StartBg}" Foreground="{DynamicResource ActionText}" Content="Start my server" IsEnabled="False" ToolTip="Back up existing worlds offline, then start the server with its saved settings. Wait for the readiness check." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Back up existing worlds offline, then start the server with its saved settings. Wait for the readiness check."/>
+                <Button x:Name="EasyStop" Style="{StaticResource Action}" Background="{DynamicResource StopBg}" Foreground="{DynamicResource ActionText}" Content="Safe stop" IsEnabled="False" ToolTip="Ask players to leave first, then request a normal server shutdown. Available only when a safe stop can be requested." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Ask players to leave first, then request a normal server shutdown. Available only when a safe stop can be requested."/>
               </UniformGrid>
-              <Button x:Name="EasyBackup" Style="{StaticResource PageButton}" Content="Back up my world (offline)" IsEnabled="False"/>
+              <Button x:Name="EasyBackup" Style="{StaticResource PageButton}" Content="Back up my world (offline)" IsEnabled="False" ToolTip="Make a verified copy of your worlds. The server must be stopped so the saves do not change during copying." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Make a verified copy of your worlds. The server must be stopped so the saves do not change during copying."/>
             </StackPanel>
           </Border>
           <Border Style="{StaticResource Card}" Margin="0,0,0,12">
             <StackPanel>
               <TextBlock Style="{StaticResource Eyebrow}" Text="WHAT WOULD YOU LIKE TO DO?" Margin="0,0,0,10"/>
               <UniformGrid Columns="2">
-                <Button x:Name="EasyCreate" Style="{StaticResource Action}" Content="Set up my server"/>
-                <Button x:Name="EasyFriends" Style="{StaticResource Action}" Content="Play with friends"/>
-                <Button x:Name="EasyWorlds" Style="{StaticResource Action}" Content="Move or choose my world"/>
-                <Button x:Name="EasyProtect" Style="{StaticResource Action}" Content="Protect my progress"/>
-                <Button x:Name="EasyFix" Style="{StaticResource Action}" Content="Something is not working"/>
-                <Button x:Name="EasyHardware" Style="{StaticResource Action}" Content="Can my PC handle it?"/>
-                <Button x:Name="EasyMods" Style="{StaticResource Action}" Content="Open Mod Centre"/>
-                <Button x:Name="EasyUpdate" Style="{StaticResource Action}" Content="Update my server"/>
+                <Button x:Name="EasyCreate" Style="{StaticResource Action}" Content="Set up my server" ToolTip="Open the guided setup checklist. Review and complete each step to install and configure a server." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the guided setup checklist. Review and complete each step to install and configure a server."/>
+                <Button x:Name="EasyFriends" Style="{StaticResource Action}" Content="Play with friends" ToolTip="Jump to the guided step explaining how friends can connect over your LAN or the internet." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Jump to the guided step explaining how friends can connect over your LAN or the internet."/>
+                <Button x:Name="EasyWorlds" Style="{StaticResource Action}" Content="Move or choose my world" ToolTip="Jump to the guided world setup step for choosing or moving a world between local play and the server." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Jump to the guided world setup step for choosing or moving a world between local play and the server."/>
+                <Button x:Name="EasyProtect" Style="{StaticResource Action}" Content="Protect my progress" ToolTip="Jump to the guided backup step to protect your progress." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Jump to the guided backup step to protect your progress."/>
+                <Button x:Name="EasyFix" Style="{StaticResource Action}" Content="Something is not working" ToolTip="Scroll to the health summary for connection, backup and log guidance." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Scroll to the health summary for connection, backup and log guidance."/>
+                <Button x:Name="EasyHardware" Style="{StaticResource Action}" Content="Can my PC handle it?" ToolTip="Jump to the guided hardware assessment for hosting, or hosting and playing together. This is advice, not a benchmark." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Jump to the guided hardware assessment for hosting, or hosting and playing together. This is advice, not a benchmark."/>
+                <Button x:Name="EasyMods" Style="{StaticResource Action}" Content="Open Mod Centre" ToolTip="Jump to the optional mod setup step. Open Mod Centre there to import trusted mods and choose which ones will load." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Jump to the optional mod setup step. Open Mod Centre there to import trusted mods and choose which ones will load."/>
+                <Button x:Name="EasyUpdate" Style="{StaticResource Action}" Content="Update my server" ToolTip="Open Administration to check Steam builds and update the official server offline. Stop the server first." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open Administration to check Steam builds and update the official server offline. Stop the server first."/>
               </UniformGrid>
               <TextBlock Style="{StaticResource Muted}" Text="Choose a task to get help. Some tasks still open shared management pages. Dashboard brings you back here." TextWrapping="Wrap" Margin="0,5,0,0"/>
             </StackPanel>
@@ -335,9 +356,9 @@
               <TextBlock x:Name="EasyHealthSummary" FontSize="18" FontWeight="SemiBold" Text="Waiting for checks" TextWrapping="Wrap" Margin="0,8,0,8"/>
               <TextBlock x:Name="EasyHealthBody" Text="Local advisory only. No settings are changed." TextWrapping="Wrap" Margin="0,0,0,12"/>
               <WrapPanel>
-                <Button x:Name="EasyHealthDiagnostics" Style="{StaticResource Action}" Content="Connection help"/>
-                <Button x:Name="EasyHealthBackups" Style="{StaticResource Action}" Content="Backup options"/>
-                <Button x:Name="EasyHealthLog" Style="{StaticResource Action}" Content="View server log"/>
+                <Button x:Name="EasyHealthDiagnostics" Style="{StaticResource Action}" Content="Connection help" ToolTip="Open connection diagnostics to investigate network or tunnel problems." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open connection diagnostics to investigate network or tunnel problems."/>
+                <Button x:Name="EasyHealthBackups" Style="{StaticResource Action}" Content="Backup options" ToolTip="Open the world backup and recovery options." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the world backup and recovery options."/>
+                <Button x:Name="EasyHealthLog" Style="{StaticResource Action}" Content="View server log" ToolTip="Read the server log to investigate warnings or errors." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Read the server log to investigate warnings or errors."/>
               </WrapPanel>
               <TextBlock Style="{StaticResource Muted}" Text="Local, read-only advice. Not a full health test. Log hints may reflect past events." TextWrapping="Wrap"/>
             </StackPanel>
@@ -359,28 +380,28 @@
                 <TextBlock x:Name="EasyCombinedRating" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,4"/>
                 <TextBlock x:Name="EasyCombinedAdvice" TextWrapping="Wrap" Margin="0,0,0,12"/>
                 <TextBlock Text="How will you use this computer?" TextWrapping="Wrap" Margin="0,0,0,5"/>
-                <ComboBox x:Name="EasyUseMode" Style="{StaticResource PageCombo}" SelectedIndex="0" Margin="0,0,0,8"><ComboBoxItem Style="{StaticResource PageComboItem}" Content="Play and host together"/><ComboBoxItem Style="{StaticResource PageComboItem}" Content="Run the server only"/></ComboBox>
-                <Button x:Name="EasyRecommend" Style="{StaticResource PageButton}" Content="Use recommended setup" Margin="0,0,0,8"/>
-                <Button x:Name="EasyRecheck" Style="{StaticResource PageButton}" Content="Check my computer again" Margin="0,0,0,8"/>
+                <ComboBox x:Name="EasyUseMode" Style="{StaticResource PageCombo}" SelectedIndex="0" Margin="0,0,0,8" ToolTip="Choose whether this PC will host only or host and play ICARUS at the same time. Hardware advice depends on your choice." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Choose whether this PC will host only or host and play ICARUS at the same time. Hardware advice depends on your choice."><ComboBoxItem Style="{StaticResource PageComboItem}" Content="Play and host together"/><ComboBoxItem Style="{StaticResource PageComboItem}" Content="Run the server only"/></ComboBox>
+                <Button x:Name="EasyRecommend" Style="{StaticResource PageButton}" Content="Use recommended setup" Margin="0,0,0,8" ToolTip="Suggest a starting player limit for a new server and choose hardware advice after confirmation. Existing server settings, CPU and power settings are unchanged." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Suggest a starting player limit for a new server and choose hardware advice after confirmation. Existing server settings, CPU and power settings are unchanged."/>
+                <Button x:Name="EasyRecheck" Style="{StaticResource PageButton}" Content="Check my computer again" Margin="0,0,0,8" ToolTip="Scan your computer again to refresh the local CPU and memory assessment." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Scan your computer again to refresh the local CPU and memory assessment."/>
                 <TextBlock x:Name="EasyRecommendation" Style="{StaticResource Muted}" TextWrapping="Wrap" Text="Estimates only. No hardware settings are changed by this check."/>
               </StackPanel>
               <StackPanel x:Name="EasyConfigPanel" Visibility="Collapsed" Margin="0,0,0,8">
                 <TextBlock Text="New server name" Margin="0,0,0,4"/>
-                <TextBox x:Name="EasyServerName" Style="{StaticResource PageInput}" MaxLength="100" Text="My ICARUS Server" Margin="0,0,0,8"/>
+                <TextBox x:Name="EasyServerName" Style="{StaticResource PageInput}" MaxLength="100" Text="My ICARUS Server" Margin="0,0,0,8" ToolTip="Choose the name friends will see in the server browser. Save the guided settings before starting." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Choose the name friends will see in the server browser. Save the guided settings before starting."/>
                 <TextBlock Text="Maximum players (you included)" Margin="0,0,0,4"/>
-                <ComboBox x:Name="EasyPlayerLimit" Style="{StaticResource PageCombo}" SelectedIndex="3" Margin="0,0,0,8">
+                <ComboBox x:Name="EasyPlayerLimit" Style="{StaticResource PageCombo}" SelectedIndex="3" Margin="0,0,0,8" ToolTip="Choose the maximum number of players allowed on the server. More players may use more resources." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Choose the maximum number of players allowed on the server. More players may use more resources.">
                   <ComboBoxItem Content="1"/><ComboBoxItem Content="2"/><ComboBoxItem Content="3"/><ComboBoxItem Content="4"/><ComboBoxItem Content="5"/><ComboBoxItem Content="6"/><ComboBoxItem Content="7"/><ComboBoxItem Content="8"/>
                 </ComboBox>
                 <TextBlock Style="{StaticResource Muted}" Text="Passwords are generated for you. Existing server settings are never replaced by this shortcut." TextWrapping="Wrap" Margin="0,0,0,6"/>
               </StackPanel>
               <TextBlock x:Name="EasyConnectHint" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,10"/>
-              <Button x:Name="EasyStepAction" Style="{StaticResource PageButton}" Content="Open step" Margin="0,0,0,8"/>
-              <Button x:Name="EasyQuickInstall" Style="{StaticResource PageButton}" Content="Install my server" Visibility="Collapsed" Margin="0,0,0,8"/>
-              <Button x:Name="EasyQuickConfig" Style="{StaticResource PageButton}" Content="Save my new server" Visibility="Collapsed" Margin="0,0,0,8"/>
+              <Button x:Name="EasyStepAction" Style="{StaticResource PageButton}" Content="Open step" Margin="0,0,0,8" ToolTip="Open or perform the action for the current setup step. Read the step instructions and review any confirmation first." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open or perform the action for the current setup step. Read the step instructions and review any confirmation first."/>
+              <Button x:Name="EasyQuickInstall" Style="{StaticResource PageButton}" Content="Install my server" Visibility="Collapsed" Margin="0,0,0,8" ToolTip="Install or update the official dedicated server with SteamCMD using the selected paths. Requires the server to be offline." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Install or update the official dedicated server with SteamCMD using the selected paths. Requires the server to be offline."/>
+              <Button x:Name="EasyQuickConfig" Style="{StaticResource PageButton}" Content="Save my new server" Visibility="Collapsed" Margin="0,0,0,8" ToolTip="Save the initial name and player limit for a new server while it is offline. Existing configurations are not overwritten." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Save the initial name and player limit for a new server while it is offline. Existing configurations are not overwritten."/>
               <UniformGrid Columns="3">
-                <Button x:Name="EasyBack" Content="Back" Margin="0,0,5,0"/>
-                <Button x:Name="EasyFind" Content="Find next task" Margin="0,0,5,0"/>
-                <Button x:Name="EasyNext" Content="Next"/>
+                <Button x:Name="EasyBack" Content="Back" Margin="0,0,5,0" ToolTip="Go to the previous guided setup step. Does not undo any work already completed." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Go to the previous guided setup step. Does not undo any work already completed."/>
+                <Button x:Name="EasyFind" Content="Find next task" Margin="0,0,5,0" ToolTip="Jump to the next unfinished setup task based on available checks." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Jump to the next unfinished setup task based on available checks."/>
+                <Button x:Name="EasyNext" Content="Next" ToolTip="Go to the next guided step. This does not apply settings or mark checks as passed." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Go to the next guided step. This does not apply settings or mark checks as passed."/>
               </UniformGrid>
               <TextBlock Style="{StaticResource Muted}" Text="Review each step. Next only moves through the guide; it does not change settings or mark checks as passed." TextWrapping="Wrap" Margin="0,10,0,0"/>
             </StackPanel>
@@ -393,7 +414,7 @@
     </Grid>
     <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="12,9">
       <StackPanel><TextBlock Style="{StaticResource Eyebrow}" Text="RECENT ACTIVITY  /  SESSION LOG" Margin="0,0,0,5"/>
-        <TextBox x:Name="ActivityView" IsReadOnly="True" IsReadOnlyCaretVisible="True" Height="62" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource MutedBrush}" FontFamily="Consolas" FontSize="11" Padding="0"/>
+        <TextBox x:Name="ActivityView" IsReadOnly="True" IsReadOnlyCaretVisible="True" Height="62" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource MutedBrush}" FontFamily="Consolas" FontSize="11" Padding="0" ToolTip="Read recent DediDeck actions, server state changes and backup messages. The full game log is available under Live log." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Read recent DediDeck actions, server state changes and backup messages. The full game log is available under Live log."/>
       </StackPanel>
     </Border>
   </Grid>

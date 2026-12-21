@@ -72,9 +72,13 @@ function Get-SteamMetadataDiagnostic([string]$Output,[string]$Errors,[int]$ExitC
     if($combined -match '(?i)(access denied|no subscription|no app info|app info[^\r\n]*not found)'){return 'Steam did not provide public metadata for dedicated server app 2089300.'}
     return 'Steam responded, but the public branch build ID was missing or incomplete. Do not assume the installed server is current.'
 }
-function Test-SteamInstallSuccessLine([string]$Line){
+function Test-SteamInstallSuccessLine([string]$Line,[ValidateSet('2089300','896660','4129620')][string]$AppId='2089300'){
     # An old executable plus exit code zero is not sufficient to assert Steam installed the app.
-    return ($Line -match '(?i)^\s*Success!\s+App\s+[''"]?2089300[''"]?\s+(?:fully installed|already up to date)\b')
+    $pattern='(?i)^\s*Success!\s+App\s+[''"]?'+[regex]::Escape($AppId)+'[''"]?\s+(?:fully installed|already up to date)\b'
+    return ($Line -match $pattern)
+}
+function Test-SteamInstallRetry([int]$ExitCode,[bool]$MissingConfiguration,[int]$Attempt){
+    return ($Attempt -eq 1 -and ($ExitCode -eq 7 -or $MissingConfiguration))
 }
 function Get-SteamBuildSummary($Result){
     $i=if($Result.Installed){$Result.Installed}else{'Unknown (no complete installed manifest)'}
@@ -130,5 +134,5 @@ function Get-AdminHealthFlags([bool]$Running,[double]$CpuSeconds,[double]$Memory
 }
 function New-CommunityReport([bool]$Running,[int]$Logical,[bool]$Installed,[string]$Build,[bool]$Playit,[int]$ErrorCount,[int]$IssueCount){
     if($Build -notmatch '^[0-9]+$'){$Build='Unknown'}
-    @('DediDeck Server Companion v0.9.1.1 Beta','Diagnostic summary (generated locally)',('Windows version: '+[Environment]::OSVersion.Version.ToString()),('Logical CPUs: '+$Logical),('Server executable detected: '+$Installed),('Server process detected: '+$Running),('Installed server build: '+$Build),('Playit process detected (not connectivity): '+$Playit),('Recent error-line count (-1 unknown): '+$ErrorCount),('Saved configuration issue count (-1 unknown): '+$IssueCount),'No raw logs, passwords, names, paths, IPs, or tunnel addresses are included.','Review before sharing.','', 'Describe the problem:', 'Steps to reproduce:', 'Expected result:', 'Actual result:') -join "`r`n"
+    @('DediDeck Server Companion v0.9.5.0 Beta','Diagnostic summary (generated locally)',('Windows version: '+[Environment]::OSVersion.Version.ToString()),('Logical CPUs: '+$Logical),('Server executable detected: '+$Installed),('Server process detected: '+$Running),('Installed server build: '+$Build),('Playit process detected (not connectivity): '+$Playit),('Recent error-line count (-1 unknown): '+$ErrorCount),('Saved configuration issue count (-1 unknown): '+$IssueCount),'No raw logs, passwords, names, paths, IPs, or tunnel addresses are included.','Review before sharing.','', 'Describe the problem:', 'Steps to reproduce:', 'Expected result:', 'Actual result:') -join "`r`n"
 }

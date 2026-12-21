@@ -1,3 +1,51 @@
+# v0.9.5.0 public release candidate — Windows acceptance
+
+**Do not publish until tested.** All 29 offline Windows suites must pass. Direct Nexus API code is absent; browser links and trusted local import remain. Verify Java actual join, safe stop/backup and save persistence, Bedrock persistence/backup, prior-game regression and side-by-side update. Before announcing, update the test evidence in the README and release notes truthfully.
+
+For the Minecraft regression, follow BEDROCK-PRIVATE-TEST.md for native Bedrock download, configuration, local/remote joins, world import, backups, safe stop and fleet isolation. Also follow MINECRAFT-PRIVATE-TEST.md for Java: official stable download, exact 64-bit runtime, explicit EULA, local connection, world import, verified backup, safe stop, and concurrent game isolation. Run all 29 Windows suites.
+
+For the v0.9.3.8 regression tests, follow FLEET-PRIVATE-TEST.md and verify actual simultaneous sessions, separate storage, no duplicate windows, theme synchronization, port conflicts and safe exit. All 27 Windows suites must pass before using real saves.
+
+For the v0.9.3.7 regression tests, retest fresh SteamCMD initialization and a bounded retry, all combo controls under both themes (including typing a new Valheim world), current-session Crossplay invite, Steam-only local/LAN controls and stale-code reset. For v0.9.3.6, test fresh Windrose download, existing-data backup preflight, editable drafts and native save after first launch. Retest Valheim backup handoff. For v0.9.3.5, retest Windrose workspace navigation and run the parser smoke checks; then complete WINDROSE-PRIVATE-TEST.md. For v0.9.3.4, complete WINDROSE-PRIVATE-TEST.md including artwork and prior-game regression checks. For v0.9.3.3, complete VALHEIM-PRIVATE-TEST.md plus the prior milestone checks. For v0.9.3.2, complete SIMPLE-MOD-CENTRE-GUIDE.md, MOD-PROFILES-GUIDE.md in addition to the existing regression checklist below. Do not publish the candidate before acceptance.
+
+## Windrose private test (v0.9.3.4)
+
+- Complete WINDROSE-PRIVATE-TEST.md on a disposable test world. Test the native first-launch files, save editor, join code, foreground console close and verified backup.
+- Check game filtering, local artwork import/reset, no-match state, official kit links, dark/light themes, and original artwork fallback.
+- Confirm transitions are serialized, healthy concurrent sessions remain online and no edits to ICARUS or Valheim data.
+- All 29 suites and actual Windows runtime tests remain mandatory before public consideration.
+
+## Valheim private test (v0.9.3.3)
+- Follow VALHEIM-PRIVATE-TEST.md in a disposable test environment.
+- Check ICARUS remains unchanged. In the original v0.9.3.3 test, Windrose was disabled; in v0.9.3.4 both experimental workspaces are selectable.
+- Validate real install/update, readiness, join, world persistence, graceful stop and offline backups on Windows.
+
+## Dashboard and native title-bar acceptance (v0.9.3.2)
+
+- Open Dashboard in both modes: Current game and Choose game sit immediately above the server start/stop controls. The sidebar has only the mode switch above navigation. Other pages have no game selection control.
+- Open Game Library, Server Maintenance (preview only), Mod Centre, browser link, mod profiles, appearance, tutorial and a harmless confirmation in dark and light theme. Verify title bars, text contrast, native close buttons, dragging and resizing where available. Native OS dialogs and older Windows caption styles may differ.
+- Switch theme while the main window is maximized and restore its size; check native title bar and main interface continue to match. Check Windows system high contrast if applicable.
+- Verify no start, stop or install is triggered by browsing games, switching mode or theme, or opening/closing dialogs.
+
+## Visual library and maintenance acceptance (v0.9.3.1)
+
+- Open the game selector in both themes; check all five artwork tiles and detail images, and search the 66 research candidates. Research and planned games cannot be activated.
+- Run all 29 suites. Follow SERVER-MAINTENANCE-GUIDE.md in an isolated disposable server installation. Do not test permanent removal on a real world.
+- Confirm normal Install / Update and Verify / Repair still work; maintenance has one entry and uses applied paths without duplicate configuration.
+- Verify default preservation, offline refusal, exact confirmation, path preview, and protected/unclassified files. Exercise reinstall only on a test server.
+
+## Multi-game foundation acceptance (v0.9.3.0)
+
+- Open Game Library in Easy and Advanced Mode in both themes, at normal and minimum window sizes. Use mouse and keyboard to select each game; ICARUS is the only enabled game. Preview buttons must remain unavailable.
+- Close the library or return to ICARUS from the same page. Existing custom paths, persisted profile, world files and mods should be unchanged. Browsing while a server runs should not change status or require stopping it.
+- On a disposable instance, run the normal ICARUS start, status, safe stop and offline backup workflow; check Mod Centre and world transfers. Do not use production saves to deliberately exercise failure cases.
+- Run all 29 suites (including Test-GameCatalog.ps1). Do not publish until Windows testing is complete. Unapproved Nexus API code is omitted.
+
+## Contextual help acceptance (v0.9.2.4)
+- Hover over the Easy / Advanced dashboard and the Mod Centre, Mod Profiles and appearance dialogs in both themes. Check readable wrapped text including disabled actions and checkboxes.
+- Confirm a pending mod tick explains that it is a draft until saved. Hovering never changes files, starts jobs or exposes credentials.
+- In v0.9.2.4 run all 22 suites, including Test-HelpCoverage.ps1. Keep v0.9.2.3 for rollback. Do not publish this private build.
+
 # v0.9.1.1 Community & Startup Experience — release gate
 
 - Extract to a fresh folder; leave the older version available for rollback. Fully close earlier Companion (including tray). Stop the server safely and close ICARUS/SteamCMD. Run all 18 suites using Run-Beta-Tests.bat. Do not publish if any suite fails.

@@ -1,4 +1,4 @@
-// Native WPF view adapter. Legacy controls remain hidden as the existing engine's state model.
+﻿// Native WPF view adapter. Legacy controls remain hidden as the existing engine's state model.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,13 +62,13 @@ public sealed class CompanionNativePage {
     private static int SectionFor(string page,int top) {
         int[] boundaries;
         switch(page) {
-            case "Install": boundaries=new[]{200,260};break;
+            case "Install": boundaries=new[]{200,260,440};break;
             case "Worlds": boundaries=new[]{285,321};break;
             case "Settings": boundaries=new[]{180,345,450};break;
             case "Network": boundaries=new[]{100,240,440};break;
             case "Diagnostics": boundaries=new[]{110,168};break;
             case "Playit": boundaries=new[]{170,260};break;
-            case "Mods": boundaries=new[]{100,345,390,500,592};break;
+            case "Mods": boundaries=new[]{240,390,440,488,538};break;
             case "Performance": boundaries=new[]{450,638,763,910};break;
             case "Backups / Help": boundaries=new[]{128,307,397,455};break;
             case "Live log": boundaries=new[]{122};break;
@@ -83,13 +83,13 @@ public sealed class CompanionNativePage {
     private static string SectionTitle(string page,int n) {
         string[] titles;
         switch(page) {
-            case "Install": titles=new[]{"Installation paths","Server maintenance","Installation status"};break;
+            case "Install": titles=new[]{"Installation paths","Install and update","Installation status","Server maintenance"};break;
             case "Worlds": titles=new[]{"Prospect library","Transfer account","World actions"};break;
             case "Settings": titles=new[]{"Identity & access","Session configuration","Apply changes","Appearance & accessibility"};break;
             case "Network": titles=new[]{"UDP configuration","Connectivity tools","Remote access guide","LAN address stability"};break;
             case "Diagnostics": titles=new[]{"Diagnostic options","Run checks","Diagnostic report"};break;
             case "Playit": titles=new[]{"Agent setup","Tunnel endpoint","Discovery report"};break;
-            case "Mods": titles=new[]{"Local Mod Centre","Server mod library","Recovery and storage","Game installation","Synchronization","Comparison report"};break;
+            case "Mods": titles=new[]{"Mod library","Game installation","Safe mod copies","Storage","Restore previous versions","Comparison report"};break;
             case "Performance": titles=new[]{"Hardware readiness","Hardware & live telemetry","CPU scheduling","Guardian & recording","Windows power management"};break;
             case "Backups / Help": titles=new[]{"Backup actions","Safe operation","Transfer recovery","Help & files","Automated backups"};break;
             case "Live log": titles=new[]{"Log controls","Server output"};break;
@@ -212,7 +212,7 @@ public sealed class CompanionNativeBinding {
 public static class CompanionHelpTip {
     public static void Apply(Window window, FrameworkElement element, string description) {
         if (element == null || String.IsNullOrWhiteSpace(description)) return;
-        var text = new TextBlock { Text=description, TextWrapping=TextWrapping.Wrap, MaxWidth=340, FontSize=13 };
+        var text = new TextBlock { Text=description, TextWrapping=TextWrapping.Wrap, MaxWidth=340, FontSize=Math.Max(13,window.FontSize) };
         // Resolve brush from owning window explicitly: tooltip content lives in a popup.
         text.Foreground = (Brush)window.FindResource("TextBrush");
         var tip = new ToolTip { Content=text, Style=(Style)window.FindResource("HelpToolTip") };

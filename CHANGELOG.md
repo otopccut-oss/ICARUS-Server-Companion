@@ -1,3 +1,139 @@
+# v0.9.5.0 — Multi-Game Public Beta candidate
+
+- Prepared a five-game workspace public candidate: established ICARUS, maintainer-tested Valheim and Windrose, initial multiplayer-tested Bedrock, and Java awaiting real player acceptance.
+- Removed unapproved online Nexus API browsing, authorization and downloads from the public source and runtime. Local archive staging, Mod Centre and shareable profile references remain; browser download only.
+- Bundled original PNG bytes as bounded local base64 text artwork (SHA-256 checked in memory), retaining old updater ZIP allowlists in v0.9.0.21 and later. No weakening of old archive/hash verification.
+- Added offline local archive tests and expanded Java/Bedrock tooltip acceptance fixtures. Public package stays isolated and side-by-side, with all 29 Windows suites.
+- Updated supported game descriptions and public release documentation. Remaining Windows runtime tests required before publication.
+
+## Historical development milestones (private features listed below are not necessarily shipped in public v0.9.5.0)
+
+# v0.9.4.0 — Minecraft Bedrock Edition (private test)
+
+- Added a separate native Bedrock Windows workspace and original library thumbnail.
+- Official stable download discovery or trusted manual ZIP, guarded extraction, versioned installation, local integrity records and world-preserving staged update.
+- World, gameplay, port, LAN and optional Gamertag allowlist settings; verified offline world import/backup.
+- Native readiness, console, RAM/uptime, safe stop and separate IP/port copy actions; optional Windows loopback exemption with explicit consent.
+- Fleet path/port reservations, window close guard, theme and tooltips; 29 offline Windows suites. No Windows runtime claims or public release.
+
+# v0.9.3.9 — Minecraft Java Edition (private test)
+
+- Added isolated vanilla Minecraft Java workspace and fleet state, independent of the three previous games.
+- Official Mojang stable release metadata and size/SHA-1 verification; version-specific JARs, transactional active record and repair.
+- Explicit EULA, Java major/64-bit validation, RAM headroom and TCP conflict checks; guided settings and world import.
+- Native stdin stop, captured console, observed readiness, local/LAN copy, SHA-256 verified offline backups.
+- Updated both themes, original sandbox artwork, Windows fixture suite and private acceptance instructions.
+- Actual Java downloads, server startup, multiplayer and WPF tests remain pending. Bedrock is next; public release remains gated.
+
+# v0.9.3.8 — Multi-Server Foundation (private test)
+
+- Modeless Valheim and Windrose workspaces with independent state, process monitoring and navigation back to ICARUS.
+- Fleet overview in Easy and Advanced dashboards, one managed session per title, existing window focus and close protection.
+- Conservative port and storage overlap guards; allow offline work with other healthy games online; serialize installers.
+- Theme synchronization, fixture suite and mixed-game acceptance checklist. Windows runtime testing pending.
+- Minecraft Java and Bedrock next; no GitHub publication at this milestone.
+
+# v0.9.3.7 — Stability & Connectivity (private test)
+
+- Initialize fresh SteamCMD and retry the same app once for transient exit 7 or missing configuration; no success inferred from an existing executable alone.
+- Theme-aware editable and non-editable combo templates for WPF game/appearance/mod dialogs.
+- Valheim session-scoped native six-digit join-code detection, copy invite, Steam loopback and LAN address buttons, clear connection help; hide known invite codes in app log preview.
+- Add invite/connection controls to the shared game-integration acceptance checklist and plan separate server/system CPU readings as part of Resource Intelligence.
+- Maintainer reported Valheim installation, startup, local connection, backup and shutdown worked in v0.9.3.6, and Windrose installation worked after manual retry. New code still requires Windows validation and the public release gate.
+
+# v0.9.3.6 — Windrose Install & Setup Hotfix (private test)
+
+- Fix protected-path JSON array handoff for Windrose and Valheim; retain individual absolute paths.
+- Fresh Windrose install/start bypass the empty backup job; existing native data continues to require backup. Recheck fresh path at launch and in installer.
+- First-run editable draft settings, preserved until explicit native Save or discard. No synthetic game JSON or automatic password application.
+- Improve install failure reporting and add regression fixtures. Actual Windows tests outstanding; multi-server milestone moves to v0.9.3.7.
+
+# v0.9.3.5 — Windrose Startup Hotfix (private test)
+
+- Replaced a typographic apostrophe in a single-quoted PowerShell string that prevented the Windrose workspace from loading on Windows.
+- Added a source-wide smart-quote guard to the Windows parser smoke test. No changes to save, server, SteamCMD, or backup behavior.
+- Windows retest required. Multi-server milestone moves to v0.9.3.6.
+
+# v0.9.3.4 — Windrose Integration & Game Library Artwork (private test)
+
+- Added a Windrose workspace, SteamCMD app 4129620 and isolated native save/config folders.
+- Offline native JSON editor and world metadata selection retain game identity and unknown fields, with a verified original config copy.
+- Launch the official foreground batch, monitor new log evidence and actual process state, copy invite code; manual publisher-documented console close with post-exit backup. No force termination or claimed save consistency.
+- Added larger game thumbnails, search by name/genre/status, official media-resource links, local PNG/JPEG overrides and reset. Bundled original art remains; no unauthorized publisher assets included.
+- Retained the one-managed-game boundary, updated package/version metadata and included a 26th Windows fixture suite. Windows and multiplayer testing are still outstanding.
+
+# v0.9.3.3 — Valheim First Integration (private test)
+
+- Added an integrated Valheim workspace reached through the game library in either mode.
+- Reused the shared SteamCMD installer for app 896660, with isolated game data, installation, logs, configuration and backups.
+- Added validated server settings, Windows-user-protected password persistence, offline world pair import and verified backups.
+- Added owned process startup, actual log-based readiness, live log, uptime/RAM and verified-console graceful shutdown request.
+- Guarded against switching or launching competing managed games; Windrose remains planned.
+- Added Valheim fixture coverage (25 suites in total), updated game-catalog and themed-window smoke tests.
+- Private test only: Windows runtime, real SteamCMD and multiplayer tests remain outstanding.
+
+# v0.9.3.2 — Dashboard & Theme Polish (private test)
+
+- Game selection moved out of the sidebar into the server control area on both dashboards, using one shared library action.
+- Shared native caption theme helper for the main window and all DediDeck-themed WPF dialogues. Exact caption and text palette on supported Windows 11 builds; immersive dark fallback where supported, with system high contrast respected.
+- Existing window chrome (resize, maximize, close, dragging), server operations, game availability and interface mode behaviour are unchanged.
+- Windows regression and caption rendering tests remain required.
+
+# v0.9.3.1 — Visual Game Library & Server Maintenance (private test)
+
+- Three original game-themed artwork tiles and detail images bundled locally.
+- Searchable, non-operational research list of 66 additional titles from the user-supplied spreadsheet; ICARUS remains the only manageable game.
+- One server maintenance dialog under Install: uninstall, reinstall using existing SteamCMD, or remove identified dedicated-server data.
+- Preserve data by default; reviewed paths, typed confirmation, offline and protected-path checks, file metadata revalidation and verified backup identification.
+- Unrecognized files, client data and shared SteamCMD are not removed. No automatic server restart.
+- New contextual tooltips, isolated removal fixture suite, and visual library smoke checks. Windows execution and Nexus registration remain release gates.
+
+# v0.9.3.0 — Multi-Game Foundation (private integration test)
+
+- Native Game Library from the sidebar in Easy and Advanced Mode, with themed keyboard-accessible selection and contextual help.
+- Built-in game catalogue for ICARUS, Valheim and Windrose; only ICARUS is manageable in this build.
+- Game-scoped context boundary preserves the legacy ICARUS profile exactly and reserves separate future-game paths without creating them.
+- Preview selection cannot reach a game engine. Existing ICARUS start, stop, mods, backups, settings and network behavior remain unchanged.
+- Added game-catalogue and game-library regression coverage. No public Nexus release or updater asset yet.
+
+# v0.9.2.4 — Contextual Help (private integration test)
+
+- Expanded action-specific help across the modern main shell, legacy-backed WPF pages and all new mod dialogs.
+- Consistent theme-aware, wrapped hover text with accessibility help and disabled-control support; dynamically generated mod checkboxes explain draft versus applied state.
+- Added WPF help coverage regression suite. No changes to server lifecycle, file-transfer or Nexus download logic. English help text; preview translations unchanged.
+- Private Nexus test gate remains in effect.
+
+# v0.9.2.3 — Mod Centre Simplified (private integration test)
+
+- Drag-and-drop ZIP/PAK import, destination selector (server/game/both), reviewed version replacement, and Nexus staging handoff.
+- Searchable checkbox server library; offline verified enable/disable, in-memory draft retention, manual start guard and applied startup list.
+- Non-deleting copy directions; keep server-only and game-only files, skip disabled server files during game-to-server copies.
+- Added explicit recovery controls, separate world-save transfer shortcut and synthetic regression suite.
+- Existing world data, profile tool and Nexus browsing retained. Windows acceptance and Nexus registration pending.
+
+# v0.9.2.2 — Mod Profiles & Friends (private integration test)
+
+- Added shareable metadata-only mod profiles, exact client comparison and optional Nexus receipt references.
+- Added a standalone client-only profile launcher, auto-detection, trusted local PAK/ZIP staging and link/checklist actions.
+- Added reviewed client sync with all sources verified, default keep-extra mode, opt-in exact mirror and verified transfer backups.
+- Added guarded client restore and offline synthetic profile tests; no automatic download or dependency resolution.
+- Existing server management, data locations, and Nexus catalogue unchanged. Private test only until registration and acceptance.
+
+# v0.9.2.1 — Nexus Catalogue (private integration test)
+
+- Added paged Nexus V2 catalogue browsing and name search (25 records/request), sort and optional exact category; retained V1 feeds and ID/URL lookup.
+- Added optional selected-mod image preview, available catalogue details and Nexus account download-history update indicator; no automatic update claims.
+- Added browser-download ZIP/PAK staging for free accounts and optional in-memory connection across dialog reopen.
+- Added read-only receipt-to-active-PAK SHA-256 comparison. Manual imports are explicitly unlinked.
+- Added offline fixtures for requests, responses, previews, manual archives and local receipt matching. Windows and live account acceptance remain pending.
+- Private test only. No public release or updater asset before registration.
+
+# v0.9.2.0 — Nexus Foundation (private integration test)
+
+- Added Nexus account, catalogue, file selection, staged download and selected server .pak import.
+- Preserved v0.9.1.1 core server and backup workflows. No public release until Nexus registration and Windows checks.
+- Added offline Nexus fixture and XAML smoke tests.
+
 # v0.9.1.1 Public Beta candidate — Community & Startup Experience
 
 - Add a dismissible startup monitor in the WPF shell, visible in both modes and across pages. Tracks five observed milestones including locally verified query response; no artificial percent, countdown, or automatic stop. Existing console and safety checks unchanged.
