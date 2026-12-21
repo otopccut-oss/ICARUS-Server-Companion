@@ -1,5 +1,5 @@
 ﻿# Official GitHub beta release discovery and side-by-side installation. No credentials or telemetry.
-$script:companionVersion=[version]'0.9.1.1'
+$script:companionVersion=[version]'0.9.5.0'
 $script:companionRepo='https://github.com/otopccut-oss/ICARUS-Server-Companion'
 function Select-CompanionRelease($Releases,[version]$Current){
     $candidates=@()

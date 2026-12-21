@@ -1,0 +1,116 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="DediDeck | Server Maintenance" Width="850" Height="780" MinWidth="630" MinHeight="620" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}"
+  FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Resources>
+    <SolidColorBrush x:Key="AppBg" Color="#0C141D"/>
+    <SolidColorBrush x:Key="CardBg" Color="#172430"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#E6EEF5"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#A7B7C7"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#56DACC"/>
+    <SolidColorBrush x:Key="GoldBrush" Color="#E1B464"/>
+    <SolidColorBrush x:Key="ActiveNav" Color="#1B424C"/>
+    <SolidColorBrush x:Key="ButtonBg" Color="#243A4A"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#375268"/>
+    <SolidColorBrush x:Key="BorderBrushSoft" Color="#263847"/>
+    <SolidColorBrush x:Key="StatusGreen" Color="#42DF83"/>
+    <SolidColorBrush x:Key="StatusRed" Color="#F05252"/>
+    <SolidColorBrush x:Key="ScrollTrack" Color="#1B2C39"/>
+    <SolidColorBrush x:Key="ScrollThumb" Color="#58798B"/>
+    <Style x:Key="HelpToolTip" TargetType="ToolTip">
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Padding" Value="12"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+        <Border CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"><ContentPresenter/></Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource ButtonBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="15,11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.78"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Margin" Value="0,0,0,9"/>
+      <Setter Property="Padding" Value="13,15"/>
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Surface" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+          <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource ActiveNav}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource GoldBrush}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="18">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,11">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="Server Maintenance" Foreground="{DynamicResource GoldBrush}" FontSize="25" FontWeight="SemiBold"/>
+        <TextBlock Text="ICARUS • Stop the server, game and SteamCMD before previewing removal." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0"/>
+      </StackPanel>
+      <Button x:Name="CloseWindow" Grid.Column="1" Content="Close" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="Close without applying any unconfirmed removal." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Close without applying any unconfirmed removal."/>
+    </Grid>
+    <Border Grid.Row="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,11">
+      <StackPanel>
+        <TextBlock Text="Choose an operation" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <RadioButton x:Name="Uninstall" GroupName="MaintenanceMode" Content="Uninstall server files" IsChecked="True" Foreground="{DynamicResource TextBrush}" Margin="0,3" ToolTip="Remove identified dedicated server binaries while leaving unchecked data categories intact." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Remove identified dedicated server binaries while leaving unchecked data categories intact."/>
+        <RadioButton x:Name="Reinstall" GroupName="MaintenanceMode" Content="Uninstall and reinstall with SteamCMD" Foreground="{DynamicResource TextBrush}" Margin="0,3" ToolTip="Remove the reviewed files, then reuse the existing official Verify / Repair installer. A failed download can be retried." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Remove the reviewed files, then reuse the existing official Verify / Repair installer. A failed download can be retried."/>
+        <RadioButton x:Name="Wipe" GroupName="MaintenanceMode" Content="Complete server removal (identified data only)" Foreground="{DynamicResource StatusRed}" Margin="0,3" ToolTip="Permanently remove identified server files, settings, worlds, managed mods, logs and verified server backups. Other files are protected." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Permanently remove identified server files, settings, worlds, managed mods, logs and verified server backups. Other files are protected."/>
+        <TextBlock Text="Also remove (unchecked = keep)" Foreground="{DynamicResource MutedBrush}" Margin="0,11,0,5"/>
+        <UniformGrid Columns="2">
+          <CheckBox x:Name="RemoveSettings" Foreground="{DynamicResource TextBrush}" Content="Server settings" Margin="0,4" ToolTip="Remove the dedicated WindowsServer configuration folder. Leave unchecked to retain server settings." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Remove the dedicated WindowsServer configuration folder. Leave unchecked to retain server settings."/>
+          <CheckBox x:Name="RemoveWorlds" Foreground="{DynamicResource TextBrush}" Content="Worlds and saves" Margin="0,4" ToolTip="Remove the dedicated server player data and worlds. This is permanent if you confirm." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Remove the dedicated server player data and worlds. This is permanent if you confirm."/>
+          <CheckBox x:Name="RemoveBackups" Foreground="{DynamicResource TextBrush}" Content="Verified server backups" Margin="0,4" ToolTip="Remove verified DediDeck server world and server-destination transfer backups only. Client and unknown backups stay." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Remove verified DediDeck server world and server-destination transfer backups only. Client and unknown backups stay."/>
+          <CheckBox x:Name="RemoveMods" Foreground="{DynamicResource TextBrush}" Content="Managed server mods" Margin="0,4" ToolTip="Remove enabled and disabled PAKs from the dedicated server mod folders, not your normal game." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Remove enabled and disabled PAKs from the dedicated server mod folders, not your normal game."/>
+        </UniformGrid>
+        <Button x:Name="Preview" Content="Preview affected paths and size" Margin="0,10,0,0" ToolTip="Scan only the applied dedicated-server paths and verify backup ownership. No files are changed during preview." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Scan only the applied dedicated-server paths and verify backup ownership. No files are changed during preview."/>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="2" CornerRadius="10" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" Padding="12">
+      <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock x:Name="PlanSummary" Text="Preview the operation before continuing." Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,7"/>
+        <TextBox x:Name="PlanDetails" Grid.Row="1" Text="Your normal game, shared SteamCMD, DediDeck installation and unrelated files are never included. Unrecognized files will be left in place."
+          IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AcceptsReturn="True"
+          Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="8"
+          ToolTip="Review every affected file or directory, estimated file size and any excluded files before confirming." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Review every affected file or directory, estimated file size and any excluded files before confirming."/>
+      </Grid>
+    </Border>
+    <StackPanel Grid.Row="3" Margin="0,11,0,0">
+      <TextBlock x:Name="ConfirmationLabel" Text="A confirmation phrase appears after preview." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBox x:Name="Confirmation" IsEnabled="False" Background="{DynamicResource CardBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="9" VerticalContentAlignment="Center" AutomationProperties.Name="Type confirmation phrase"
+          ToolTip="Type the exact displayed phrase. Changing any option requires a new preview." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Type the exact displayed phrase. Changing any option requires a new preview."/>
+        <Button x:Name="Execute" Grid.Column="1" Content="Apply reviewed removal" IsEnabled="False" BorderBrush="{DynamicResource StatusRed}" Margin="9,0,0,0"
+          ToolTip="Permanently remove only the freshly revalidated previewed targets. A changed path or file cancels the operation." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Permanently remove only the freshly revalidated previewed targets. A changed path or file cancels the operation."/>
+      </Grid>
+      <TextBlock x:Name="Status" Text="No changes made." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </StackPanel>
+  </Grid>
+</Window>

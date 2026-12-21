@@ -4,7 +4,7 @@ Startup-Core.ps1 is a read-only, launch-scoped milestone state machine. It obser
 
 Admin-Core.ps1 now scans VDF tokens with bounded length/depth/count; it only extracts app 2089300's depots/branches/public buildid, requiring a complete structure and unique target. Diagnostics classify bounded Steam output and do not paste raw content into the UI. Metadata failure retains local manifest readings when available. Installer output streams to the existing install log and requires an explicit app-specific SteamCMD success message plus exit zero and expected executable. SteamCMD wording can vary; unrecognized success is treated as unconfirmed, so inspect the log. This is not a binary or mod compatibility test. Live Windows/SteamCMD testing is required.
 
-Build packaging and updater schema remain flat and backward compatible; the emblem is distributed as the existing Companion.ico (no new PNG entries in the portable ZIP). GitHub Pages contains the new artwork and historical v0.9.1.0 screenshots.
+Build packaging and updater schema remain flat and backward compatible; the emblem is distributed as the existing Companion.ico (no new PNG entries in the portable ZIP). At v0.9.1.1, GitHub Pages contained the new artwork and historical v0.9.1.0 screenshots. The v0.9.5.0 repository gallery now includes updated, redacted Windows captures; this is a documentation-only change, not a change to portable archive contents or updater metadata.
 
 # DediDeck v0.9.1.0 transition notes
 

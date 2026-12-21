@@ -1,0 +1,181 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DediDeck | Valheim Server Companion" Width="1120" Height="830" MinWidth="760" MinHeight="570" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}"
+ FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Resources>
+    <SolidColorBrush x:Key="AppBg" Color="#0C141D"/>
+    <SolidColorBrush x:Key="CardBg" Color="#172430"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#E6EEF5"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#A7B7C7"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#56DACC"/>
+    <SolidColorBrush x:Key="GoldBrush" Color="#E1B464"/>
+    <SolidColorBrush x:Key="ActiveNav" Color="#1B424C"/>
+    <SolidColorBrush x:Key="ButtonBg" Color="#243A4A"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#375268"/>
+    <SolidColorBrush x:Key="BorderBrushSoft" Color="#263847"/>
+    <SolidColorBrush x:Key="StartBg" Color="#1E6851"/>
+    <SolidColorBrush x:Key="StopBg" Color="#592D38"/>
+    <SolidColorBrush x:Key="ActionText" Color="#F0F8F7"/>
+    <SolidColorBrush x:Key="StatusYellow" Color="#F9C744"/>
+    <SolidColorBrush x:Key="StatusGreen" Color="#42DF83"/>
+    <SolidColorBrush x:Key="StatusRed" Color="#F05252"/>
+    <SolidColorBrush x:Key="ScrollTrack" Color="#1B2C39"/>
+    <SolidColorBrush x:Key="ScrollThumb" Color="#58798B"/>
+    <Style x:Key="HelpToolTip" TargetType="ToolTip">
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      <Setter Property="Padding" Value="12"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+        <Border CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"><ContentPresenter/></Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource ButtonBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="15,11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.78"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Margin" Value="0,0,0,9"/>
+      <Setter Property="Padding" Value="13,15"/>
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Surface" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+          <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource ActiveNav}"/><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource GoldBrush}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  <Style x:Key="PageComboItem" TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="Padding" Value="10,8"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="ComboItemSurface" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="ComboItemSurface" Property="Background" Value="{DynamicResource ActiveNav}"/></Trigger><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ComboItemSurface" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="PageCombo" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="Background" Value="{DynamicResource AppBg}"/><Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="MinHeight" Value="38"/><Setter Property="ItemContainerStyle" Value="{StaticResource PageComboItem}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+        <Grid x:Name="ComboRoot">
+          <ToggleButton x:Name="DropToggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="ComboSurface" Background="{DynamicResource AppBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7"><Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Data="M 0,0 L 5,5 L 10,0" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.8"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+          <ContentPresenter x:Name="SelectedDisplay" IsHitTestVisible="False" Margin="10,6,30,6" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+          <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Visibility="Collapsed" Margin="3,2,30,2" Padding="7,4" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}" SelectionBrush="{DynamicResource ActiveNav}" IsReadOnly="{TemplateBinding IsReadOnly}" VerticalContentAlignment="Center" BorderThickness="0">
+            <TextBox.Template><ControlTemplate TargetType="TextBox"><Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/></Border></ControlTemplate></TextBox.Template>
+          </TextBox>
+          <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7" Padding="4"><ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True"><ItemsPresenter/></ScrollViewer></Border>
+          </Popup>
+        </Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsEditable" Value="True"><Setter TargetName="SelectedDisplay" Property="Visibility" Value="Collapsed"/><Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="DropToggle" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="ComboRoot" Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="18">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,15">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Image x:Name="GameArt" Width="68" Height="68" Stretch="UniformToFill" Margin="0,0,13,0"/>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Text="Valheim" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource GoldBrush}"/>
+        <TextBlock Text="DEDICATED SERVER  /  WINDOWS BETA PREVIEW" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
+      </StackPanel>
+      <Button x:Name="ReturnGame" Content="Back to dashboard" Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip="Return to the main dashboard without stopping this server. The independent workspace keeps monitoring in the taskbar." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Return to the main dashboard without stopping this server. The independent workspace keeps monitoring in the taskbar."/>
+    </Grid>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="5*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,12,0">
+        <StackPanel Margin="0,0,4,0">
+          <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="YOUR SERVER" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+              <TextBlock x:Name="ServerStatus" Text="SERVER STOPPED" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource StatusRed}" Margin="0,7,0,4" TextWrapping="Wrap"/>
+              <TextBlock x:Name="ServerDetail" Text="Install the dedicated server to begin." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+              <UniformGrid Columns="2" Margin="0,0,0,8">
+                <Button x:Name="Start" Content="Start server" Background="{DynamicResource StartBg}" Foreground="{DynamicResource ActionText}" Margin="0,0,5,0" IsEnabled="False" ToolTip="Save the validated settings, verify an offline backup of existing data and start Valheim." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Save the validated settings, verify an offline backup of existing data and start Valheim."/>
+                <Button x:Name="Stop" Content="Safe stop" Background="{DynamicResource StopBg}" Foreground="{DynamicResource ActionText}" Margin="5,0,0,0" IsEnabled="False" ToolTip="Ask players to leave, then send Ctrl+C to the verified isolated console. Wait until the process exits." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Ask players to leave, then send Ctrl+C to the verified isolated console. Wait until the process exits."/>
+              </UniformGrid>
+              <UniformGrid Columns="2">
+                <Button x:Name="Install" Content="Install / Update" Margin="0,0,5,0" ToolTip="Download or update official Valheim dedicated server app 896660 using the shared SteamCMD installer, after offline backup." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Download or update official Valheim dedicated server app 896660 using the shared SteamCMD installer, after offline backup."/>
+                <Button x:Name="Repair" Content="Verify / Repair" Margin="5,0,0,0" ToolTip="Run the official SteamCMD validate action while offline. Existing worlds are backed up first." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Run the official SteamCMD validate action while offline. Existing worlds are backed up first."/>
+              </UniformGrid>
+            </StackPanel>
+          </Border>
+          <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="SERVER SETTINGS" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,2"/>
+              <TextBlock Foreground="{DynamicResource MutedBrush}" Text="Server name" Margin="0,9,0,4"/><TextBox x:Name="ServerName"  Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="8" MinHeight="34" AutomationProperties.Name="ServerName" ToolTip="Choose a friendly name for the Valheim server." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Choose a friendly name for the Valheim server."/>
+              <TextBlock Foreground="{DynamicResource MutedBrush}" Text="World name (select existing or type a new one)" Margin="0,9,0,4"/><ComboBox x:Name="WorldName" Style="{StaticResource PageCombo}" IsEditable="True" StaysOpenOnEdit="True" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="8" MinHeight="34" AutomationProperties.Name="WorldName" ToolTip="Choose an existing local world pair or type a new world name." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Choose an existing local world pair or type a new world name."/>
+              <TextBlock Foreground="{DynamicResource MutedBrush}" Text="Join password" Margin="0,9,0,4"/><PasswordBox x:Name="Password" MaxLength="64" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="8" MinHeight="34" AutomationProperties.Name="Password" ToolTip="Enter 5 to 64 letters, digits, underscores or hyphens. Do not share the password publicly." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Enter 5 to 64 letters, digits, underscores or hyphens. Do not share the password publicly."/>
+              <TextBlock Text="At least 5 characters. Saved encrypted for this Windows account; Windows process arguments still contain it while running." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,2"/>
+              <TextBlock Foreground="{DynamicResource MutedBrush}" Text="Base UDP port" Margin="0,9,0,4"/><TextBox x:Name="Port" MaxLength="5" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" Padding="8" MinHeight="34" AutomationProperties.Name="Port" ToolTip="Choose a free base UDP port; Valheim also uses the next port." ToolTipService.ShowOnDisabled="True" AutomationProperties.HelpText="Choose a free base UDP port; Valheim also uses the next port."/>
+              <CheckBox x:Name="Public" Content="List my server publicly" Foreground="{DynamicResource TextBrush}" Margin="0,5" ToolTip="Show the server in the Valheim browser. A password is still required." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Show the server in the Valheim browser. A password is still required."/>
+              <CheckBox x:Name="Crossplay" Content="Enable crossplay (PlayFab)" Foreground="{DynamicResource TextBrush}" Margin="0,5" ToolTip="Use the crossplay relay backend instead of Steam-only connectivity." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Use the crossplay relay backend instead of Steam-only connectivity."/>
+              <Button x:Name="Save" Content="Save settings" Margin="0,9,0,0" ToolTip="Store Valheim settings in its separate profile. Does not start the server." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Store Valheim settings in its separate profile. Does not start the server."/>
+            </StackPanel>
+          </Border>
+          <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="WORLDS &amp; BACKUPS" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10"/>
+              <Button x:Name="Import" Content="Import existing world"  ToolTip="Select a local .fwl file with its matching .db file. Both are verified and copied; existing names will not be overwritten. Close Valheim first." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Select a local .fwl file with its matching .db file. Both are verified and copied; existing names will not be overwritten. Close Valheim first."/>
+              <Button x:Name="Backup" Content="Back up offline" Margin="0,8,0,0" ToolTip="Create a hash-verified copy of the complete isolated Valheim save directory. Does not delete older backups." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Create a hash-verified copy of the complete isolated Valheim save directory. Does not delete older backups."/>
+              <UniformGrid Columns="2" Margin="0,8,0,0">
+                <Button x:Name="OpenData" Content="Open world folder" Margin="0,0,5,0" ToolTip="Open the isolated Valheim server save directory in Explorer." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open the isolated Valheim server save directory in Explorer."/>
+                <Button x:Name="OpenBackups" Content="Open backups" Margin="5,0,0,0" ToolTip="Open Valheim backup storage to inspect completed manifests and files." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Open Valheim backup storage to inspect completed manifests and files."/>
+              </UniformGrid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <Grid Grid.Column="1">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+          <StackPanel>
+            <TextBlock Text="SESSION &amp; CONNECTION" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+            <TextBlock x:Name="SessionInfo" Text="Uptime: —" Margin="0,8,0,4" TextWrapping="Wrap"/>
+            <TextBlock x:Name="NetworkInfo" Text="UDP 2456–2457 • Steam" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <TextBlock x:Name="InviteInfo" Text="Connection details available after server startup." TextWrapping="Wrap" Foreground="{DynamicResource GoldBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <Button x:Name="CopyInvite" Content="Copy invite code" IsEnabled="False" Visibility="Collapsed" ToolTip="Copy the six-digit code reported by the current verified Crossplay server. Share it privately." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Copy the six-digit code reported by the current verified Crossplay server. Share it privately."/>
+            <Button x:Name="CopyLocal" Content="Copy local connection" IsEnabled="False" ToolTip="Copy the loopback address for this PC only (Steam backend)." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Copy the loopback address for this PC only (Steam backend)."/>
+            <Button x:Name="CopyConnection" IsEnabled="False" Content="Copy LAN connection"  ToolTip="Copy detected local IPv4 connection addresses and the saved base port. Does not include the password or prove external reachability." ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="450" ToolTipService.ShowDuration="18000" AutomationProperties.HelpText="Copy detected local IPv4 connection addresses and the saved base port. Does not include the password or prove external reachability."/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+          <StackPanel>
+            <TextBlock Text="ISOLATED STORAGE" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+            <TextBlock x:Name="StorageInfo" Text="Separate Valheim installation, save and backup paths." TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource MutedBrush}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <TextBlock x:Name="LogTitle" Text="LIVE SERVER / INSTALL LOG" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,9"/>
+            <TextBox x:Name="LogView" Grid.Row="1" Text="No session yet." IsReadOnly="True" Background="{DynamicResource AppBg}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="8"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    <TextBlock x:Name="ActionNote" Grid.Row="2" Text="No server operation requested." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" MinHeight="34"/>
+  </Grid>
+</Window>

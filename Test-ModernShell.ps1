@@ -2,10 +2,13 @@
 # Run: powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\Test-ModernShell.ps1
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Startup-Core.ps1')
+. (Join-Path $PSScriptRoot 'Core.ps1')
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 $script:passed=0
 function Expect($condition,[string]$message){if(!$condition){throw "FAIL: $message"};$script:passed++;Write-Host "PASS: $message"}
 foreach($file in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File){
+    $source=Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+    Expect ($source -notmatch '[\u2018-\u201F]') ('No smart quotes in '+$file.Name)
     $tokens=$null;$errors=$null
     [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName,[ref]$tokens,[ref]$errors)
     Expect ($errors.Count -eq 0) ('Parse '+$file.Name+': '+($errors.Message -join '; '))
@@ -104,9 +107,172 @@ try{
     $script:startupMilestones=$null
     Expect ($script:modernNav.Count -eq 15) 'All 15 navigation destinations created'
     Expect ($null -ne $script:modernNodes.TutorialButton.ToolTip) 'Tutorial button has contextual tooltip'
+    Expect ($script:modernNodes.GameLibraryButton.IsEnabled -and $script:modernNodes.GameLibraryButton.ToolTip.Content.Text -match 'planned games') 'Game library launcher is available with contextual help'
+    function Test-LogicalAncestor($Element,$Expected){
+        while($Element){if([object]::ReferenceEquals($Element,$Expected)){return $true};$Element=[Windows.LogicalTreeHelper]::GetParent($Element)}
+        return $false
+    }
+    Expect ($null -ne $script:modernWindow.FindName('FleetSummary')) 'Advanced fleet overview exists'
+    Expect ($null -ne $script:modernWindow.FindName('EasyFleetSummary')) 'Easy fleet overview exists'
+    Expect (Test-LogicalAncestor $script:modernNodes.GameLibraryButton $script:modernNodes.DashboardView) 'Advanced game selector belongs to Dashboard'
+    Expect (Test-LogicalAncestor $script:modernNodes.EasyGameLibraryButton $script:easyNodes.EasyView) 'Easy game selector belongs to Easy Dashboard'
+    Expect (!(Test-LogicalAncestor $script:easyNodes.ModeSwitch $script:modernNodes.DashboardView) -and !(Test-LogicalAncestor $script:easyNodes.ModeSwitch $script:easyNodes.EasyView)) 'Mode switch stays outside both dashboards'
+    Expect ($script:modernNodes.EasyGameLibraryButton.IsEnabled -and $script:modernNodes.EasyGameLibraryButton.ToolTip.Content.Text.Length -gt 20) 'Easy game selector has contextual help'
+    Expect ((ConvertTo-DediDeckColorRef ([Windows.Media.Color]::FromRgb(12,20,29))) -eq 0x1D140C) 'Caption colours convert to native COLORREF byte order'
+
+    $pageBefore=$script:modernPage;$modeBefore=$script:companionMode;$actionsBefore=$script:fixtureAction
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        $library=New-GameLibraryWindow -Owner $script:modernWindow -ActiveGameId 'icarus'
+        try{
+            $games=$library.FindName('GameList');$continue=$library.FindName('ContinueGame')
+            Expect ($games.Items.Count -eq 5) "Five game catalogue entries ($theme)"
+            foreach($item in $games.Items){Expect ($null -ne $item.Content.Children[0].Source) "Bundled artwork for $($item.Tag)"}
+            Expect ($null -ne $library.FindName('DetailArtwork').Source) 'Selected game artwork decoded' 
+            Expect ($games.SelectedItem.Tag -ceq 'icarus' -and $continue.IsEnabled) 'ICARUS opens as current game'
+            Expect ($library.Resources['TextBrush'].Color -eq $script:modernWindow.Resources['TextBrush'].Color) 'Library follows main theme'
+            $mainChrome=Get-DediDeckChromePalette $script:modernWindow
+            $libraryChrome=Get-DediDeckChromePalette $library
+            Expect ($mainChrome.Dark -eq ($theme -eq 'Dark') -and $libraryChrome.Dark -eq $mainChrome.Dark) "Title-bar mode follows applied palette ($theme)"
+            Expect ($libraryChrome.Caption -eq $mainChrome.Caption -and $libraryChrome.Text -eq $mainChrome.Text) 'Library caption and text use the main theme colours'
+
+            $games.SelectedItem=@($games.Items | Where-Object {$_.Tag -ceq 'valheim'})[0]
+            Update-GameLibraryDetails $library
+            Expect ($continue.IsEnabled -and $continue.Content -eq 'Continue with Valheim') 'Valheim private workspace selectable'
+            $games.SelectedItem=@($games.Items | Where-Object {$_.Tag -ceq 'windrose'})[0]
+            Update-GameLibraryDetails $library
+            Expect ($continue.IsEnabled -and $continue.Content -eq 'Continue with Windrose') 'Windrose private workspace selectable'
+            $games.SelectedItem=@($games.Items | Where-Object {$_.Tag -ceq 'minecraft-java'})[0]
+            Update-GameLibraryDetails $library
+            Expect ($continue.IsEnabled -and $continue.Content -eq 'Continue with Minecraft Java Edition') 'Minecraft Java private workspace selectable'
+            $games.SelectedItem=@($games.Items | Where-Object {$_.Tag -ceq 'minecraft-bedrock'})[0]
+            Update-GameLibraryDetails $library
+            Expect ($continue.IsEnabled -and $continue.Content -eq 'Continue with Minecraft Bedrock Edition') 'Bedrock private workspace selectable'
+            $library.FindName('GameSearch').Text='Viking';Update-GameLibraryFilter $library
+            Expect (@($games.Items|Where-Object {$_.Visibility -eq 'Visible'}).Count -eq 1 -and $games.SelectedItem.Tag -ceq 'valheim') 'Genre search selects visible game'
+            $library.FindName('GameSearch').Text='unmatchedfixture';Update-GameLibraryFilter $library
+            Expect (!$continue.IsEnabled -and !$games.SelectedItem) 'No results cannot activate a game'
+            $library.FindName('GameSearch').Text='';Update-GameLibraryFilter $library
+            Expect ($library.Tag -ceq 'icarus') 'Filtering and selecting never change current game'
+            $games.SelectedIndex=0;Update-GameLibraryDetails $library
+            Expect ($continue.IsEnabled -and $continue.Content -eq 'Continue with ICARUS') 'Can return to active ICARUS'
+            Switch-GameResearchView $library
+            Expect (!$continue.IsEnabled -and $library.FindName('ResearchList').Items.Count -eq 66) 'Research catalogue is read-only and complete'
+            $library.FindName('ResearchSearch').Text='7 Days to Die';Update-GameResearchList $library
+            Expect ($library.FindName('ResearchList').Items.Count -eq 1) 'Research name filter'
+            Switch-GameResearchView $library
+            Expect ($continue.IsEnabled -and $games.SelectedItem.Tag -ceq 'icarus') 'Research view does not change current selection'
+        }finally{$library.Close()}
+    }
+    . (Join-Path $PSScriptRoot 'Valheim-UI.ps1')
+    $valheimFixture=Join-Path ([IO.Path]::GetTempPath()) ('DediDeckValheimUi_'+[guid]::NewGuid().ToString('N'))
+    $valheimLayout=Get-ValheimLayout $valheimFixture
+    $valheimSettings=New-ValheimSettings
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        $valheim=New-ValheimWorkspace $script:modernWindow $valheimLayout $valheimSettings
+        try{
+            Expect ($valheim.FindName('ServerName').Text -eq $valheimSettings.Name -and $valheim.FindName('Port').Text -eq '2456') 'Valheim settings rendered'
+            Expect (!$valheim.FindName('Start').IsEnabled -and !$valheim.FindName('Stop').IsEnabled) 'Valheim initial actions are locked'
+            Expect (!$valheim.FindName('CopyInvite').IsEnabled -and !$valheim.FindName('CopyLocal').IsEnabled -and !$valheim.FindName('CopyConnection').IsEnabled) 'Copy controls initially locked until a verified session'
+            $combo=$valheim.FindName('WorldName');[void]$combo.ApplyTemplate()
+            $editor=$combo.Template.FindName('PART_EditableTextBox',$combo)
+            $popup=$combo.Template.FindName('PART_Popup',$combo)
+            Expect ($editor -is [Windows.Controls.TextBox] -and $popup -is [Windows.Controls.Primitives.Popup]) 'Editable combo has native WPF template parts'
+            Expect ($editor.Background.Color -eq $valheim.Resources['AppBg'].Color -and $editor.Foreground.Color -eq $valheim.Resources['TextBrush'].Color) "Editable combo uses $theme palette"
+            $combo.Text='FixtureWorld'
+            Expect ($combo.Text -ceq 'FixtureWorld') 'Editable combo accepts new world name'
+            Expect ($valheim.FindName('GameArt').Source -ne $null) 'Valheim workspace artwork present'
+            Expect ((Get-DediDeckChromePalette $valheim).Caption -eq (Get-DediDeckChromePalette $script:modernWindow).Caption) "Valheim follows current theme ($theme)"
+            Expect (!(Test-Path -LiteralPath $valheimFixture)) 'Opening Valheim workspace creates no files'
+        }finally{$valheim.Close()}
+    }
+    . (Join-Path $PSScriptRoot 'Windrose-UI.ps1')
+    $windroseFixture=Join-Path ([IO.Path]::GetTempPath()) ('DediDeckWindroseUi_'+[guid]::NewGuid().ToString('N'))
+    $windroseLayout=Get-WindroseLayout $windroseFixture
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        $windrose=New-WindroseWorkspace $script:modernWindow $windroseLayout
+        try{
+            Expect (!$windrose.FindName('Start').IsEnabled -and !$windrose.FindName('Stop').IsEnabled) 'Windrose initial server actions locked'
+            Expect ($windrose.FindName('ConfigNote').Text -match 'First launch') 'Windrose first-run instructions'
+            Expect ($windrose.Tag.DraftMode -and $windrose.FindName('ServerName').IsEnabled -and !$windrose.FindName('Save').IsEnabled) 'Fresh Windrose draft editable; native save locked'
+            $windrose.FindName('ServerName').Text='Crew fixture'
+            Reload-WindroseSettings $windrose
+            Expect ($windrose.FindName('ServerName').Text -ceq 'Crew fixture') 'Draft retained during reload without native configuration'
+            Expect ($windrose.FindName('GameArt').Source -ne $null) 'Windrose art present'
+            Expect ((Get-DediDeckChromePalette $windrose).Caption -eq (Get-DediDeckChromePalette $script:modernWindow).Caption) "Windrose follows current theme ($theme)"
+            Expect (!(Test-Path -LiteralPath $windroseFixture)) 'Opening Windrose workspace creates no files'
+        }finally{$windrose.Close()}
+    }
+    $mcFixture=Join-Path ([IO.Path]::GetTempPath()) ('DediDeckMinecraftUi_'+[guid]::NewGuid().ToString('N'))
+    $mcLayout=Get-MinecraftLayout $mcFixture
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        $mc=New-MinecraftWorkspace $script:modernWindow $mcLayout (New-MinecraftSettings)
+        try{
+            Expect ($mc.FindName('Port').Text -eq '25565' -and $mc.FindName('RAM').Text -eq '2') 'Minecraft beginner defaults visible'
+            Expect (!$mc.FindName('EulaAccepted').IsChecked -and !$mc.FindName('Start').IsEnabled -and !$mc.FindName('Stop').IsEnabled) 'No implicit EULA or startup'
+            Expect ($mc.FindName('GameArt').Source -ne $null) 'Minecraft original artwork available'
+            Expect ($mc.Resources['TextBrush'].Color -eq $script:modernWindow.Resources['TextBrush'].Color) ('Minecraft follows '+$theme+' palette')
+            Expect (!(Test-Path -LiteralPath $mcFixture)) 'Opening Minecraft creates no files'
+        }finally{$mc.Close()}
+    }
+    $bedFixture=Join-Path ([IO.Path]::GetTempPath()) ('DediDeckBedrockUi_'+[guid]::NewGuid().ToString('N'))
+    $bedLayout=Get-BedrockLayout $bedFixture
+    foreach($theme in @('Dark','Light')){
+        Set-ModernTheme $theme
+        $bed=New-BedrockWorkspace $script:modernWindow $bedLayout (New-BedrockSettings)
+        try{
+            Expect ($bed.FindName('Port').Text -eq '19132' -and $bed.FindName('PortV6').Text -eq '19133') 'Bedrock native default ports'
+            Expect (!$bed.FindName('TermsAccepted').IsChecked -and !$bed.FindName('Start').IsEnabled -and !$bed.FindName('Stop').IsEnabled) 'No implicit terms acceptance or startup'
+            Expect ($bed.FindName('GameArt').Source -ne $null) 'Bedrock thumbnail available'
+            Expect ($bed.Resources['TextBrush'].Color -eq $script:modernWindow.Resources['TextBrush'].Color) ('Bedrock follows '+$theme+' palette')
+            Expect (!(Test-Path -LiteralPath $bedFixture)) 'Opening Bedrock creates no files'
+        }finally{$bed.Close()}
+    }
+    $artFixture=Join-Path ([IO.Path]::GetTempPath()) ('DediDeckArtworkUi_'+[guid]::NewGuid().ToString('N'))
+    $previousArtBase=$script:gameLibraryArtworkBase
+    try{
+        $script:gameLibraryArtworkBase=$artFixture;$script:gameLibraryArt=@{}
+        [void][IO.Directory]::CreateDirectory($artFixture)
+        $fixturePng=Join-Path $artFixture 'fixture.png';[IO.File]::WriteAllBytes($fixturePng,[byte[]](Get-BundledGameArtworkBytes 'minecraft-bedrock'))
+        Set-GameLibraryLocalArtwork 'windrose' $fixturePng
+        $artPath=Get-GameLibraryArtPath 'windrose'
+        Expect (Test-Path -LiteralPath $artPath -PathType Leaf) 'Local image saved as isolated normalized PNG'
+        $img=Get-GameLibraryArtwork 'windrose'
+        Expect ($img.PixelWidth -le 640 -and $img.PixelHeight -le 640) 'Local thumbnail dimensions bounded'
+        [IO.File]::Delete($artPath);$script:gameLibraryArt=@{}
+        Expect ($null -ne (Get-GameLibraryArtwork 'windrose')) 'Original artwork remains available after removal'
+    }finally{
+        $script:gameLibraryArtworkBase=$previousArtBase;$script:gameLibraryArt=@{}
+        if(Test-Path -LiteralPath $artFixture){Remove-Item -LiteralPath $artFixture -Recurse -Force}
+    }
+
+    . (Join-Path $PSScriptRoot 'ServerMaintenance-UI.ps1')
+    $maintenance=New-ServerMaintenanceWindow $script:modernWindow
+    try{
+        $opts=Get-MaintenanceWindowOptions $maintenance
+        Expect ($opts.Mode -eq 'Uninstall' -and !$opts.RemoveSettings -and !$opts.RemoveWorlds -and !$opts.RemoveBackups -and !$opts.RemoveMods) 'Maintenance preserves data by default'
+        Expect (!$maintenance.FindName('Execute').IsEnabled) 'Maintenance cannot execute without reviewed plan'
+        $maintenance.FindName('Wipe').IsChecked=$true;Update-MaintenanceChoices $maintenance
+        $opts=Get-MaintenanceWindowOptions $maintenance
+        Expect ($opts.Mode -eq 'Wipe' -and $opts.RemoveWorlds -and $opts.RemoveBackups -and $opts.RemoveMods -and $opts.RemoveSettings) 'Wipe visibly selects data categories'
+        $maintenance.FindName('Uninstall').IsChecked=$true;Update-MaintenanceChoices $maintenance
+        $opts=Get-MaintenanceWindowOptions $maintenance
+        Expect (!$opts.RemoveWorlds -and !$opts.RemoveBackups -and !$opts.RemoveMods -and !$opts.RemoveSettings) 'Changing from wipe resets destructive options'
+        Expect (!$maintenance.FindName('Execute').IsEnabled) 'Changed maintenance options invalidate preview'
+    }finally{$maintenance.Close()}
+    Set-ModernTheme 'Dark'
+    Expect ($script:modernPage -ceq $pageBefore -and $script:companionMode -ceq $modeBefore -and $script:fixtureAction -eq $actionsBefore) 'Browsing games never changes navigation, mode or server state'
     Expect ([Windows.Controls.ToolTipService]::GetShowOnDisabled($script:modernNodes.StopServer)) 'Disabled stop button still has help'
     Expect ($script:beginnerHelp.steps.Count -eq 15) 'All tutorial steps loaded'
     Expect ($null -ne $script:modernNodes.ReadinessOpen.ToolTip) 'Readiness shortcut has help'
+    foreach($id in @('EasyMods','EasyUpdate','EasyNext','EasyRecommend','EasyHealthDiagnostics','StartupLog','ModeSwitch')){
+        $element=$script:modernWindow.FindName($id)
+        Expect ($element.ToolTip -is [Windows.Controls.ToolTip] -and $element.ToolTip.Content.Text.Length -gt 20) "$id has contextual help"
+        Expect ([Windows.Controls.ToolTipService]::GetShowOnDisabled($element)) "$id has disabled-control help"
+    }
     Expect ($script:fixtureAction -eq 0) 'Help setup does not run server actions'
     $script:modernNodes.ReadinessOpen.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     Expect ($script:modernPage -eq 'Performance') 'Readiness shortcut opens Performance'
@@ -229,6 +395,18 @@ try{
     function Get-EasyLiveChecks { [pscustomobject]@{Installed=$true;Configured=$true;WorldValid=$true} }
     Set-CompanionMode Easy
     Expect ($script:easyNodes.EasyView.Visibility -eq 'Visible' -and $script:modernNodes.DashboardView.Visibility -eq 'Collapsed') 'Easy dashboard replaces advanced dashboard only'
+    $fixtureLibraryOpens=0
+    $originalLibraryAction=(Get-Command Show-GameLibrary).ScriptBlock
+    function Show-GameLibrary {$script:fixtureLibraryOpens++}
+    try{
+        $script:modernNodes.EasyGameLibraryButton.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+        Expect ($script:fixtureLibraryOpens -eq 1 -and $script:fixtureAction -eq $beforeEasy) 'Easy selector delegates to the shared read-only library'
+        Set-CompanionMode Advanced
+        $script:modernNodes.GameLibraryButton.RaiseEvent((New-Object Windows.RoutedEventArgs -ArgumentList ([Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+        Expect ($script:fixtureLibraryOpens -eq 2 -and $script:fixtureAction -eq $beforeEasy) 'Advanced selector delegates to the same library'
+        Set-CompanionMode Easy
+    }finally{Set-Item -Path Function:Show-GameLibrary -Value $originalLibraryAction}
+
     $modeButton=$script:easyNodes.ModeSwitch
     Expect ($modeButton.Content -ceq 'Switch to Advanced Mode' -and $modeButton.ContentTemplate -ne $null) 'Full Advanced mode label and wrapping template'
     $modeLabel=$modeButton.ContentTemplate.LoadContent()
